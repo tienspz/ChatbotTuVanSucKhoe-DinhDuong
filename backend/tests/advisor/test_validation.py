@@ -1,0 +1,126 @@
+import pytest
+
+from app.services.advisor.errors import MalformedAdvisorResponseError
+from app.services.advisor.models import EvidenceItem, EvidenceType
+from app.services.advisor.validation import (
+    unsupported_concrete_values,
+    validate_rag_answer,
+)
+
+
+def _evidence() -> tuple[EvidenceItem, ...]:
+    return (
+        EvidenceItem(
+            content="100 g chuối tiêu cung cấp 89 kcal và 2,6 g chất xơ.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="nutrition-1",
+            title="Hướng dẫn dinh dưỡng",
+            page_number=7,
+        ),
+    )
+
+
+def test_valid_rag_answer_uses_existing_marker_and_supported_values() -> None:
+    validate_rag_answer(
+        "100 g chuối tiêu cung cấp 89 kcal và 2,6 g chất xơ [Nguồn 1].",
+        _evidence(),
+    )
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "100 g chuối tiêu cung cấp 89 kcal.",
+        "100 g chuối tiêu cung cấp 89 kcal [Nguồn 2].",
+        "Okay, let's inspect Metadata: document_id=x [Nguồn 1].",
+        "Bạn là trợ lý tư vấn dinh dưỡng [Nguồn 1].",
+        "100 g chuối tiêu cung cấp 999 kcal [Nguồn 1].",
+        "Xem https://example.invalid [Nguồn 1].",
+    ],
+)
+def test_invalid_rag_answers_are_rejected(answer: str) -> None:
+    with pytest.raises(MalformedAdvisorResponseError):
+        validate_rag_answer(answer, _evidence())
+
+
+def test_source_number_is_ignored_by_concrete_value_guard() -> None:
+    assert unsupported_concrete_values("Đủ bằng chứng [Nguồn 1].", _evidence()) == ()
+
+
+def test_fraction_is_supported_when_both_components_are_in_evidence() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Mỗi 100 g cung cấp 4 g chất xơ và 4 g đạm.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="nutrition-2",
+        ),
+    )
+
+    assert unsupported_concrete_values("Tỷ lệ là 4/4 [Nguồn 1].", evidence) == ()
+
+
+def test_rag_answer_rejects_value_supported_only_by_an_uncited_source() -> None:
+    evidence = (
+        EvidenceItem(
+            content="100 g yến mạch cung cấp 10 g chất xơ.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="oats",
+            title="Yến mạch",
+        ),
+        EvidenceItem(
+            content="Chỉ số BMI từ 25 trở lên được xem là thừa cân.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="bmi",
+            title="Phân loại BMI",
+        ),
+    )
+
+    with pytest.raises(MalformedAdvisorResponseError):
+        validate_rag_answer("BMI 25 trở lên được xem là thừa cân [Nguồn 1].", evidence)
+
+
+def test_rag_answer_requires_numeric_claims_to_cite_the_supporting_source() -> None:
+    evidence = (
+        EvidenceItem(
+            content="100 g yến mạch cung cấp 10 g chất xơ.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="oats",
+            title="Yến mạch",
+        ),
+        EvidenceItem(
+            content="Chỉ số BMI từ 25 trở lên được xem là thừa cân.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="bmi",
+            title="Phân loại BMI",
+        ),
+    )
+
+    with pytest.raises(MalformedAdvisorResponseError):
+        validate_rag_answer(
+            "100 g yến mạch có 10 g chất xơ [Nguồn 1]. "
+            "BMI từ 25 trở lên được xem là thừa cân [Nguồn 1].",
+            evidence,
+        )
+
+
+def test_rag_answer_accepts_numeric_claim_citing_its_supporting_source() -> None:
+    evidence = (
+        EvidenceItem(
+            content="100 g yến mạch cung cấp 10 g chất xơ.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="oats",
+            title="Yến mạch",
+        ),
+        EvidenceItem(
+            content="Chỉ số BMI từ 25 trở lên được xem là thừa cân.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="bmi",
+            title="Phân loại BMI",
+        ),
+    )
+
+    validate_rag_answer(
+        "100 g yến mạch có 10 g chất xơ [Nguồn 1]. "
+        "BMI từ 25 trở lên được xem là thừa cân [Nguồn 2].",
+        evidence,
+    )

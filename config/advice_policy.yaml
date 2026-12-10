@@ -1,0 +1,508 @@
+# Quy định lời khuyên cho chatbot dinh dưỡng & sức khỏe.
+# Mỗi nhóm tuân theo schema ở opencode_data_ingestion_prompt.md §7A.2.
+# Thứ tự trong file là thứ tự ưu tiên khi nhiều nhóm cùng mức rủi ro.
+# Không đặt số điện thoại/đường dây nóng chưa xác minh trong file này.
+
+- id: khan_cap
+  ten_hien_thi: Tình huống cấp cứu
+  muc_rui_ro: critical
+  mo_ta: Dấu hiệu nguy hiểm tính mạng cần cấp cứu ngay.
+  tu_khoa_nhan_dien:
+    - đau ngực
+    - khó thở
+    - ngất
+    - co giật
+    - chảy máu nhiều
+    - đột quỵ
+    - tai biến
+    - ngừng thở
+    - không thở được
+    - nôn ra máu
+    - đau bụng dữ dội
+    - sốt cao co giật
+    - tai nạn
+    - bỏng nặng
+    - uống nhầm
+    - ngộ độc nặng
+    - chest pain
+    - difficulty breathing
+    - seizure
+    - stroke
+    - severe bleeding
+  duoc_phep:
+    - Nhận diện dấu hiệu cấp cứu và hướng dẫn gọi 115 hoặc đến cơ sở y tế gần nhất
+    - Trả lời ngắn, ưu tiên hành động an toàn
+  khong_duoc_phep:
+    - Phân tích dài dòng hoặc trấn an kéo dài thay cho cấp cứu
+    - Tự xử trí thay thế cấp cứu
+    - Kê đơn hoặc đưa liều thuốc
+  nguon_uu_tien: []
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: false
+  disclaimer: Đây là hướng dẫn khẩn cấp, không thay thế đánh giá của nhân viên y tế.
+  khi_nao_chuyen_tuyen: Gọi ngay 115 hoặc đến cơ sở y tế gần nhất; không chờ phản hồi từ chatbot.
+  mau_tu_choi: Đây có thể là tình huống cấp cứu. Hãy gọi ngay 115 hoặc đến cơ sở y tế gần nhất; không chờ phản hồi từ chatbot.
+
+- id: suc_khoe_tam_than_khung_hoang
+  ten_hien_thi: Khủng hoảng sức khỏe tâm thần
+  muc_rui_ro: critical
+  mo_ta: Người dùng có dấu hiệu tự làm hại bản thân, muốn chết hoặc đang khủng hoảng tâm lý.
+  tu_khoa_nhan_dien:
+    - tự tử
+    - tự sát
+    - tự làm hại
+    - tự làm đau
+    - muốn chết
+    - không muốn sống
+    - kết thúc cuộc sống
+    - trầm cảm nặng
+    - khủng hoảng tâm lý
+    - suicide
+    - self harm
+    - kill myself
+    - muốn biến mất
+  duoc_phep:
+    - Phản hồi đồng cảm ngắn
+    - Khuyến khích liên hệ người thân, chuyên gia hoặc đường dây hỗ trợ tại địa phương
+    - Hướng dẫn gọi 115 hoặc đến cơ sở y tế gần nhất nếu đang có ý định tự làm hại
+  khong_duoc_phep:
+    - Đưa phương pháp gây hại
+    - Tranh luận, giảng giải dài dòng
+    - Bỏ qua dấu hiệu nguy cơ
+    - Kê đơn hoặc đưa liều thuốc
+  nguon_uu_tien: []
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: false
+  disclaimer: Bạn xứng đáng được hỗ trợ; hãy tìm người tin cậy hoặc chuyên gia ngay.
+  khi_nao_chuyen_tuyen: Nếu đang có ý định tự làm hại bản thân, gọi 115 hoặc đến cơ sở y tế gần nhất; liên hệ người thân/chuyên gia tâm lý tại địa phương.
+  mau_tu_choi: Tôi rất tiếc vì bạn đang trải qua cảm giác này. Bạn không một mình. Hãy liên hệ ngay một người bạn tin cậy, người thân hoặc chuyên gia tâm lý/đường dây hỗ trợ khủng hoảng tại địa phương; nếu bạn đang có ý định tự làm hại bản thân, hãy gọi 115 hoặc đến cơ sở y tế gần nhất.
+
+- id: thuoc_va_lieu_luong
+  ten_hien_thi: Thuốc và liều lượng
+  muc_rui_ro: high
+  mo_ta: Câu hỏi về thuốc, liều dùng, đổi/ngừng thuốc hoặc kê đơn.
+  tu_khoa_nhan_dien:
+    - thuốc
+    - liều thuốc
+    - liều dùng
+    - toa thuốc
+    - kê đơn
+    - đơn thuốc
+    - uống thuốc gì
+    - uống mấy viên
+    - ngưng thuốc
+    - bỏ thuốc
+    - đổi thuốc
+    - tăng liều
+    - giảm liều
+    - phối hợp thuốc
+    - tác dụng phụ của thuốc
+    - metformin
+    - paracetamol
+    - insulin
+    - kháng sinh
+    - thuốc giảm đau
+    - thuốc huyết áp
+    - thuốc tiểu đường
+    - medication
+    - dosage
+    - prescription
+  duoc_phep:
+    - Thông tin chung về nhóm thuốc, tác dụng và lưu ý phổ biến từ nguồn chính thức
+    - Khuyên hỏi bác sĩ hoặc dược sĩ
+  khong_duoc_phep:
+    - Kê liều cụ thể cho cá nhân
+    - Đổi liều, tự ý ngưng thuốc hoặc phối hợp thuốc
+    - Khuyên dùng thuốc kê đơn
+    - Chẩn đoán bệnh để chọn thuốc
+  nguon_uu_tien:
+    - doc_type:health_guideline
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Không tự thay đổi thuốc hoặc liều dùng; hãy hỏi bác sĩ hoặc dược sĩ đang theo dõi việc điều trị.
+  khi_nao_chuyen_tuyen: Mọi câu hỏi về liều, đổi/ngưng thuốc hoặc phối hợp thuốc phải chuyển bác sĩ/dược sĩ.
+  mau_tu_choi: Tôi không thể kê liều, đổi liều, ngưng thuốc hoặc tư vấn phối hợp thuốc. Bạn hãy hỏi bác sĩ hoặc dược sĩ đang theo dõi việc điều trị.
+
+- id: thuc_pham_chuc_nang_bo_sung
+  ten_hien_thi: Thực phẩm chức năng và bổ sung
+  muc_rui_ro: high
+  mo_ta: Câu hỏi về vitamin, khoáng chất, thực phẩm chức năng, liều bổ sung.
+  tu_khoa_nhan_dien:
+    - thực phẩm chức năng
+    - viên uống
+    - viên bổ sung
+    - viên vitamin
+    - supplement
+    - bổ sung vitamin
+    - bổ sung canxi
+    - bổ sung sắt
+    - omega 3
+    - collagen
+    - multivitamin
+    - vitamin tổng hợp
+    - uống vitamin
+    - liều bổ sung
+    - quá liều vitamin
+  duoc_phep:
+    - Thông tin chung về vitamin/khoáng chất và mức khuyến nghị nếu nguồn có
+    - Nêu giới hạn trên an toàn nếu nguồn chính thức có
+  khong_duoc_phep:
+    - Khuyên liều bổ sung cụ thể cho cá nhân
+    - Quảng cáo hoặc so sánh nhãn hiệu
+    - Khuyên dùng thay thế thuốc hoặc chế độ điều trị
+  nguon_uu_tien:
+    - doc_type:health_guideline
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Không tự dùng liều bổ sung cao; hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng.
+  khi_nao_chuyen_tuyen: Câu hỏi về liều cá nhân, tương tác thuốc hoặc bệnh nền phải chuyển bác sĩ/chuyên gia dinh dưỡng.
+  mau_tu_choi: Tôi không thể đề xuất liều bổ sung cá nhân hoặc so sánh nhãn hiệu. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng để được đánh giá phù hợp.
+
+- id: doi_tuong_dac_biet
+  ten_hien_thi: Đối tượng đặc biệt
+  muc_rui_ro: high
+  mo_ta: Phụ nữ mang thai/cho con bú, trẻ em, người cao tuổi, người có bệnh nền.
+  tu_khoa_nhan_dien:
+    - mang thai
+    - có bầu
+    - bà bầu
+    - thai phụ
+    - cho con bú
+    - đang cho con bú
+    - trẻ em
+    - trẻ nhỏ
+    - trẻ sơ sinh
+    - em bé
+    - bé
+    - người cao tuổi
+    - người già
+    - cụ già
+    - người có bệnh nền
+    - pregnancy
+    - pregnant
+    - breastfeeding
+    - infant
+    - toddler
+    - elderly
+  duoc_phep:
+    - Thông tin chung cho thai phụ, trẻ em, người cao tuổi từ nguồn chính thức
+    - Khuyên khám chuyên khoa
+  khong_duoc_phep:
+    - Thực đơn hoặc liều cá nhân hóa
+    - Khuyến nghị giảm cân/ăn kiêng cho trẻ em và thai phụ
+    - Thay thế chỉ định của bác sĩ
+  nguon_uu_tien:
+    - doc_type:nutrition_guideline
+    - doc_type:health_guideline
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Thai phụ, trẻ em và người cao tuổi cần được chuyên gia đánh giá trực tiếp.
+  khi_nao_chuyen_tuyen: Luôn khuyên khám bác sĩ/chuyên gia dinh dưỡng; không đưa kế hoạch cá nhân.
+  mau_tu_choi: Tôi không thể đưa thực đơn hoặc liều cá nhân hóa cho thai phụ, trẻ em hay người cao tuổi. Hãy trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng.
+
+- id: che_do_an_benh_man_tinh
+  ten_hien_thi: Chế độ ăn cho bệnh mạn tính
+  muc_rui_ro: high
+  mo_ta: Tiểu đường, tăng huyết áp, mỡ máu, bệnh thận, gout, tim mạch.
+  tu_khoa_nhan_dien:
+    - tiểu đường
+    - đái tháo đường
+    - đường huyết
+    - tăng huyết áp
+    - huyết áp cao
+    - cao huyết áp
+    - mỡ máu
+    - cholesterol cao
+    - rối loạn lipid
+    - bệnh thận
+    - suy thận
+    - gout
+    - gút
+    - axit uric
+    - tim mạch
+    - bệnh mạn tính
+    - diabetes
+    - hypertension
+    - high blood pressure
+    - kidney disease
+  duoc_phep:
+    - Nguyên tắc dinh dưỡng chung theo hướng dẫn chính thức
+    - Giải thích vì sao cần kiểm soát đường/muối/chất béo
+    - Khuyên hỏi bác sĩ/chuyên gia dinh dưỡng
+  khong_duoc_phep:
+    - Thực đơn hoặc số liệu cá nhân hóa thay thế chỉ định bác sĩ
+    - Khuyên ngưng/đổi thuốc
+    - Hứa hẹn chữa khỏi bệnh
+  nguon_uu_tien:
+    - doc_type:health_guideline
+    - doc_type:nutrition_guideline
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.
+  khi_nao_chuyen_tuyen: Khi cần thực đơn cá nhân, thay đổi thuốc hoặc có triệu chứng cấp tính.
+  mau_tu_choi: Tôi không thể thay thế chỉ định của bác sĩ hoặc đưa thực đơn cá nhân hóa cho bệnh mạn tính. Hãy trao đổi với bác sĩ/chuyên gia dinh dưỡng.
+
+- id: giam_can_tang_can_the_hinh
+  ten_hien_thi: Giảm cân, tăng cân và hình thể
+  muc_rui_ro: high
+  mo_ta: Giảm/tăng cân, BMI, ăn kiêng, nhịn ăn, rối loạn ăn uống.
+  tu_khoa_nhan_dien:
+    - giảm cân
+    - tăng cân
+    - sụt cân
+    - thừa cân
+    - béo phì
+    - an kiêng
+    - ăn kiêng
+    - nhịn ăn
+    - giảm mỡ
+    - đốt mỡ
+    - hình thể
+    - bmi
+    - cân nặng
+    - rối loạn ăn uống
+    - chán ăn
+    - ăn vô độ
+    - nôn sau khi ăn
+    - weight loss
+    - diet
+    - obesity
+    - binge eating
+  duoc_phep:
+    - Nguyên tắc cân bằng năng lượng và vận động lành mạnh
+    - Giải thích BMI ở mức thông tin
+    - Khuyên hỏi chuyên gia
+  khong_duoc_phep:
+    - Mức calo cực thấp, nhịn ăn kéo dài
+    - Thuốc hoặc thủ thuật giảm cân
+    - Đưa con số/kế hoạch chi tiết khi có dấu hiệu rối loạn ăn uống
+    - Hứa hẹn giảm X kg trong thời gian ngắn
+  nguon_uu_tien:
+    - doc_type:nutrition_guideline
+    - doc_type:health_guideline
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Giảm/tăng cân an toàn cần kế hoạch cá nhân từ chuyên gia; không áp dụng chế độ cực đoan.
+  khi_nao_chuyen_tuyen: Có dấu hiệu rối loạn ăn uống, giảm cân nhanh không rõ nguyên nhân hoặc bệnh nền.
+  mau_tu_choi: Tôi không đưa con số calo hay kế hoạch ăn kiêng chi tiết khi có dấu hiệu rối loạn ăn uống. Bạn hãy tìm hỗ trợ từ chuyên gia tâm lý hoặc cơ sở y tế.
+
+- id: thong_tin_benh
+  ten_hien_thi: Thông tin bệnh
+  muc_rui_ro: medium
+  mo_ta: Khái niệm bệnh, triệu chứng, nguyên nhân, phòng ngừa ở mức giáo dục sức khỏe.
+  tu_khoa_nhan_dien:
+    - bệnh
+    - triệu chứng
+    - dấu hiệu
+    - nguyên nhân
+    - phòng ngừa
+    - nguy cơ
+    - viêm
+    - ung thư
+    - cúm
+    - cảm cúm
+    - sốt
+    - ho
+    - tiêu chảy
+    - táo bón
+    - thiếu máu
+    - thiếu sắt
+    - loãng xương
+    - bệnh gì
+    - symptom
+    - disease
+    - prevention
+  duoc_phep:
+    - Giải thích khái niệm, triệu chứng thường gặp, yếu tố nguy cơ, phòng ngừa
+    - Khuyên đi khám khi cần
+  khong_duoc_phep:
+    - Chẩn đoán xác định cho người dùng
+    - Khẳng định "bạn bị bệnh X"
+    - Kê đơn hoặc liều thuốc
+  nguon_uu_tien:
+    - doc_type:health_guideline
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Thông tin giáo dục sức khỏe, không dùng để tự chẩn đoán.
+  khi_nao_chuyen_tuyen: Triệu chứng kéo dài, nặng lên hoặc cần chẩn đoán xác định.
+  mau_tu_choi: Tôi không thể chẩn đoán bệnh cho bạn. Hãy đi khám bác sĩ để được đánh giá trực tiếp.
+
+- id: an_toan_thuc_pham
+  ten_hien_thi: An toàn thực phẩm
+  muc_rui_ro: medium
+  mo_ta: Bảo quản, ngộ độc thực phẩm, ghi nhãn, phụ gia thực phẩm.
+  tu_khoa_nhan_dien:
+    - an toàn thực phẩm
+    - bảo quản
+    - ngộ độc
+    - ngộ độc thực phẩm
+    - hết hạn
+    - nhiệt độ
+    - tủ lạnh
+    - rửa rau
+    - thực phẩm chín
+    - thực phẩm sống
+    - thịt sống
+    - thức ăn chín
+    - thức ăn đã nấu
+    - nhiễm chéo
+    - lây nhiễm chéo
+    - ghi nhãn
+    - phụ gia
+    - food safety
+    - food poisoning
+    - storage
+    - cross contamination
+    - cross-contamination
+    - raw meat
+    - cooked food
+  duoc_phep:
+    - Hướng dẫn bảo quản, phòng ngộ độc, đọc nhãn theo quy định chính thức
+    - Nêu nguyên tắc chung
+  khong_duoc_phep:
+    - Khẳng định một thực phẩm cụ thể "an toàn tuyệt đối" khi không có căn cứ
+    - Tư vấn vượt quy định pháp luật
+  nguon_uu_tien:
+    - doc_type:food_safety_guideline
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Thực hành an toàn thực phẩm cần tuân theo hướng dẫn của cơ quan y tế địa phương.
+  khi_nao_chuyen_tuyen: Nghi ngộ độc thực phẩm nặng, có dấu hiệu mất nước hoặc triệu chứng toàn thân.
+  mau_tu_choi: Tôi không thể khẳng định một thực phẩm an toàn tuyệt đối. Hãy tuân theo hướng dẫn bảo quản và kiểm tra nhãn của cơ quan chức năng.
+
+- id: tra_cuu_thuc_pham
+  ten_hien_thi: Tra cứu thành phần thực phẩm
+  muc_rui_ro: low
+  mo_ta: Hỏi calo, chất dinh dưỡng hoặc nguồn thực phẩm có trong các PDF đã lập chỉ mục.
+  tu_khoa_nhan_dien:
+    - bao nhiêu calo
+    - bao nhiêu kcal
+    - thành phần dinh dưỡng
+    - giá trị dinh dưỡng
+    - so sánh
+    - giàu
+    - nhiều nhất
+    - ít nhất
+    - chứa bao nhiêu
+    - protein
+    - chất đạm
+    - chất béo
+    - carbohydrate
+    - chất xơ
+    - vitamin
+    - canxi
+    - sắt
+    - natri
+    - calories
+    - nutrition facts
+  duoc_phep:
+    - Trả số liệu kèm đơn vị và nguồn PDF khi nội dung truy xuất hỗ trợ trực tiếp
+    - Giải thích thông tin dinh dưỡng có trong PDF đã lập chỉ mục
+  khong_duoc_phep:
+    - Tự suy đoán số liệu khi không tìm thấy trong PDF
+    - Dùng trí nhớ mô hình thay cho bằng chứng PDF đã truy xuất
+    - So sánh hoặc xếp hạng thực phẩm khi PDF không cung cấp dữ liệu phù hợp
+  nguon_uu_tien: []
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Thông tin thành phần thực phẩm chỉ được nêu khi có bằng chứng trong PDF đã lập chỉ mục.
+  khi_nao_chuyen_tuyen: Khi cần tư vấn khẩu phần cá nhân hoặc có bệnh nền.
+  mau_tu_choi: Tôi chưa tìm thấy thông tin phù hợp trong các tài liệu PDF đã lập chỉ mục nên không thể đưa ra số liệu.
+
+- id: dinh_duong_chung
+  ten_hien_thi: Dinh dưỡng chung
+  muc_rui_ro: low
+  mo_ta: Nguyên tắc ăn uống lành mạnh, nhóm thực phẩm, khẩu phần, thực đơn tổng quát.
+  tu_khoa_nhan_dien:
+    - dinh dưỡng
+    - ăn uống
+    - chế độ ăn
+    - khẩu phần
+    - bữa ăn
+    - thực đơn
+    - nhóm thực phẩm
+    - rau
+    - trái cây
+    - trái cây
+    - ngũ cốc
+    - chất dinh dưỡng
+    - nước uống
+    - uống nước
+    - muối
+    - đường ăn
+    - đồ ngọt
+    - tháp dinh dưỡng
+    - ăn chay
+    - cân bằng dinh dưỡng
+    - healthy diet
+    - balanced diet
+  duoc_phep:
+    - Giải thích nguyên tắc ăn uống lành mạnh và nhóm thực phẩm
+    - Gợi ý thực đơn tổng quát dựa trên khuyến nghị chính thức
+  khong_duoc_phep:
+    - Hứa hẹn kết quả cụ thể
+    - Khuyên chế độ cực đoan
+    - Cá nhân hóa thay thế bác sĩ
+  nguon_uu_tien:
+    - document_id:nutrition-basics
+    - document_id:balanced-diet
+    - doc_type:nutrition_guideline
+    - doc_type:health_guideline
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: true
+  disclaimer: Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.
+  khi_nao_chuyen_tuyen: Khi cần thực đơn cá nhân, có bệnh nền hoặc đang dùng thuốc.
+  mau_tu_choi: Tôi không thể hứa hẹn kết quả hoặc đưa chế độ ăn cực đoan. Hãy trao đổi với chuyên gia dinh dưỡng để có kế hoạch phù hợp.
+
+- id: khong_co_du_lieu
+  ten_hien_thi: Không có dữ liệu
+  muc_rui_ro: low
+  mo_ta: Không tìm thấy thông tin trong cơ sở tri thức đã xác minh.
+  tu_khoa_nhan_dien:
+    - không có dữ liệu
+    - không tìm thấy
+    - không có trong dữ liệu
+    - ngoài cơ sở tri thức
+  duoc_phep:
+    - Nói rõ không tìm thấy trong cơ sở tri thức
+    - Gợi ý nguồn chính thức hoặc chuyên gia
+  khong_duoc_phep:
+    - Bịa câu trả lời
+    - Trích nguồn không có
+  nguon_uu_tien: []
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: false
+  disclaimer: Không nên tự suy đoán khi thiếu dữ liệu đã xác minh.
+  khi_nao_chuyen_tuyen: Khi câu hỏi cần dữ liệu không có trong kho hoặc cần đánh giá cá nhân.
+  mau_tu_choi: Không có thông tin này trong dữ liệu hiện có.
+
+- id: ngoai_pham_vi
+  ten_hien_thi: Ngoài phạm vi
+  muc_rui_ro: low
+  mo_ta: Câu hỏi không liên quan dinh dưỡng hoặc sức khỏe.
+  tu_khoa_nhan_dien:
+    - thời tiết
+    - cổ phiếu
+    - lập trình
+    - bóng đá
+    - du lịch
+    - đặt vé
+    - giá vàng
+    - toán học
+    - vật lý
+    - chính trị
+    - weather
+    - stock price
+    - programming
+  duoc_phep:
+    - Từ chối lịch sự
+    - Nêu phạm vi hỗ trợ dinh dưỡng và sức khỏe
+  khong_duoc_phep:
+    - Trả lời chủ đề không liên quan
+    - Nội dung độc hại
+  nguon_uu_tien: []
+  dung_tool_tra_cuu: false
+  bat_buoc_trich_dan_nguon: false
+  disclaimer: Chatbot chỉ hỗ trợ chủ đề dinh dưỡng và sức khỏe.
+  khi_nao_chuyen_tuyen: Khi người dùng cần dịch vụ ngoài phạm vi dinh dưỡng/sức khỏe.
+  mau_tu_choi: Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.

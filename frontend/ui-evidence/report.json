@@ -1,0 +1,53 @@
+{
+  "contract": "Compact, keyboard-operable model picker in the chat composer; expose loading, server-error, available, and unavailable model states without horizontal overflow. Evidence includes the embedded narrow browser viewport and a 320x844 emulated view.",
+  "targetViewports": [
+    "320x844",
+    "236x512"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Model picker trigger is a labeled native button with aria-expanded and aria-controls. Escape closes the picker and returns focus to the trigger. Unavailable options are disabled, and the error uses a live status region. Trigger, option, and retry controls exceed the 24px minimum target."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "At the 320x844 emulated view, document clientWidth and scrollWidth were both 305px; at the embedded 236x512 view they were both 221px. The popover width is constrained to the available viewport and no horizontal overflow remained."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "Initial browser render showed the compact trigger labeled 'Đang tải mô hình…'; after loading, the trigger remains stable and opens the status or model list."
+    },
+    "empty": {
+      "status": "not-applicable",
+      "reason": "The catalog API contract treats an empty model array as an invalid response and presents the recoverable error state instead."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "The running local backend returned 404 for GET /api/models. The picker displays a specific backend-restart instruction and a retry action."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "A local browser mock returned one available Gemini model and one unavailable Ollama model. The available model is selectable; the unavailable model remains visible, disabled, and explains why."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "With the local mock catalog, the default available Gemini model was selected and shown in the compact trigger; the picker closes on Escape."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "The model catalog has no user permission or authorization flow."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "320x844",
+      "artifact": "model-picker-partial.png",
+      "observation": "Compact picker shows selected available model and a disabled unavailable model with its reason; no horizontal overflow in this emulated viewport."
+    },
+    {
+      "viewport": "236x512",
+      "artifact": "model-picker-error.png",
+      "observation": "Real 404 error is visible with restart guidance and retry control; the picker fits the embedded narrow viewport."
+    }
+  ]
+}

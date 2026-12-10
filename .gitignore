@@ -1,0 +1,48 @@
+# Environments and private credentials
+.env
+.env.*
+!**/.env.example
+
+# Python virtual environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.pytest_tmp_check/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node.js dependencies and generated frontend builds
+node_modules/
+frontend/dist/
+dist/
+build/
+
+# Local application runtime data and chat history
+artifacts/app_data/
+artifacts/reports/
+artifacts/vector_store_legacy/
+backend/artifacts/
+_kb_workspace/
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+
+# Local model caches
+.cache/
+huggingface/
+*.safetensors
+*.gguf
+
+# IDE / editor / agent runtime state
+.github/modernize/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

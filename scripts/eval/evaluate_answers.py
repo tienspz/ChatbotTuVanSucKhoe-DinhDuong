@@ -1,0 +1,529 @@
+"""Run a live answer evaluation with local retrieval and configured generation."""
+
+import argparse
+import json
+import sys
+import time
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = PROJECT_ROOT / "backend"
+sys.path.insert(0, str(BACKEND_ROOT))
+
+from app.core.config import Settings  # noqa: E402
+from app.services.advisor.evidence import (  # noqa: E402
+    from_structured_result,
+    from_vector_results,
+)
+from app.services.advisor.generation import (  # noqa: E402
+    AnswerGenerator,
+    GenerationDiagnostics,
+)
+from app.services.advisor.errors import (  # noqa: E402
+    AdvisorError,
+    AdvisorProviderUnavailableError,
+    AdvisorTimeoutError,
+    MalformedAdvisorResponseError,
+)
+from app.services.advisor.providers import build_answer_generator  # noqa: E402
+from app.services.advisor.validation import validate_rag_answer  # noqa: E402
+from app.services.advisor.models import EvidenceItem, EvidenceType  # noqa: E402
+from app.services.advisor.service import (  # noqa: E402
+    INSUFFICIENT_EVIDENCE_MESSAGE,
+    HealthAdvisorService,
+)
+from app.services.document.manifest import load_dataset_manifest  # noqa: E402
+from app.services.embedding.ollama import OllamaEmbeddingService  # noqa: E402
+from app.services.evaluation.answers import (  # noqa: E402
+    calculate_answer_metrics,
+    evaluate_answer_case,
+    load_answer_evaluation_dataset,
+)
+from app.services.evaluation.gemini import summarize_provider_metrics  # noqa: E402
+from app.services.retrieval.service import SimilaritySearchService  # noqa: E402
+from app.services.routing.models import QueryRoute  # noqa: E402
+from app.services.structured.factory import build_structured_query_service  # noqa: E402
+from app.services.structured.query_service import (  # noqa: E402
+    StructuredHealthQueryService,
+    StructuredQueryResult,
+)
+from app.services.vector_store.chroma_store import ChromaVectorStore  # noqa: E402
+from app.services.vector_store.models import VectorSearchResult  # noqa: E402
+
+
+DEFAULT_DATASET_PATH = PROJECT_ROOT / "eval/answer_questions.json"
+DEFAULT_OUTPUT_PATH = (
+    PROJECT_ROOT / "artifacts/eval_results/baseline_answer_results.json"
+)
+DEFAULT_MANIFEST_PATH = PROJECT_ROOT / "artifacts/structured_data/manifests/health-nutrition-vn.json"
+RETRIEVAL_BASELINE_PATH = (
+    PROJECT_ROOT / "artifacts/eval_results/baseline_retrieval_results.json"
+)
+RETRIEVAL_REFERENCE_PATHS = (
+    RETRIEVAL_BASELINE_PATH,
+    PROJECT_ROOT / "artifacts/eval_results/current_retrieval_results.json",
+    PROJECT_ROOT / "artifacts/eval_results/full_corpus_retrieval_results.json",
+)
+
+
+class RecordingStructuredService:
+    def __init__(self, delegate: StructuredHealthQueryService) -> None:
+        self._delegate = delegate
+        self.last_result: StructuredQueryResult | None = None
+
+    def query(
+        self, query: str, history: tuple[object, ...] | list[object] = ()
+    ) -> StructuredQueryResult:
+        self.last_result = self._delegate.query(query, history=history)
+        return self.last_result
+
+
+class RecordingRetrievalService:
+    def __init__(self, delegate: SimilaritySearchService) -> None:
+        self._delegate = delegate
+        self.last_results: tuple[VectorSearchResult, ...] = ()
+        self.last_latency_ms = 0.0
+
+    def search(
+        self, query: str, **kwargs: object
+    ) -> tuple[VectorSearchResult, ...]:
+        started = time.perf_counter()
+        self.last_results = self._delegate.search(query, **kwargs)
+        self.last_latency_ms = (time.perf_counter() - started) * 1000
+        return self.last_results
+
+
+class RecordingAnswerGenerator:
+    def __init__(self, delegate: AnswerGenerator) -> None:
+        self._delegate = delegate
+        self.called = False
+        self.last_diagnostics: GenerationDiagnostics | None = None
+        self.last_provider_metrics: dict[str, Any] | None = None
+
+    def generate(self, *, question: str, evidence_context: str) -> str:
+        self.called = True
+        self.last_diagnostics = None
+        self.last_provider_metrics = None
+        try:
+            return self._delegate.generate(
+                question=question,
+                evidence_context=evidence_context,
+            )
+        finally:
+            self.last_diagnostics = getattr(
+                self._delegate, "last_diagnostics", None
+            )
+            self.last_provider_metrics = getattr(self._delegate, "last_provider_metrics", None)
+
+
+def verify_live_stack(settings: Settings, vector_count: int) -> dict[str, Any]:
+    """Fail clearly without downloading models or mutating the vector store."""
+    try:
+        response = httpx.get(
+            f"{settings.ollama_base_url.rstrip('/')}/api/tags",
+            timeout=10,
+        )
+        response.raise_for_status()
+        models = {
+            name
+            for item in response.json().get("models", [])
+            for name in (item.get("name"), item.get("model"))
+            if name
+        }
+    except (httpx.HTTPError, ValueError) as exc:
+        raise RuntimeError(
+            f"Ollama is unavailable at {settings.ollama_base_url}; "
+            "start Ollama before live evaluation."
+        ) from exc
+    required_models = [settings.embedding_model]
+    if settings.llm_provider == "ollama":
+        required_models.append(settings.llm_model)
+    missing = [
+        model
+        for model in required_models
+        if model not in models
+    ]
+    if missing:
+        commands = ", ".join(f"ollama pull {model}" for model in missing)
+        raise RuntimeError(f"Missing Ollama model(s): {', '.join(missing)}. Run: {commands}")
+    expected_counts = _recorded_vector_counts()
+    if vector_count <= 0:
+        raise RuntimeError("The configured Chroma collection is empty")
+    if expected_counts and vector_count not in expected_counts:
+        raise RuntimeError(
+            f"Chroma vector count changed: expected one of {sorted(expected_counts)}, "
+            f"got {vector_count}. "
+            "Investigate indexing before answer evaluation."
+        )
+    return {
+        "ollama_base_url": settings.ollama_base_url,
+        "installed_models": sorted(models),
+        "llm_model": (
+            settings.gemini_model if settings.llm_provider == "gemini" else settings.llm_model
+        ),
+        "embedding_model": settings.embedding_model,
+        "chroma_collection": settings.chroma_collection_name,
+        "vector_count": vector_count,
+        "expected_vector_count": vector_count if expected_counts else None,
+    }
+
+
+def run_answer_evaluation(
+    dataset_path: Path,
+    manifest_path: Path,
+    output_path: Path,
+) -> dict[str, Any]:
+    settings = Settings()
+    configured_generator = build_answer_generator(settings)
+    dataset = load_answer_evaluation_dataset(dataset_path)
+    store = ChromaVectorStore.from_settings(settings)
+    live_stack = verify_live_stack(settings, store.count())
+    embedding = OllamaEmbeddingService.from_settings(settings)
+    embedding.validate_local_model()
+    structured = RecordingStructuredService(
+        build_structured_query_service(load_dataset_manifest(manifest_path))
+    )
+    retrieval = RecordingRetrievalService(
+        SimilaritySearchService(
+            embedding_service=embedding,
+            vector_store=store,
+            default_top_k=settings.retrieval_top_k,
+        )
+    )
+    generator = RecordingAnswerGenerator(
+        configured_generator
+    )
+    advisor = HealthAdvisorService(
+        structured_query_service=structured,  # type: ignore[arg-type]
+        retrieval_service=retrieval,  # type: ignore[arg-type]
+        answer_generator=generator,
+    )
+
+    evaluated: list[dict[str, Any]] = []
+    for index, question in enumerate(dataset.questions, start=1):
+        structured.last_result = None
+        retrieval.last_results = ()
+        retrieval.last_latency_ms = 0.0
+        generator.called = False
+        generator.last_diagnostics = None
+        generator.last_provider_metrics = None
+        started = time.perf_counter()
+        execution_error: str | None = None
+        blocked_thinking = False
+        try:
+            answer = advisor.answer(question.question, include_debug=True)
+        except (AdvisorProviderUnavailableError, AdvisorTimeoutError) as exc:
+            if settings.llm_provider == "gemini":
+                raise RuntimeError(f"{type(exc).__name__}: {exc}") from None
+            answer = None
+            execution_error = f"{type(exc).__name__}: {exc}"
+        except AdvisorError as exc:
+            answer = None
+            execution_error = f"{type(exc).__name__}: {exc}"
+            blocked_thinking = isinstance(exc, MalformedAdvisorResponseError)
+        latency_ms = (time.perf_counter() - started) * 1000
+        actual_route = (
+            answer.route
+            if answer is not None
+            else (
+                structured.last_result.route
+                if structured.last_result is not None
+                else QueryRoute.UNKNOWN
+            )
+        )
+        evidence = _recorded_evidence(
+            actual_route,
+            structured.last_result,
+            retrieval.last_results,
+        )
+        sources = (
+            [item.model_dump(mode="json") for item in answer.sources]
+            if answer is not None
+            else []
+        )
+        revalidation_ms = None
+        if answer is not None and generator.called and answer.sources:
+            validation_started = time.perf_counter()
+            validate_rag_answer(answer.answer, evidence)
+            revalidation_ms = (time.perf_counter() - validation_started) * 1000
+        judgment = evaluate_answer_case(
+            question,
+            actual_route=actual_route,
+            answer=answer.answer if answer is not None else "",
+            sources=sources,
+            evidence=[item.model_dump(mode="json") for item in evidence],
+            latency_ms=latency_ms,
+            llm_called=generator.called,
+        )
+        if execution_error is not None:
+            judgment["execution_error"] = execution_error
+            judgment["failure_causes"] = list(
+                dict.fromkeys([*judgment["failure_causes"], "llm_generation"])
+            )
+        else:
+            judgment["execution_error"] = None
+        if blocked_thinking:
+            judgment["thinking_leakage"] = True
+            judgment["cleanliness_violations"] = [
+                *judgment["cleanliness_violations"],
+                "reasoning_marker_rejected",
+            ]
+        stored_answer = answer.answer if answer is not None else None
+        answer_redacted_reason = None
+        if judgment["thinking_leakage"]:
+            stored_answer = None
+            answer_redacted_reason = "reasoning_leakage"
+        evaluated.append(
+            {
+                **question.model_dump(mode="json"),
+                "answer": stored_answer,
+                "answer_redacted_reason": answer_redacted_reason,
+                "sources": sources,
+                "evidence": [item.model_dump(mode="json") for item in evidence],
+                "evidence_count": (
+                    answer.evidence_count if answer is not None else len(evidence)
+                ),
+                "advisor_debug": (
+                    answer.debug.model_dump(mode="json")
+                    if answer is not None and answer.debug is not None
+                    else None
+                ),
+                "generation_diagnostics": (
+                    asdict(generator.last_diagnostics)
+                    if generator.last_diagnostics is not None
+                    else None
+                ),
+                "provider_metrics": generator.last_provider_metrics,
+                "latency_breakdown_ms": {
+                    "retrieval": round(retrieval.last_latency_ms, 3),
+                    "prompt_construction": (
+                        generator.last_diagnostics.prompt_construction_ms
+                        if generator.last_diagnostics else None
+                    ),
+                    "provider_round_trip": (
+                        generator.last_diagnostics.provider_round_trip_ms
+                        if generator.last_diagnostics else None
+                    ),
+                    "output_validation_remeasurement": (
+                        round(revalidation_ms, 3) if revalidation_ms is not None else None
+                    ),
+                    "total_rag_request": round(latency_ms, 3) if generator.called else None,
+                },
+                "failure_classification": _classify_live_failure(
+                    answerable=question.answerable,
+                    refused=bool(answer and answer.answer == INSUFFICIENT_EVIDENCE_MESSAGE),
+                    debug_reason=(
+                        answer.debug.sufficiency_reason
+                        if answer is not None and answer.debug is not None
+                        else None
+                    ),
+                    execution_error=execution_error,
+                ),
+                **judgment,
+            }
+        )
+        print(f"[{index:02d}/{len(dataset.questions)}] {question.id}")
+
+    artifact = {
+        "schema_version": 1,
+        "evaluation_name": dataset.name,
+        "generated_at_utc": datetime.now(UTC).isoformat(),
+        "configuration": {
+            **live_stack,
+            "llm_provider": settings.llm_provider,
+            "vector_db": settings.vector_db,
+            "retrieval_top_k": settings.retrieval_top_k,
+            "chunk_size": settings.chunk_size,
+            "chunk_overlap": settings.chunk_overlap,
+            "llm_temperature": settings.llm_temperature,
+            "llm_max_output_tokens": settings.llm_max_output_tokens,
+            "retrieval_score_threshold": settings.retrieval_score_threshold,
+        },
+        "definitions": {
+            "fact_coverage": "Expected fact matched by at least one human-authored acceptable literal phrase after Unicode/case/decimal normalization.",
+            "citation_accuracy": "References map to returned sources; returned sources map to evidence and match expected document/page/provenance; no fabricated URL.",
+            "hallucination": "Final answer introduces a concrete number, percentage, fraction, date-like value, or food code absent from supplied evidence.",
+            "refusal": "Final answer exactly matches one of the fixed refusal messages (insufficient evidence, medical safety, emergency).",
+            "judge": "Deterministic rules only; no LLM-as-judge.",
+        },
+        "metrics": calculate_answer_metrics(evaluated),
+        "questions": evaluated,
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if settings.llm_provider == "gemini":
+        artifact["provider_summary"] = summarize_provider_metrics([
+            row["provider_metrics"] for row in evaluated if row.get("provider_metrics")
+        ])
+        artifact["configuration"].update(
+            gemini_max_retries=settings.gemini_max_retries,
+            gemini_retry_base_seconds=settings.gemini_retry_base_seconds,
+            gemini_retry_max_delay_seconds=settings.gemini_retry_max_delay_seconds,
+        )
+    output_path.write_text(
+        json.dumps(artifact, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return artifact
+
+
+def recalculate_answer_artifact(
+    dataset_path: Path,
+    artifact_path: Path,
+) -> dict[str, Any]:
+    """Recompute deterministic judgments without making provider calls."""
+    dataset = load_answer_evaluation_dataset(dataset_path)
+    questions_by_id = {question.id: question for question in dataset.questions}
+    artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+    evaluated = artifact["questions"]
+    if {item["id"] for item in evaluated} != set(questions_by_id):
+        raise RuntimeError("Saved artifact question IDs do not match the dataset")
+    for item in evaluated:
+        question = questions_by_id[item["id"]]
+        execution_error = item.get("execution_error")
+        judgment = evaluate_answer_case(
+            question,
+            actual_route=QueryRoute(item["actual_route"]),
+            answer=item.get("answer") or "",
+            sources=item["sources"],
+            evidence=item["evidence"],
+            latency_ms=item["latency_ms"],
+            llm_called=item["llm_called"],
+        )
+        judgment["execution_error"] = execution_error
+        if execution_error:
+            judgment["failure_causes"] = list(
+                dict.fromkeys([*judgment["failure_causes"], "llm_generation"])
+            )
+        if execution_error and execution_error.startswith(
+            "MalformedAdvisorResponseError:"
+        ):
+            judgment["thinking_leakage"] = True
+            judgment["cleanliness_violations"] = [
+                *judgment["cleanliness_violations"],
+                "reasoning_marker_rejected",
+            ]
+        item.update(judgment)
+        if judgment["thinking_leakage"]:
+            item["answer"] = None
+            item["answer_redacted_reason"] = "reasoning_leakage"
+        else:
+            item["answer_redacted_reason"] = None
+    artifact["metrics_recalculated_at_utc"] = datetime.now(UTC).isoformat()
+    artifact["metrics"] = calculate_answer_metrics(evaluated)
+    artifact_path.write_text(
+        json.dumps(artifact, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return artifact
+
+
+def _recorded_evidence(
+    route: QueryRoute,
+    structured: StructuredQueryResult | None,
+    retrieval: tuple[VectorSearchResult, ...],
+) -> tuple[EvidenceItem, ...]:
+    if route == QueryRoute.RAG_HEALTH:
+        return from_vector_results(retrieval)
+    if structured is None or not structured.data:
+        return ()
+    evidence_type = (
+        EvidenceType.STRUCTURED_NUTRITION
+        if route == QueryRoute.STRUCTURED_NUTRITION
+        else EvidenceType.STRUCTURED_BMI
+    )
+    return from_structured_result(
+        data=structured.data,
+        sources=structured.sources,
+        evidence_type=evidence_type,
+    )
+
+
+def _recorded_vector_counts() -> set[int]:
+    counts: set[int] = set()
+    for path in RETRIEVAL_REFERENCE_PATHS:
+        try:
+            artifact = json.loads(path.read_text(encoding="utf-8"))
+            configuration = artifact["configuration"]
+            if configuration.get("collection_name") == "vlu_health_nutrition":
+                counts.add(int(configuration["indexed_chunk_count"]))
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+            continue
+    return counts
+
+
+def _classify_live_failure(
+    *,
+    answerable: bool,
+    refused: bool,
+    debug_reason: str | None,
+    execution_error: str | None,
+) -> str | None:
+    if execution_error is not None:
+        if execution_error.startswith(
+            ("AdvisorProviderUnavailableError:", "AdvisorTimeoutError:")
+        ):
+            return "provider_or_timeout_error"
+        return "other"
+    if not answerable or not refused:
+        return None
+    known_generation_failures = {
+        "empty_final_content",
+        "response_cleanliness_rejection",
+        "citation_validation_rejection",
+        "concrete_value_validation_rejection",
+    }
+    if debug_reason in known_generation_failures:
+        return debug_reason
+    if debug_reason and (
+        debug_reason.startswith("unsupported_marker:")
+        or debug_reason
+        in {
+            "no_retrieved_evidence",
+            "no_informative_query_terms",
+            "insufficient_lexical_support",
+        }
+    ):
+        return "sufficiency_rejection"
+    return "other"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Run live grounded-answer evaluation without an LLM judge."
+    )
+    parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET_PATH)
+    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST_PATH)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_PATH)
+    parser.add_argument(
+        "--recalculate-existing",
+        action="store_true",
+        help="Recompute deterministic judgments from an existing output artifact.",
+    )
+    arguments = parser.parse_args()
+    if arguments.recalculate_existing:
+        artifact = recalculate_answer_artifact(arguments.dataset, arguments.output)
+        print(json.dumps(artifact["metrics"], ensure_ascii=False, indent=2))
+        print(f"Recalculated: {arguments.output}")
+        return 0
+    try:
+        artifact = run_answer_evaluation(
+            arguments.dataset,
+            arguments.manifest,
+            arguments.output,
+        )
+    except RuntimeError as exc:
+        print(f"Live answer evaluation unavailable: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(artifact["metrics"], ensure_ascii=False, indent=2))
+    print(f"Saved: {arguments.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

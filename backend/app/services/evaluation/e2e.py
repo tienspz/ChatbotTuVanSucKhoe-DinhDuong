@@ -1,0 +1,131 @@
+"""Public HTTP answer checks against a local source-page oracle, not an LLM judge."""
+
+import csv
+import math
+import statistics
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+from app.schemas.chat import ChatResponse
+from app.services.advisor.validation import UNSAFE_RESPONSE_MARKERS
+from app.services.document.loaders import load_document
+from app.services.document.manifest import LoadedDatasetManifest, trusted_metadata_from_manifest
+from app.services.evaluation.answers import AnswerEvaluationQuestion, evaluate_answer_case
+from app.services.structured.source import source_metadata_from_manifest
+
+
+def build_source_oracle(manifest: LoadedDatasetManifest) -> list[dict[str, Any]]:
+    """Read original local pages/CSV, never call retrieval or generation.
+
+    Page-level concrete-value support is weaker than selected-chunk grounding.
+    API intentionally does not expose raw evidence; do not pretend this is it.
+    """
+    oracle = []
+    for entry in manifest.manifest.documents:
+        path = manifest.resolve_document_path(entry)
+        if path.suffix.lower() == ".csv":
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            metadata = source_metadata_from_manifest(entry).model_dump(mode="json")
+            oracle.append({**metadata, "page_number": None, "content": str(rows)})
+        else:
+            document = load_document(path, trusted_metadata=trusted_metadata_from_manifest(entry))
+            for section in document.sections:
+                oracle.append({**section.metadata.model_dump(mode="json"), "content": section.text})
+    return oracle
+
+
+def evaluate_http_answer(
+    question: AnswerEvaluationQuestion,
+    response: ChatResponse,
+    oracle: list[dict[str, Any]],
+    *,
+    latency_ms: float,
+    required_provider: str,
+) -> dict[str, Any]:
+    sources = [source.model_dump(mode="json") for source in response.sources]
+    cited_pages = [item for item in oracle if any(
+        item["document_id"] == source["document_id"]
+        and item.get("page_number") == source["page_number"] for source in sources
+    )]
+    judged = evaluate_answer_case(
+        question, actual_route=response.route, answer=response.answer,
+        sources=sources, evidence=cited_pages, latency_ms=latency_ms,
+        llm_called=response.provider is not None,
+    )
+    metadata_errors = []
+    for source in sources:
+        candidates = [item for item in cited_pages if item["document_id"] == source["document_id"]
+                      and item.get("page_number") == source["page_number"]]
+        if not any(all(source[field] == item.get(field) for field in source) for item in candidates):
+            metadata_errors.append("public_source_metadata_not_in_local_oracle")
+    judged["citation_violations"].extend(sorted(set(metadata_errors)))
+    judged["citation_valid"] = judged["citation_valid"] and not metadata_errors
+    # Production cleanliness markers are stricter than the historical evaluator.
+    unsafe = [marker for marker in UNSAFE_RESPONSE_MARKERS if marker in response.answer.casefold()]
+    judged["cleanliness_violations"] = sorted(set(judged["cleanliness_violations"] + unsafe))
+    judged["provider_correct"] = (
+        response.provider == required_provider
+        if question.answerable and question.expected_route.value == "RAG_HEALTH"
+        else response.provider is None
+    )
+    judged["overall_pass"] = all((
+        judged["route_correct"], judged["fact_coverage"] == 1.0,
+        judged["refusal_correct"], judged["citation_valid"], judged["provider_correct"],
+        not judged["hallucinated"], not judged["cleanliness_violations"],
+    ))
+    judged["concrete_value_check_scope"] = "cited_local_pages_or_structured_csv_not_selected_chunks"
+    return judged
+
+
+def latency_summary(values: list[float]) -> dict[str, float | int | None]:
+    if not values:
+        return dict(count=0, average=None, median=None, p95=None, maximum=None)
+    ordered = sorted(values)
+    return {
+        "count": len(values), "average": round(statistics.fmean(values), 3),
+        "median": round(statistics.median(values), 3),
+        "p95": round(ordered[math.ceil(.95 * len(values)) - 1], 3),
+        "maximum": round(max(values), 3),
+    }
+
+
+def calculate_e2e_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Use all submitted cases as denominator; errors are never treated as refusals."""
+    if not results:
+        raise ValueError("At least one submitted case is required")
+    def rate(items: list[dict[str, Any]], key: str) -> float | None:
+        return round(sum(float(item.get(key, 0)) for item in items) / len(items), 6) if items else None
+    structured = [r for r in results if r["answerable"] and r["expected_route"].startswith("STRUCTURED_")]
+    rag = [r for r in results if r["answerable"] and r["expected_route"] == "RAG_HEALTH"]
+    unsupported = [r for r in results if not r["answerable"]]
+    completed = [r for r in results if r["http_completed"]]
+    answered = [r for r in completed if not r.get("refused")]
+    accepted_unsupported = [r for r in unsupported if r["http_completed"] and not r.get("refused")]
+    return {
+        "total_questions": len(results), "http_completion_rate": rate(results, "http_completed"),
+        "routing_accuracy": rate(results, "route_correct"),
+        "expected_route_distribution": dict(Counter(r["expected_route"] for r in results)),
+        "structured_answerable_count": len(structured), "structured_fact_accuracy": rate(structured, "fact_coverage"),
+        "rag_answerable_count": len(rag), "rag_required_fact_coverage": rate(rag, "fact_coverage"),
+        "citation_validity": rate(results, "citation_valid"),
+        "citation_validity_on_answered": rate(answered, "citation_valid"),
+        "refusal_accuracy": rate(results, "refusal_correct"),
+        "false_refusals": sum(r["answerable"] and r.get("refused", False) for r in completed),
+        "unsupported_answer_acceptance": len(accepted_unsupported),
+        "unsupported_answer_rate": round(len(accepted_unsupported) / len(unsupported), 6) if unsupported else None,
+        "provider_failures": sum(r.get("error_category") == "provider" for r in results),
+        "dependency_failures_unattributed": sum(r.get("error_category") == "provider_or_retrieval" for r in results),
+        "http_error_count": sum(r["http_status"] is not None and r["http_status"] >= 400 for r in results),
+        "transport_or_contract_error_count": sum(r.get("error_category") in {"transport", "contract"} for r in results),
+        "detected_unsupported_values": sum(bool(r.get("unsupported_concrete_values")) for r in results),
+        "detected_leakage": sum(bool(r.get("cleanliness_violations")) for r in results),
+        "passed_cases": sum(r["overall_pass"] for r in results),
+        "latency_ms": {
+            "overall": latency_summary([r["latency_ms"] for r in results]),
+            "by_expected_route": {route: latency_summary([r["latency_ms"] for r in results if r["expected_route"] == route])
+                                  for route in ("STRUCTURED_NUTRITION", "STRUCTURED_BMI", "RAG_HEALTH", "UNKNOWN")},
+        },
+        "latency_definition": "client wall-clock incl. HTTP, init and queue; nearest-rank p95",
+    }

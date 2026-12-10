@@ -1,0 +1,135 @@
+import re
+
+from app.services.advisor.errors import (
+    CitationValidationError,
+    ConcreteValueValidationError,
+    ResponseCleanlinessError,
+)
+from app.services.advisor.evidence import (
+    citations_from_evidence,
+    evidence_groups_by_source,
+)
+from app.services.advisor.models import EvidenceItem
+from app.services.advisor.concrete_values import extract_concrete_values
+
+
+CITATION_PATTERN = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
+ANSWER_SENTENCE_PATTERN = re.compile(r"(?<=[.!?])\s+|\n+")
+LIST_PREFIX_PATTERN = re.compile(r"^\s*(?:[-*•]\s+|\d+[.)]\s*)")
+UNSAFE_RESPONSE_MARKERS = (
+    "<think>",
+    "</think>",
+    "first, i need",
+    "let's analyze",
+    "okay, let's",
+    "let me check",
+    "system prompt",
+    "quy tắc bắt buộc:",
+    "bạn là trợ lý tư vấn dinh dưỡng",
+    "câu hỏi của người dùng:",
+    "bằng chứng được cung cấp:",
+    "evidence_context",
+    "route_reason",
+    "retrieval_scores",
+    "document_id=",
+    "metadata:",
+    "provenance=",
+)
+
+
+def ensure_response_clean(answer: str) -> None:
+    normalized = answer.casefold()
+    if any(marker.casefold() in normalized for marker in UNSAFE_RESPONSE_MARKERS):
+        raise ResponseCleanlinessError(
+            "Mô hình ngôn ngữ trả về nội dung nội bộ không an toàn."
+        )
+    if "http://" in normalized or "https://" in normalized:
+        raise ResponseCleanlinessError(
+            "Mô hình ngôn ngữ tự tạo thông tin nguồn thay vì dùng nhãn nguồn."
+        )
+
+
+def validate_rag_answer(answer: str, evidence: tuple[EvidenceItem, ...]) -> None:
+    """Validate final RAG text before deterministic source metadata is attached."""
+    ensure_response_clean(answer)
+    citations = citations_from_evidence(evidence)
+    references = [int(value) for value in CITATION_PATTERN.findall(answer)]
+    if not references:
+        raise CitationValidationError(
+            "Câu trả lời RAG không chứa nhãn nguồn hợp lệ."
+        )
+    if any(reference < 1 or reference > len(citations) for reference in references):
+        raise CitationValidationError(
+            "Câu trả lời RAG tham chiếu nguồn không tồn tại."
+        )
+    for reference in references:
+        source = citations[reference - 1]
+        if not (source.document_id or source.title or source.source_url):
+            raise CitationValidationError(
+                "Câu trả lời RAG tham chiếu nguồn thiếu định danh."
+            )
+    unsupported = unsupported_concrete_values(answer, evidence)
+    if unsupported:
+        raise ConcreteValueValidationError(
+            "Câu trả lời RAG chứa giá trị cụ thể không có trong bằng chứng."
+        )
+    mismatched_values = unsupported_cited_values(answer, evidence)
+    if mismatched_values:
+        raise CitationValidationError(
+            "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn."
+        )
+
+
+def unsupported_cited_values(
+    answer: str, evidence: tuple[EvidenceItem, ...]
+) -> tuple[str, ...]:
+    """Find concrete values not supported by the source markers on their sentence."""
+    source_groups = evidence_groups_by_source(evidence)
+    sentences: list[str] = []
+    for part in ANSWER_SENTENCE_PATTERN.split(answer):
+        markers_only = CITATION_PATTERN.sub("", part).strip(" \t\r\n.,;:!?-*•")
+        if not markers_only and sentences:
+            sentences[-1] = f"{sentences[-1]} {part}"
+        else:
+            sentences.append(part)
+
+    mismatches: set[str] = set()
+    for sentence in sentences:
+        references = {
+            int(value) for value in CITATION_PATTERN.findall(sentence)
+        }
+        claim = CITATION_PATTERN.sub("", sentence)
+        claim = LIST_PREFIX_PATTERN.sub("", claim)
+        if not extract_concrete_values(claim):
+            continue
+        cited_evidence = tuple(
+            item
+            for reference in references
+            if 1 <= reference <= len(source_groups)
+            for item in source_groups[reference - 1]
+        )
+        if not references:
+            mismatches.update(extract_concrete_values(claim))
+        else:
+            mismatches.update(unsupported_concrete_values(claim, cited_evidence))
+    return tuple(sorted(mismatches))
+
+
+def unsupported_concrete_values(
+    answer: str, evidence: tuple[EvidenceItem, ...]
+) -> tuple[str, ...]:
+    answer_without_citations = CITATION_PATTERN.sub("", answer)
+    supported_text = " ".join(item.content for item in evidence)
+    supported_values = extract_concrete_values(supported_text)
+    answer_values = extract_concrete_values(answer_without_citations)
+    return tuple(
+        sorted(
+            value
+            for value in answer_values
+            if value not in supported_values
+            and not (
+                "/" in value
+                and all(part in supported_values for part in value.split("/"))
+            )
+        )
+    )
