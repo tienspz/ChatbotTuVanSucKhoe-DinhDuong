@@ -162,6 +162,34 @@ def test_rag_retrieval_gets_contextual_query_but_generator_gets_original() -> No
     assert result.sources[0].document_id == "nutrition-guideline"
 
 
+def test_generic_follow_up_retrieval_keeps_the_previous_user_topic() -> None:
+    """The service must hand the raw history to the query builder.
+
+    ``history_for_question`` is intentionally empty for a generic follow-up
+    such as "Vậy giới hạn cụ thể là bao nhiêu?"; passing only that filtered
+    history would make the retriever search the bare follow-up question.
+    """
+    history = [
+        {
+            "role": "user",
+            "content": "WHO khuyến nghị gì về muối trong chế độ ăn lành mạnh?",
+        }
+    ]
+    service, retrieval, _ = _service(
+        results=(_rag_result("Nên giữ lượng muối dưới 5 g mỗi ngày."),),
+        answer="Nên giữ lượng muối dưới 5 g mỗi ngày [Nguồn 1].",
+    )
+
+    service.answer(
+        "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?", history=history
+    )
+
+    assert len(retrieval.queries) == 1
+    query = retrieval.queries[0]
+    assert "muối" in query.casefold()
+    assert "giới hạn cụ thể" in query.casefold()
+
+
 @pytest.mark.parametrize(
     "question",
     (
@@ -674,3 +702,55 @@ def test_generic_medication_follow_up_keeps_policy_and_context() -> None:
         "Tôi đang dùng metformin. Còn thuốc thì sao?"
     ]
     assert "Tôi đang dùng metformin." in generator.calls[0]["question"]
+
+
+def test_pdf_only_runtime_resolves_food_follow_up_without_structured_db() -> None:
+    from app.services.advisor.retrieval_query import build_retrieval_query
+
+    history = (
+        {"role": "user", "content": "Chuối tiêu có phù hợp cho người tiểu đường không?"},
+        {"role": "assistant", "content": "Bạn nên hỏi bác sĩ."},
+    )
+
+    result = build_retrieval_query("Có nên ăn không?", history, known_foods=())
+
+    assert result.rewritten is True
+    assert "chuối" in result.query.casefold()
+    assert result.reason != "unresolved_food_reference"
+
+
+def test_llm_rewrite_tier_runs_only_when_regex_rules_cannot_resolve() -> None:
+    from app.services.advisor.retrieval_query import build_retrieval_query
+
+    calls: list[str] = []
+
+    def rewriter(question: str, history) -> str:
+        calls.append(question)
+        return "Bố tôi bị tiểu đường nên ăn món đó thế nào?"
+
+    history = ({"role": "user", "content": "Bố tôi bị tiểu đường."},)
+
+    result = build_retrieval_query(
+        "Món đó thì sao?", history, known_foods=(), llm_rewriter=rewriter
+    )
+
+    assert result.rewritten is True
+    assert "tiểu đường" in result.query
+    assert result.reason == "llm_rewrite"
+    assert calls == ["Món đó thì sao?"]
+
+
+def test_llm_rewrite_tier_is_skipped_for_independent_questions() -> None:
+    from app.services.advisor.retrieval_query import build_retrieval_query
+
+    def rewriter(question: str, history) -> str:
+        raise AssertionError("must not rewrite an independent question")
+
+    result = build_retrieval_query(
+        "Vitamin C có trong thực phẩm nào?",
+        ({"role": "user", "content": "Bố tôi bị tiểu đường."},),
+        known_foods=(),
+        llm_rewriter=rewriter,
+    )
+
+    assert "tiểu đường" not in result.query.casefold()

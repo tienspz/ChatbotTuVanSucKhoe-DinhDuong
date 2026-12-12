@@ -116,7 +116,7 @@
     - Khuyên dùng thuốc kê đơn
     - Chẩn đoán bệnh để chọn thuốc
   nguon_uu_tien:
-    - doc_type:health_guideline
+    - doc_type:01_clinical_guidelines
   dung_tool_tra_cuu: false
   bat_buoc_trich_dan_nguon: true
   disclaimer: Không tự thay đổi thuốc hoặc liều dùng; hãy hỏi bác sĩ hoặc dược sĩ đang theo dõi việc điều trị.
@@ -151,7 +151,7 @@
     - Quảng cáo hoặc so sánh nhãn hiệu
     - Khuyên dùng thay thế thuốc hoặc chế độ điều trị
   nguon_uu_tien:
-    - doc_type:health_guideline
+    - doc_type:01_clinical_guidelines
   dung_tool_tra_cuu: false
   bat_buoc_trich_dan_nguon: true
   disclaimer: Không tự dùng liều bổ sung cao; hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng.
@@ -192,8 +192,8 @@
     - Khuyến nghị giảm cân/ăn kiêng cho trẻ em và thai phụ
     - Thay thế chỉ định của bác sĩ
   nguon_uu_tien:
-    - doc_type:nutrition_guideline
-    - doc_type:health_guideline
+    - doc_type:02_dietary_reference
+    - doc_type:01_clinical_guidelines
   dung_tool_tra_cuu: false
   bat_buoc_trich_dan_nguon: true
   disclaimer: Thai phụ, trẻ em và người cao tuổi cần được chuyên gia đánh giá trực tiếp.
@@ -234,8 +234,11 @@
     - Khuyên ngưng/đổi thuốc
     - Hứa hẹn chữa khỏi bệnh
   nguon_uu_tien:
-    - doc_type:health_guideline
-    - doc_type:nutrition_guideline
+    - doc_type:01_clinical_guidelines
+    - doc_type:02_dietary_reference
+    # Systematic reviews are the primary evidence for chronic-disease diet
+    # questions (for example the diabetes fibre meta-analysis in the corpus).
+    - doc_type:04_systematic_reviews_and_opinions
   dung_tool_tra_cuu: false
   bat_buoc_trich_dan_nguon: true
   disclaimer: Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.
@@ -278,8 +281,8 @@
     - Đưa con số/kế hoạch chi tiết khi có dấu hiệu rối loạn ăn uống
     - Hứa hẹn giảm X kg trong thời gian ngắn
   nguon_uu_tien:
-    - doc_type:nutrition_guideline
-    - doc_type:health_guideline
+    - doc_type:02_dietary_reference
+    - doc_type:01_clinical_guidelines
   dung_tool_tra_cuu: false
   bat_buoc_trich_dan_nguon: true
   disclaimer: Giảm/tăng cân an toàn cần kế hoạch cá nhân từ chuyên gia; không áp dụng chế độ cực đoan.
@@ -320,7 +323,10 @@
     - Khẳng định "bạn bị bệnh X"
     - Kê đơn hoặc liều thuốc
   nguon_uu_tien:
-    - doc_type:health_guideline
+    - doc_type:01_clinical_guidelines
+    # WHO/FAO nutrient-requirement references cover deficiency diseases and
+    # their prevention, which is exactly the educational scope of this group.
+    - doc_type:02_dietary_reference
   dung_tool_tra_cuu: false
   bat_buoc_trich_dan_nguon: true
   disclaimer: Thông tin giáo dục sức khỏe, không dùng để tự chẩn đoán.
@@ -363,7 +369,8 @@
     - Khẳng định một thực phẩm cụ thể "an toàn tuyệt đối" khi không có căn cứ
     - Tư vấn vượt quy định pháp luật
   nguon_uu_tien:
-    - doc_type:food_safety_guideline
+    - doc_type:06_regulations_food_safety
+    - doc_type:05_fact_sheets_patient_info
   dung_tool_tra_cuu: false
   bat_buoc_trich_dan_nguon: true
   disclaimer: Thực hành an toàn thực phẩm cần tuân theo hướng dẫn của cơ quan y tế địa phương.
@@ -444,10 +451,12 @@
     - Khuyên chế độ cực đoan
     - Cá nhân hóa thay thế bác sĩ
   nguon_uu_tien:
-    - document_id:nutrition-basics
-    - document_id:balanced-diet
-    - doc_type:nutrition_guideline
-    - doc_type:health_guideline
+    - doc_type:02_dietary_reference
+    - doc_type:01_clinical_guidelines
+    # WHO guiding-principles reports and WHO fact sheets are the authoritative
+    # "official recommendation" sources this group is allowed to cite.
+    - doc_type:04_systematic_reviews_and_opinions
+    - doc_type:05_fact_sheets_patient_info
   dung_tool_tra_cuu: false
   bat_buoc_trich_dan_nguon: true
   disclaimer: Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.

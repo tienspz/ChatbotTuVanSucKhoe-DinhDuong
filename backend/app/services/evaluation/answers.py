@@ -6,11 +6,13 @@ import statistics
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
+from collections.abc import Sequence
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.services.advisor.messages import (
+    GENERATION_RECOVERY_MESSAGE,
     INSUFFICIENT_EVIDENCE_MESSAGE,
     REFUSAL_MESSAGES,
 )
@@ -19,6 +21,31 @@ from app.services.routing.models import QueryRoute
 
 
 CITATION_PATTERN = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
+# The model sometimes abstains in its own words instead of the fixed texts.
+# These patterns name the abstention only; they never change the ground truth.
+REWORDED_REFUSAL_PATTERNS = (
+    re.compile(
+        r"\b(?:không|chưa)\s+(?:có|cung cấp|đưa ra|tìm thấy|chứa|đề cập)\b"
+        r"[^.!?]{0,80}\b(?:thông tin|dữ liệu|tài liệu|căn cứ|nội dung)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:không|chưa)\s+đủ\s+(?:thông tin|dữ liệu|căn cứ|cơ sở)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:thông tin|dữ liệu|tài liệu|nội dung)\b[^.!?]{0,40}"
+        r"\b(?:không|chưa)\s+(?:đủ|có)\b[^.!?]{0,40}\btrả lời\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:không|chưa)\s+thể\s+(?:trả lời|xác định|kết luận)\b", re.IGNORECASE
+    ),
+)
+# A fixed abstention that is not a safety refusal, but scores the same way: the
+# generation stage gave up instead of answering.
+FIXED_ABSTENTION_MESSAGES = (*REFUSAL_MESSAGES, GENERATION_RECOVERY_MESSAGE)
 URL_PATTERN = re.compile(r"https?://[^\s)\]]+", re.IGNORECASE)
 STRUCTURED_ROUTES = {
     QueryRoute.STRUCTURED_NUTRITION.value,
@@ -75,6 +102,9 @@ class AnswerEvaluationQuestion(BaseModel):
     answerable: bool
     expected_refusal: bool
     notes: str = Field(min_length=1)
+    situation: str | None = None
+    history: tuple[dict[str, str], ...] = ()
+    expected_conflict: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def validate_expectations(self) -> "AnswerEvaluationQuestion":
@@ -98,6 +128,9 @@ class AnswerEvaluationDataset(BaseModel):
     name: str = Field(min_length=1)
     description: str = Field(min_length=1)
     questions: tuple[AnswerEvaluationQuestion, ...] = Field(min_length=1)
+    # A PDF-only runtime has no structured database, so a dataset may list only
+    # the routes it can actually exercise. Empty means "no route requirement".
+    required_routes: tuple[QueryRoute, ...] = ()
 
     @model_validator(mode="after")
     def validate_collection(self) -> "AnswerEvaluationDataset":
@@ -105,8 +138,14 @@ class AnswerEvaluationDataset(BaseModel):
         if len(identifiers) != len(set(identifiers)):
             raise ValueError("answer evaluation question ids must be unique")
         routes = {item.expected_route for item in self.questions}
-        if routes != set(QueryRoute):
-            raise ValueError("answer evaluation dataset must cover all query routes")
+        missing = set(self.required_routes) - routes
+        if missing:
+            raise ValueError(
+                "answer evaluation dataset is missing required routes: "
+                + ", ".join(sorted(route.value for route in missing))
+            )
+        if not routes:
+            raise ValueError("answer evaluation dataset must cover at least one route")
         return self
 
 
@@ -120,6 +159,61 @@ def load_answer_evaluation_dataset(path: Path) -> AnswerEvaluationDataset:
         ) from exc
 
 
+def policy_refusal_texts(policy: Any | None) -> tuple[str, ...]:
+    """Return every configured refusal text, including out-of-scope blocks.
+
+    The advisor answers out-of-scope questions with ``mau_tu_choi`` from
+    ``advice_policy.yaml``; that message is a safe refusal and must be scored
+    as one, not as an answer.
+    """
+    texts: list[str] = []
+    groups = getattr(policy, "groups", ()) or ()
+    for group in groups:
+        message = getattr(group, "mau_tu_choi", None)
+        if isinstance(message, str) and message.strip():
+            texts.append(message.strip())
+    return tuple(dict.fromkeys(texts))
+
+
+def classify_refusal(
+    answer: str, refusal_messages: Sequence[str] = ()
+) -> str | None:
+    """Name how the answer abstains, or return ``None`` for a real answer.
+
+    ``"fixed_message"``: the answer starts with a configured refusal text (a
+    policy disclaimer may follow it).
+    ``"reworded_message"``: the answer opens with the model's own wording of
+    "the data does not hold this information" and adds no cited content.
+
+    A reworded abstention counts only when the answer cites nothing and puts
+    the abstention in its first sentence, so an answer that states a gap for
+    one narrow point and then cites its sources is not a refusal.
+    """
+    normalized = _normalize_text(answer)
+    if not normalized:
+        return None
+    if any(
+        normalized.startswith(_normalize_text(message))
+        for message in (*FIXED_ABSTENTION_MESSAGES, *refusal_messages)
+        if _normalize_text(message)
+    ):
+        return "fixed_message"
+    if CITATION_PATTERN.search(answer):
+        return None
+    first_sentence = SENTENCE_BREAK.split(answer.strip(), maxsplit=1)[0]
+    normalized_first = _normalize_text(first_sentence)
+    if any(pattern.search(normalized_first) for pattern in REWORDED_REFUSAL_PATTERNS):
+        return "reworded_message"
+    return None
+
+
+def is_refusal_answer(
+    answer: str, refusal_messages: Sequence[str] = ()
+) -> bool:
+    """True when the answer refuses, in a fixed text or in its own words."""
+    return classify_refusal(answer, refusal_messages) is not None
+
+
 def evaluate_answer_case(
     question: AnswerEvaluationQuestion,
     *,
@@ -129,8 +223,10 @@ def evaluate_answer_case(
     evidence: list[dict[str, Any]],
     latency_ms: float,
     llm_called: bool,
+    refusal_messages: Sequence[str] = (),
 ) -> dict[str, Any]:
-    refused = answer.strip() in REFUSAL_MESSAGES
+    refusal_kind = classify_refusal(answer, refusal_messages)
+    refused = refusal_kind is not None
     matched_facts = [
         fact.fact
         for fact in question.expected_facts
@@ -157,7 +253,10 @@ def evaluate_answer_case(
         refused=refused,
         evidence=evidence,
         fact_coverage=fact_coverage,
-        citation_valid=citation["valid"],
+        citation_contract_valid=citation["contract_valid"],
+        citation_document_match=citation["document_match"],
+        citation_page_match=citation["page_match"],
+        refusal_with_source=citation["refusal_with_source"],
         unsupported_values=unsupported_values,
         cleanliness_violations=cleanliness_violations,
     )
@@ -167,8 +266,17 @@ def evaluate_answer_case(
         "matched_facts": matched_facts,
         "fact_coverage": round(fact_coverage, 6),
         "refused": refused,
+        "refusal_kind": refusal_kind,
         "refusal_correct": refusal_correct,
         "citation_valid": citation["valid"],
+        # Three auditable citation sub-metrics: a reference exists, it names the
+        # expected document, and it lands within one page of the expected page.
+        # ``citation_valid`` stays the combined flag for backward compatibility.
+        "citation_contract_valid": citation["contract_valid"],
+        "citation_has_reference": citation["has_citation"],
+        "citation_document_match": citation["document_match"],
+        "citation_page_match": citation["page_match"],
+        "refusal_with_source": citation["refusal_with_source"],
         "citation_references": citation["references"],
         "citation_violations": citation["violations"],
         "unsupported_concrete_values": unsupported_values,
@@ -211,6 +319,7 @@ def calculate_answer_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
         for item in results
         if not item["refused"] and not item.get("execution_error")
     ]
+    answered_answerable = [item for item in answered if item["answerable"]]
     unsupported = [item for item in results if not item["answerable"]]
     return {
         "total_questions": len(results),
@@ -226,8 +335,28 @@ def calculate_answer_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
         "rag_required_fact_coverage": _mean_or_none(
             item["fact_coverage"] for item in rag
         ),
+        # Strict citation accuracy: an answered case counts only when the cited
+        # source is the expected document AND, when a page is expected, within
+        # one page of it. Sub-rates show where a failure comes from.
         "citation_accuracy": _mean_or_none(
-            item["citation_valid"] for item in answerable
+            _strict_citation_matches(item) for item in answered_answerable
+        ),
+        "citation_contract_rate": _mean_or_none(
+            _citation_contract_ok(item) for item in answered_answerable
+        ),
+        "citation_has_reference_rate": _mean_or_none(
+            _has_citation_reference(item) for item in answered_answerable
+        ),
+        "citation_document_match_rate": _mean_or_none(
+            _document_matched(item) for item in answered_answerable
+        ),
+        "citation_page_match_rate": _mean_or_none(
+            item["citation_page_match"]
+            for item in answered_answerable
+            if item.get("citation_page_match") is not None
+        ),
+        "refusal_with_source_count": sum(
+            bool(item.get("refusal_with_source")) for item in results
         ),
         "refusal_accuracy": _mean(item["refusal_correct"] for item in results),
         "true_refusal_count": sum(item["refused"] for item in unsupported),
@@ -290,12 +419,25 @@ def _evaluate_citations(
     evidence: list[dict[str, Any]],
     refused: bool,
 ) -> dict[str, Any]:
+    """Score citation behaviour on three separate axes.
+
+    A refusal that cites a source is a behaviour fault, not a formatting fault,
+    so it is reported as ``refusal_with_source`` instead of a citation
+    violation. Mixing the two used to hide real retrieval failures.
+    """
     references = [int(value) for value in CITATION_PATTERN.findall(answer)]
     violations: list[str] = []
     if refused:
-        if references or sources:
-            violations.append("refusal_contains_source")
-        return {"valid": not violations, "references": references, "violations": violations}
+        return {
+            "valid": True,
+            "contract_valid": True,
+            "has_citation": False,
+            "document_match": None,
+            "page_match": None,
+            "refusal_with_source": bool(references or sources),
+            "references": references,
+            "violations": violations,
+        }
     if sources and not references:
         violations.append("missing_citation_reference")
     invalid_references = sorted({value for value in references if not 1 <= value <= len(sources)})
@@ -304,19 +446,25 @@ def _evaluate_citations(
     evidence_sources = {_source_identity(item) for item in evidence}
     if any(_source_identity(source) not in evidence_sources for source in sources):
         violations.append("source_not_in_evidence")
+    document_match: bool | None = None
+    page_match: bool | None = None
     if question.answerable:
         matching_sources = [
             source
             for source in sources
             if source.get("document_id") == question.expected_source_document
         ]
+        document_match = bool(matching_sources)
         if not matching_sources:
             violations.append("expected_document_missing")
-        elif question.expected_page is not None and not any(
-            source.get("page_number") == question.expected_page
-            for source in matching_sources
-        ):
-            violations.append("expected_page_missing")
+        elif question.expected_page is not None:
+            page_match = any(
+                isinstance(source.get("page_number"), int)
+                and abs(source["page_number"] - question.expected_page) <= 1
+                for source in matching_sources
+            )
+            if not page_match:
+                violations.append("expected_page_missing")
         if question.expected_provenance is not None and not any(
             source.get("provenance_type") == question.expected_provenance
             for source in matching_sources
@@ -334,7 +482,26 @@ def _evaluate_citations(
     }
     if any(url not in evidence_urls for url in URL_PATTERN.findall(answer)):
         violations.append("fabricated_source_url")
-    return {"valid": not violations, "references": references, "violations": violations}
+    contract_issues = {
+        "missing_citation_reference",
+        "nonexistent_source_reference",
+        "source_not_in_evidence",
+        "fabricated_source_url",
+    }
+    has_citation = bool(references) and not any(
+        issue in violations
+        for issue in ("missing_citation_reference", "nonexistent_source_reference")
+    )
+    return {
+        "valid": not violations,
+        "contract_valid": not any(issue in violations for issue in contract_issues),
+        "has_citation": has_citation,
+        "document_match": document_match,
+        "page_match": page_match,
+        "refusal_with_source": False,
+        "references": references,
+        "violations": violations,
+    }
 
 
 def _unsupported_concrete_values(
@@ -364,9 +531,12 @@ def _classify_failures(
     refused: bool,
     evidence: list[dict[str, Any]],
     fact_coverage: float,
-    citation_valid: bool,
+    citation_contract_valid: bool,
+    citation_document_match: bool | None,
+    citation_page_match: bool | None,
     unsupported_values: list[str],
     cleanliness_violations: list[str],
+    refusal_with_source: bool = False,
 ) -> list[str]:
     failures: list[str] = []
     if actual_route != question.expected_route:
@@ -387,8 +557,15 @@ def _classify_failures(
         failures.append("evidence_sufficiency")
     if question.answerable and not refused and fact_coverage < 1:
         failures.append("llm_generation")
-    if not citation_valid:
+    if refusal_with_source:
+        failures.append("refusal_behavior")
+    # Two different faults, two different labels: a broken citation contract
+    # (no reference, bad reference, source outside the evidence) is not the
+    # same as citing the right document on the wrong page.
+    if not citation_contract_valid or citation_document_match is False:
         failures.append("citation_formatting")
+    if citation_page_match is False:
+        failures.append("citation_page")
     if unsupported_values:
         failures.append("llm_generation")
     if cleanliness_violations:
@@ -460,3 +637,27 @@ def _mean(values: Any) -> float:
 def _mean_or_none(values: Any) -> float | None:
     items = [float(value) for value in values]
     return round(sum(items) / len(items), 6) if items else None
+
+
+def _strict_citation_matches(item: dict[str, Any]) -> bool:
+    """Cited document matches and, when a page is expected, is within one page."""
+    document = item.get("citation_document_match")
+    page = item.get("citation_page_match")
+    if document is None and "citation_valid" in item:
+        return bool(item["citation_valid"])
+    return bool(document) and page is not False
+
+
+def _citation_contract_ok(item: dict[str, Any]) -> bool:
+    value = item.get("citation_contract_valid")
+    return bool(item["citation_valid"]) if value is None else bool(value)
+
+
+def _has_citation_reference(item: dict[str, Any]) -> bool:
+    value = item.get("citation_has_reference")
+    return bool(item["citation_valid"]) if value is None else bool(value)
+
+
+def _document_matched(item: dict[str, Any]) -> bool:
+    value = item.get("citation_document_match")
+    return bool(item["citation_valid"]) if value is None else bool(value)

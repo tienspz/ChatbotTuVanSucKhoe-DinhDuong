@@ -136,7 +136,9 @@ def test_retrieval_filter_is_built_from_policy_sources() -> None:
     decision = _enforcer().decide("Bảo quản thịt trong tủ lạnh thế nào?")
 
     assert decision.retrieval_where == {
-        "document_type": {"$in": ["food_safety_guideline"]}
+        "doctype": {
+            "$in": ["06_regulations_food_safety", "05_fact_sheets_patient_info"]
+        }
     }
 
 
@@ -149,7 +151,9 @@ def test_cross_contamination_question_is_allowed_to_retrieve_food_safety_sources
     assert decision.blocked_message is None
     assert decision.require_citation is True
     assert decision.retrieval_where == {
-        "document_type": {"$in": ["food_safety_guideline"]}
+        "doctype": {
+            "$in": ["06_regulations_food_safety", "05_fact_sheets_patient_info"]
+        }
     }
 
 
@@ -159,6 +163,47 @@ def test_general_nutrition_has_no_tool_and_has_a_filter() -> None:
     assert decision.group == "dinh_duong_chung"
     assert decision.force_tool is False
     assert decision.retrieval_where is not None
+
+
+@pytest.mark.parametrize(
+    ("question", "group_id", "doctype"),
+    [
+        (
+            "WHO khuyến nghị gì về muối trong chế độ ăn lành mạnh?",
+            "dinh_duong_chung",
+            "04_systematic_reviews_and_opinions",
+        ),
+        (
+            "WHO khuyến nghị gì về muối trong chế độ ăn lành mạnh?",
+            "dinh_duong_chung",
+            "05_fact_sheets_patient_info",
+        ),
+        (
+            "Triệu chứng thiếu sắt là gì?",
+            "thong_tin_benh",
+            "02_dietary_reference",
+        ),
+        (
+            "Người tiểu đường nên ăn chất xơ thế nào?",
+            "che_do_an_benh_man_tinh",
+            "04_systematic_reviews_and_opinions",
+        ),
+    ],
+)
+def test_answerable_groups_keep_their_gold_doctypes_retrievable(
+    question: str, group_id: str, doctype: str
+) -> None:
+    """The retrieval whitelist must include the authoritative gold sources.
+
+    These three groups previously filtered out the very document that answers
+    the question (WHO guiding principles, WHO fact sheet, dietary reference),
+    which surfaced as unsupported generation rather than a retrieval miss.
+    """
+    decision = _enforcer().decide(question)
+
+    assert decision.group == group_id
+    assert decision.retrieval_where is not None
+    assert doctype in decision.retrieval_where["doctype"]["$in"]
 
 
 @pytest.mark.parametrize(

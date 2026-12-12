@@ -462,6 +462,18 @@ def policy_question(
     relevant_history = history_for_question(
         question, history, known_foods=known_foods
     )
+    if not relevant_history:
+        # A short follow-up that only chains the previous user topic question
+        # must still reach the policy router with that topic in view.
+        from app.services.advisor.retrieval_query import (
+            _generic_follow_up_query,
+        )
+
+        generic = _generic_follow_up_query(
+            question, history, "no_relevant_history"
+        )
+        if generic is not None:
+            return generic.query
     previous_user_turns = user_contents(relevant_history)
     parts = [*previous_user_turns[-MAX_POLICY_USER_TURNS:], question.strip()]
     return "\n".join(part for part in parts if part)

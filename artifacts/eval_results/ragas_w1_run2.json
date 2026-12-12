@@ -1,0 +1,157 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-12T05:34:44.017142+00:00",
+  "backend": "ollama_judge",
+  "dataset": "D:/ChatBotTuVanDinhDuongVaSucKhoe/eval/answer_questions.json",
+  "answers": "artifacts/eval_results/answer_gemini_w14_current.json",
+  "method": {
+    "faithfulness": "per-sentence entailment by the local qwen3:4b-instruct judge over the chunks the answer actually cites (resolved from chunks.jsonl); local numeric checks as fallback",
+    "faithfulness_denominator": "answerable cases with a real answer; refusal and recovery messages are counted separately, not scored",
+    "answer_relevance": "0.5 * gold-fact coverage + 0.5 * query-term overlap"
+  },
+  "summary": {
+    "faithfulness": 0.638889,
+    "answer_relevance": 0.354798,
+    "answer_relevance_including_refusals": 0.22399,
+    "sample_count": 5,
+    "evaluated_cases": 3,
+    "excluded_refusal_or_recovery": 2,
+    "evidence_scope_counts": {
+      "cited_chunks": 3
+    },
+    "backend": "ollama_judge"
+  },
+  "cases": [
+    {
+      "id": "ans-036",
+      "question": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.055556
+    },
+    {
+      "id": "ans-037",
+      "question": "Còn đường tự do thì sao?",
+      "faithfulness": 0.666667,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Về đường tự do, bạn nên hạn chế lượng dung nạp dưới 10 phần trăm (hoặc thậm chí dưới 5 phần trăm) tổng năng lượng nạp vào mỗi ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake' – tương đương với 'hạn chế lượng đường tự do dưới 10 phần trăm (hoặc thậm ",
+          "supported": true
+        },
+        {
+          "sentence": "Ngoài ra, chế độ ăn lành mạnh cũng nhấn mạnh việc giới hạn năng lượng từ các loại đường tự do này .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ việc giới hạn lượng đường tự do dưới 10% (hoặc thậm chí dưới 5%) tổng năng lượng, tương ứng với việc 'giới hạn năng lượng từ các loại đường tự do'. Câu trả lời đúng về mặt ngữ nghĩa ",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không được hỗ trợ bởi bất kỳ thông tin nào trong bằng chứng. Câu chỉ là một tuyên bố về tính chất của thông tin, không liên quan đến nội dung cụ thể của bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.125
+    },
+    {
+      "id": "ans-038",
+      "question": "Loại nào cần hạn chế?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-039",
+      "question": "Món đó thì sao?",
+      "faithfulness": 0.5,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "45ca4e442c72df44",
+        "bb764c5acadefc24"
+      ],
+      "sentences": [
+        {
+          "sentence": "Không có thông tin cụ thể về món ăn nào được đề cập trong ngữ cảnh hiện tại.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không đề cập cụ thể đến món ăn nào, nên câu nói rằng 'không có thông tin cụ thể về món ăn nào được đề cập' là đúng và phù hợp với nội dung.",
+          "supported": true
+        },
+        {
+          "sentence": "Tuy nhiên, về các thực phẩm và đồ uống chứa nhiều đường, các tài liệu lưu ý rằng đồ uống có đường, kẹo, khoai tây chiên, bánh quy, bánh ngọt và nước trái cây công nghiệp thường có giá trị dinh dưỡng t",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng các thực phẩm có nhiều đường, muối và chất béo chuyển hóa được nhắc đến như những thực phẩm có giá trị dinh dưỡng thấp, và cụ thể liệt kê đồ uống có đường, kẹo, khoai tây chiên,",
+          "supported": true
+        },
+        {
+          "sentence": "Việc tiêu thụ đồ uống có đường có liên quan đến việc tăng cân và nguy cơ thừa cân béo phì ở trẻ nhỏ , đồng thời bằng chứng cũng cho thấy việc tiêu thụ nhiều đường dưới dạng đồ uống có đường có thể góp",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc tiêu thụ đồ uống có đường hay liên quan đến tăng cân hoặc béo phì ở trẻ nhỏ.",
+          "supported": false
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không được hỗ trợ bởi bất kỳ bằng chứng nào trong văn bản; đây là một tuyên bố chung về tính tham khảo và không liên quan đến nội dung dinh dưỡng cụ thể.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.166667
+    },
+    {
+      "id": "ans-040",
+      "question": "Vậy người lớn cần bao nhiêu gam protein mỗi kg cân nặng?",
+      "faithfulness": 0.75,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "45ca4e442c72df44"
+      ],
+      "sentences": [
+        {
+          "sentence": "Đối với người lớn khỏe mạnh, nhu cầu protein trung bình (Average Requirement - AR) là 0.66 g protein chất lượng cao mỗi kg thể trọng mỗi ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'the value of 0.66 g/kg body weight per day can be accepted as the Average Requirement (AR)' cho người lớn khỏe mạnh, với protein chất lượng cao.",
+          "supported": true
+        },
+        {
+          "sentence": "Bên cạnh đó, mức tiêu thụ tham khảo cho dân số (Population Reference Intake - PRI) được ước tính là 0.83 g protein chất lượng cao mỗi kg thể trọng mỗi ngày đối với protein có giá trị PD-CAAS bằng 1.0 ",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng giá trị 0.83 g high quality protein/kg body weight per day là giá trị PRI cho protein có PD-CAAS bằng 1.0, phù hợp với câu hỏi.",
+          "supported": true
+        },
+        {
+          "sentence": "Đối với người lớn tuổi, nhu cầu protein được xem là tương đương với người lớn .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'For older adults, the protein requirement is considered to be equal to that for adults.'",
+          "supported": true
+        },
+        {
+          "sentence": "Giảm/tăng cân an toàn cần kế hoạch cá nhân từ chuyên gia; không áp dụng chế độ cực đoan.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc giảm hoặc tăng cân, cũng không liên quan đến kế hoạch cá nhân, chuyên gia hay chế độ cực đoan.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.772727
+    }
+  ]
+}

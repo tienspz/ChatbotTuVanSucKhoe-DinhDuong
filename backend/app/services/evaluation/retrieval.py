@@ -1,6 +1,7 @@
 """Provider-independent relevance rules and metrics for retrieval evaluation."""
 
 import json
+import math
 import re
 import unicodedata
 from collections import Counter, defaultdict
@@ -28,6 +29,14 @@ class EvaluationQuestion(BaseModel):
     expected_page: int | None = Field(default=None, ge=1)
     expected_keywords: tuple[str, ...]
     answerable: bool
+    # Optional enrichment used by the PDF-only (`app.rag`) evaluation splits.
+    situation: str | None = None
+    history: tuple[dict[str, str], ...] = ()
+    alt_documents: tuple[str, ...] = ()
+    accepted_pages: tuple[int, ...] = ()
+    accepted_documents: tuple[str, ...] = ()
+    accepted_pairs: tuple[tuple[str, int], ...] = ()
+    expected_conflict: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def validate_evidence_reference(self) -> "EvaluationQuestion":
@@ -37,6 +46,10 @@ class EvaluationQuestion(BaseModel):
             raise ValueError("answerable questions require expected_keywords")
         if not self.answerable and self.expected_document is not None:
             raise ValueError("unanswerable questions must not name an indexed document")
+        if self.accepted_pairs and not all(
+            isinstance(pair, (tuple, list)) and len(pair) == 2 for pair in self.accepted_pairs
+        ):
+            raise ValueError("accepted_pairs must be (doc_id, page) pairs")
         return self
 
 
@@ -50,6 +63,7 @@ class RetrievalEvaluationDataset(BaseModel):
     description: str = Field(min_length=1)
     corpus_document_ids: tuple[str, ...] = Field(min_length=1)
     questions: tuple[EvaluationQuestion, ...] = Field(min_length=1)
+    split: str = "eval"
 
     @model_validator(mode="after")
     def validate_unique_question_ids(self) -> "RetrievalEvaluationDataset":
@@ -89,12 +103,44 @@ def judge_result(
     result: VectorSearchResult,
 ) -> dict[str, Any]:
     """Judge a chunk using document, optional page, and literal evidence phrases."""
-    document_match = (
-        question.answerable
-        and result.metadata.get("document_id") == question.expected_document
-    )
+    accepted_documents = set(question.alt_documents) | set(question.accepted_documents)
+    if question.expected_document:
+        accepted_documents.add(question.expected_document)
+    document_id = result.metadata.get("document_id")
+    document_match = question.answerable and document_id in accepted_documents
+    if question.accepted_pairs:
+        # A page listed as evidence for this question counts as a document match
+        # even when it is not the primary gold document.
+        result_page_value = result.metadata.get("page_number")
+        page_end_value = result.metadata.get("page_end")
+        if result_page_value is not None:
+            low = int(result_page_value)
+            high = int(page_end_value) if page_end_value is not None else low
+            for doc, page in question.accepted_pairs:
+                if doc == document_id and low <= int(page) <= high:
+                    document_match = True
+                    break
     result_page = result.metadata.get("page_number")
-    page_match = question.expected_page is None or result_page == question.expected_page
+    page_end = result.metadata.get("page_end")
+    pages = set(question.accepted_pages)
+    if question.expected_page is not None:
+        pages.add(question.expected_page)
+    covered_by_pairs = any(
+        doc == document_id
+        and result_page is not None
+        and (
+            int(result_page) <= int(page) <= (int(page_end) if page_end is not None else int(result_page))
+        )
+        for doc, page in question.accepted_pairs
+    )
+    if covered_by_pairs or not pages or document_id in question.alt_documents:
+        page_match = True
+    elif result_page is None:
+        page_match = False
+    elif page_end is None:
+        page_match = int(result_page) in pages
+    else:
+        page_match = any(int(result_page) <= page <= int(page_end) for page in pages)
     normalized_text = _normalize_text(result.text)
     matched_keywords = tuple(
         keyword
@@ -145,9 +191,61 @@ def evaluate_ranked_results(
             _fact_recall(item, cutoff) for item in answerable
         )
 
+    for cutoff in cutoffs:
+        metrics[f"recall_at_{cutoff}"] = _mean(
+            recall_at_k(
+                [result["relevant"] for result in item["results"]], cutoff
+            )
+            for item in answerable
+        )
+        metrics[f"ndcg_at_{cutoff}"] = _mean(
+            ndcg_at_k(
+                [result["relevant"] for result in item["results"]], cutoff
+            )
+            for item in answerable
+        )
+
     metrics["mrr"] = _mean(_reciprocal_rank(item) for item in answerable)
     metrics["by_category"] = _category_metrics(answerable)
+    metrics["by_situation"] = _situation_metrics(answerable)
     return metrics
+
+
+def recall_at_k(relevance: list[bool], k: int) -> float:
+    """Binary recall@k: 1.0 when at least one relevant hit is inside the top-k."""
+    if k <= 0:
+        raise ValueError("k must be greater than zero")
+    return 1.0 if any(relevance[:k]) else 0.0
+
+
+def ndcg_at_k(relevance: list[bool], k: int) -> float:
+    """Binary nDCG@k using log2(rank + 1) discounting."""
+    if k <= 0:
+        raise ValueError("k must be greater than zero")
+    gains = [1.0 if flag else 0.0 for flag in relevance[:k]]
+    dcg = sum(gain / math.log2(rank + 1) for rank, gain in enumerate(gains, start=1))
+    ideal = sorted((1.0 if flag else 0.0 for flag in relevance), reverse=True)[:k]
+    idcg = sum(gain / math.log2(rank + 1) for rank, gain in enumerate(ideal, start=1))
+    if idcg == 0:
+        return 0.0
+    return round(dcg / idcg, 6)
+
+
+def _situation_metrics(answerable: list[dict[str, Any]]) -> dict[str, Any]:
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for item in answerable:
+        grouped[str(item.get("situation") or "unspecified")].append(item)
+    return {
+        situation: {
+            "question_count": len(items),
+            "recall_at_5": _mean(
+                recall_at_k([result["relevant"] for result in item["results"]], 5)
+                for item in items
+            ),
+            "mrr": _mean(_reciprocal_rank(item) for item in items),
+        }
+        for situation, items in sorted(grouped.items())
+    }
 
 
 def _category_metrics(answerable: list[dict[str, Any]]) -> dict[str, Any]:

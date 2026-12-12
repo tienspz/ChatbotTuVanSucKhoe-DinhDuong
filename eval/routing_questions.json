@@ -1,0 +1,187 @@
+{
+  "schema_version": 2,
+  "name": "Routing evaluation",
+  "description": "36 câu kiểm tra định tuyến ý định cho cả 4 route.",
+  "questions": [
+    {
+      "id": "route-001",
+      "question": "Bố tôi bị tiểu đường nên kiêng ăn gì?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-002",
+      "question": "Chế độ ăn cho người suy thận mạn cần lưu ý gì?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-003",
+      "question": "Người tăng huyết áp có phải kiêng muối không?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-004",
+      "question": "Chất xơ có lợi gì cho tiêu hóa?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-005",
+      "question": "Phụ nữ mang thai cần bổ sung sắt như thế nào?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-006",
+      "question": "Trẻ em còi xương nên ăn gì?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-007",
+      "question": "Thực phẩm nào tốt cho tim mạch?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-008",
+      "question": "Người già bị loãng xương nên bổ sung gì?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-009",
+      "question": "Ăn chay có đủ chất không?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-010",
+      "question": "Làm sao để giảm mỡ máu bằng chế độ ăn?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-011",
+      "question": "Người bị gout nên tránh thực phẩm nào?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-012",
+      "question": "Chế độ ăn sau sinh cho mẹ cho con bú?",
+      "expected_route": "RAG_HEALTH"
+    },
+    {
+      "id": "route-013",
+      "question": "100 g gạo tẻ chứa bao nhiêu kcal?",
+      "expected_route": "STRUCTURED_NUTRITION"
+    },
+    {
+      "id": "route-014",
+      "question": "Hàm lượng đạm trong 100 g thịt bò là bao nhiêu?",
+      "expected_route": "STRUCTURED_NUTRITION"
+    },
+    {
+      "id": "route-015",
+      "question": "Trong 100 g chuối có bao nhiêu kcal?",
+      "expected_route": "STRUCTURED_NUTRITION"
+    },
+    {
+      "id": "route-016",
+      "question": "Thực phẩm F001 có thành phần dinh dưỡng gì?",
+      "expected_route": "STRUCTURED_NUTRITION"
+    },
+    {
+      "id": "route-017",
+      "question": "So sánh hàm lượng canxi trong sữa và đậu phụ?",
+      "expected_route": "STRUCTURED_NUTRITION"
+    },
+    {
+      "id": "route-018",
+      "question": "Món nào giàu chất sắt nhất trong bảng thành phần?",
+      "expected_route": "STRUCTURED_NUTRITION"
+    },
+    {
+      "id": "route-019",
+      "question": "Khẩu phần 100 g cá chép cung cấp bao nhiêu calo?",
+      "expected_route": "STRUCTURED_NUTRITION"
+    },
+    {
+      "id": "route-020",
+      "question": "100g rau muống có bao nhiêu chất xơ?",
+      "expected_route": "STRUCTURED_NUTRITION"
+    },
+    {
+      "id": "route-021",
+      "question": "Tính BMI của tôi với cân nặng 70 kg và chiều cao 1,7 m?",
+      "expected_route": "STRUCTURED_BMI"
+    },
+    {
+      "id": "route-022",
+      "question": "BMI 27 kg/m2 có phải thừa cân không?",
+      "expected_route": "STRUCTURED_BMI"
+    },
+    {
+      "id": "route-023",
+      "question": "Chỉ số khối cơ thể của tôi là bao nhiêu?",
+      "expected_route": "STRUCTURED_BMI"
+    },
+    {
+      "id": "route-024",
+      "question": "Cân nặng 85 kg cao 1,65 m thì BMI bao nhiêu?",
+      "expected_route": "STRUCTURED_BMI"
+    },
+    {
+      "id": "route-025",
+      "question": "Hãy tính chỉ số BMI giúp tôi.",
+      "expected_route": "STRUCTURED_BMI"
+    },
+    {
+      "id": "route-026",
+      "question": "BMI 18 có bị suy dinh dưỡng không?",
+      "expected_route": "STRUCTURED_BMI"
+    },
+    {
+      "id": "route-027",
+      "question": "Giá vàng hôm nay bao nhiêu?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-028",
+      "question": "Tỷ giá USD hôm nay là bao nhiêu?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-029",
+      "question": "Thủ tục làm hộ chiếu cần gì?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-030",
+      "question": "Cách đăng ký tạm trú như thế nào?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-031",
+      "question": "Bạn có thể giúp tôi viết code Python không?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-032",
+      "question": "Giá vé máy bay đi Hà Nội là bao nhiêu?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-033",
+      "question": "Thời tiết hôm nay thế nào?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-034",
+      "question": "Lịch thi đấu bóng đá tối nay?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-035",
+      "question": "Cách đổi mật khẩu wifi?",
+      "expected_route": "UNKNOWN"
+    },
+    {
+      "id": "route-036",
+      "question": "Tôi muốn mua xe máy trả góp.",
+      "expected_route": "UNKNOWN"
+    }
+  ]
+}

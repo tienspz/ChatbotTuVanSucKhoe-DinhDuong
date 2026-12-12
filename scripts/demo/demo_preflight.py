@@ -14,9 +14,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT / "backend"))
 
 from app.core.config import Settings  # noqa: E402
-from app.services.bmi.loader import load_bmi_classification_csv  # noqa: E402
-from app.services.document.manifest import load_dataset_manifest  # noqa: E402
-from app.services.nutrition.loader import load_food_composition_csv  # noqa: E402
 
 
 def frontend_configuration(root: Path) -> dict[str, str | None]:
@@ -37,7 +34,7 @@ def frontend_configuration(root: Path) -> dict[str, str | None]:
 
 def inspect_chroma(settings: Settings, root: Path) -> int:
     """Do not use project's get-or-create factory during preflight."""
-    directory = settings.chroma_persist_directory
+    directory = settings.rag_chroma_dir
     if not directory.is_absolute():
         directory = root / directory
     if not directory.is_dir() or not (directory / "chroma.sqlite3").is_file():
@@ -45,7 +42,7 @@ def inspect_chroma(settings: Settings, root: Path) -> int:
     import chromadb
     from chromadb.config import Settings as ChromaSettings
     client = chromadb.PersistentClient(path=str(directory), settings=ChromaSettings(anonymized_telemetry=False))
-    collection = client.get_collection(settings.chroma_collection_name)
+    collection = client.get_collection(settings.rag_collection_name)
     count = collection.count()
     if count == 0:
         raise ValueError("Existing collection is empty")
@@ -67,29 +64,28 @@ def run_preflight(settings: Settings, *, root: Path = PROJECT_ROOT,
                 "frontend/.env.example", "eval/e2e_demo_questions.json")
     record("PASS" if all((root / path).is_file() for path in required) else "FAIL",
            "project_files", "Backend, frontend and Phase 7 dataset files present.")
-    manifest_path = settings.dataset_manifest_path
-    if not manifest_path.is_absolute():
-        manifest_path = root / manifest_path
+    data_dir = settings.rag_data_dir
+    if not data_dir.is_absolute():
+        data_dir = root / data_dir
+    pdf_count = len(list(data_dir.rglob("*.pdf"))) if data_dir.is_dir() else 0
+    record("PASS" if pdf_count > 0 else "FAIL", "pdf_corpus",
+           f"PDF-only knowledge base checked: {pdf_count} PDF files under data/; files are read-only.")
+    record(
+        "PASS" if settings.rag_embedding_model == "intfloat/multilingual-e5-base" else "FAIL",
+        "rag_embedding_model",
+        "Retrieval must stay in the E5 embedding space intfloat/multilingual-e5-base.",
+    )
     try:
-        manifest = load_dataset_manifest(manifest_path)
-        record("PASS", "manifest", "Manifest references/checksums validated; raw documents present.")
-        food = next(e for e in manifest.manifest.documents if e.document_type == "food_composition_table")
-        foods = load_food_composition_csv(
-            manifest.resolve_document_path(food), source_document_id=food.document_id
+        from sentence_transformers import SentenceTransformer  # noqa: F401
+
+        cached = (Path.home() / ".cache/huggingface/hub/models--intfloat--multilingual-e5-base").is_dir()
+        record(
+            "PASS" if cached else "WARN",
+            "e5_model_cache",
+            "E5 tokenizer/model reuse checked without downloading or running inference.",
         )
-        record("PASS", "nutrition_csv", f"Food composition schema validated ({len(foods)} records).")
-        bmi = next(e for e in manifest.manifest.documents if e.document_type == "bmi_classification_table")
-        ranges = load_bmi_classification_csv(
-            manifest.resolve_document_path(bmi), source_document_id=bmi.document_id
-        )
-        record("PASS", "bmi_csv", f"BMI classification schema validated ({len(ranges)} ranges).")
-        if food.provenance.provenance_type == "unverified":
-            record("WARN", "food_provenance",
-                   "Food composition source is unverified; retain visible warning.")
-        if manifest.manifest.dataset_provenance.verification_status != "fully_verified":
-            record("WARN", "corpus_verification", "Corpus is not fully independently verified; cross-check original documents.")
     except Exception:
-        record("FAIL", "dataset", "Manifest/raw file/structured CSV unavailable or invalid; no raw exception displayed.")
+        record("FAIL", "sentence_transformers", "sentence-transformers must be importable for E5 retrieval.")
     record("PASS", "provider", f"Configured provider: {settings.llm_provider}; no failover.")
     if settings.llm_provider == "gemini":
         present = bool(settings.gemini_api_key and settings.gemini_api_key.get_secret_value().strip())
@@ -105,8 +101,6 @@ def run_preflight(settings: Settings, *, root: Path = PROJECT_ROOT,
         tags.raise_for_status()
         installed = {item.get("name") for item in tags.json()["models"]} | {item.get("model") for item in tags.json()["models"]}
         record("PASS", "ollama", "Ollama reachable; tags queried without inference.")
-        record("PASS" if settings.embedding_model in installed else "FAIL", "embedding_model", "Configured local embedding model installation checked.")
-        record("PASS" if settings.embedding_model == "qwen3-embedding:0.6b" else "WARN", "embedding_baseline", "Phase 7 baseline expects qwen3-embedding:0.6b.")
         if settings.llm_provider == "ollama":
             record("PASS" if settings.llm_model in installed else "FAIL", "local_llm_model", "Configured local generation model installation checked.")
     except Exception:

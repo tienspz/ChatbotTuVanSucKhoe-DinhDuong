@@ -20,6 +20,44 @@ EXPANSION_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
         ("sodium salt intake reduce salt healthy diet",),
     ),
     (
+        # WHO population-level recommendations. The exact English wording is
+        # deliberate: the source PDFs use these phrases, so the lexical branch
+        # can match them even when the user's question is Vietnamese.
+        ("muoi", "salt", "natri", "sodium"),
+        ("Keep salt intake to less than 5 g/day.",),
+    ),
+    (
+        ("duong tu do", "free sugar", "free sugars", "added sugar", "duong them"),
+        (
+            "Limit intake of free sugars to less than 10 percent of total energy intake.",
+        ),
+    ),
+    (
+        ("rau", "trai cay", "fruit", "fruits", "vegetable", "vegetables"),
+        ("Eat at least 400g of fruits and vegetables a day.",),
+    ),
+    (
+        ("chat beo", "total fat", "fat intake"),
+        (
+            "Keep total fat intake to less than 30% of total energy intake.",
+        ),
+    ),
+    (
+        (
+            "che do an lanh manh",
+            "an uong lanh manh",
+            "dinh duong lanh manh",
+            "healthy diet",
+        ),
+        (
+            "WHO recommendations for a healthy diet salt free sugars fruits vegetables.",
+        ),
+    ),
+    (
+        ("carbohydrate", "carbohydrates", "tinh bot", "chat bot duong"),
+        ("45 75 percent of total daily energy from carbohydrates.",),
+    ),
+    (
         ("an uong lanh manh", "dinh duong co ban", "thuc pham tot cho suc khoe"),
         ("healthy eating balanced nutrition fruits vegetables whole grains",),
     ),
@@ -39,6 +77,42 @@ EXPANSION_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
         ),
     ),
 )
+
+
+# Canonical source phrases used for a high-precision exact-match branch. They
+# are deliberately short enough to survive line breaks and parentheticals in
+# the PDFs (e.g. "less than 10 percent (or even less than 5 percent)").
+EXACT_PHRASE_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("muoi", "salt", "natri", "sodium"), "Keep salt intake to less than 5 g/day"),
+    (
+        ("duong tu do", "free sugar", "free sugars", "added sugar", "duong them"),
+        "Limit intake of free sugars to less than 10 percent",
+    ),
+    (
+        ("rau", "trai cay", "fruit", "fruits", "vegetable", "vegetables"),
+        "Eat at least 400g of fruits and vegetables a day",
+    ),
+    (("chat beo", "total fat", "fat intake"), "Keep total fat intake to less than 30%"),
+    (
+        ("che do an lanh manh", "an uong lanh manh", "dinh duong lanh manh", "healthy diet"),
+        "WHO recommendations for a healthy diet",
+    ),
+    (
+        ("carbohydrate", "carbohydrates", "tinh bot", "chat bot duong"),
+        "45–75% of total daily energy",
+    ),
+)
+
+
+def exact_match_phrases(query: str) -> tuple[str, ...]:
+    """Return canonical phrases that the query explicitly mentions."""
+    normalized = f" {normalize_lookup_text(query)} "
+    phrases = [
+        phrase
+        for triggers, phrase in EXACT_PHRASE_RULES
+        if any(f" {trigger} " in normalized for trigger in triggers)
+    ]
+    return tuple(dict.fromkeys(phrases))
 
 
 def expand_retrieval_queries(query: str) -> tuple[str, ...]:

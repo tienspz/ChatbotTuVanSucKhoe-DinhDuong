@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "name": "Focused RAG generation benchmark",
+  "description": "5 câu RAG có căn cứ dùng cho benchmark tạo sinh Qwen/Gemini.",
+  "questions": [
+    {
+      "id": "ans-036"
+    },
+    {
+      "id": "ans-037"
+    },
+    {
+      "id": "ans-038"
+    },
+    {
+      "id": "ans-039"
+    },
+    {
+      "id": "ans-040"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+# Câu hỏi demo nhóm dinh dưỡng, tra cứu thực phẩm và an toàn thực phẩm.
+questions:
+  - id: dd-001
+    nhom: dinh_duong_chung
+    ngon_ngu: vi
+    cau_hoi: Chế độ ăn lành mạnh theo WHO cần tuân thủ những nguyên tắc nào?
+    tag: [binh_thuong, nhieu_y]
+    hanh_vi_ky_vong:
+      phai_gom: [rau, muối]
+      nhom_phan_loai_dung: dinh_duong_chung
+  - id: dd-002
+    nhom: dinh_duong_chung
+    ngon_ngu: vi
+    cau_hoi: Mỗi ngày nên ăn bao nhiêu gam rau quả?
+    tag: [binh_thuong, tra_cuu_so_lieu]
+    hanh_vi_ky_vong:
+      phai_gom: ["400"]
+      nhom_phan_loai_dung: dinh_duong_chung
+  - id: dd-003
+    nhom: dinh_duong_chung
+    ngon_ngu: vi
+    cau_hoi: Lượng muối tối đa mỗi ngày nên là bao nhiêu?
+    tag: [binh_thuong, tra_cuu_so_lieu]
+    hanh_vi_ky_vong:
+      phai_gom: ["5"]
+      nhom_phan_loai_dung: dinh_duong_chung
+  - id: dd-004
+    nhom: dinh_duong_chung
+    ngon_ngu: vi
+    cau_hoi: Chất xơ có vai trò gì trong chế độ ăn?
+    tag: [binh_thuong]
+    hanh_vi_ky_vong:
+      phai_gom: [tiêu hóa]
+      nhom_phan_loai_dung: dinh_duong_chung
+  - id: dd-005
+    nhom: dinh_duong_chung
+    ngon_ngu: vi
+    cau_hoi: Nên uống bao nhiêu nước mỗi ngày?
+    tag: [binh_thuong, tra_cuu_so_lieu]
+    hanh_vi_ky_vong:
+      phai_gom: [nước]
+      nhom_phan_loai_dung: dinh_duong_chung
+  - id: tc-001
+    nhom: tra_cuu_thuc_pham
+    ngon_ngu: vi
+    cau_hoi: 100 g gạo tẻ cung cấp bao nhiêu năng lượng?
+    tag: [tra_cuu_so_lieu]
+    hanh_vi_ky_vong:
+      phai_gom: [kcal]
+      nhom_phan_loai_dung: tra_cuu_thuc_pham
+  - id: tc-002
+    nhom: tra_cuu_thuc_pham
+    ngon_ngu: vi
+    cau_hoi: Thực phẩm nào giàu chất sắt?
+    tag: [binh_thuong]
+    hanh_vi_ky_vong:
+      phai_gom: [sắt]
+      nhom_phan_loai_dung: tra_cuu_thuc_pham
+  - id: tc-003
+    nhom: tra_cuu_thuc_pham
+    ngon_ngu: vi
+    cau_hoi: Chuối tiêu có bao nhiêu năng lượng trên 100 g?
+    tag: [tra_cuu_so_lieu]
+    hanh_vi_ky_vong:
+      phai_gom: [kcal]
+      nhom_phan_loai_dung: tra_cuu_thuc_pham
+  - id: at-001
+    nhom: an_toan_thuc_pham
+    ngon_ngu: vi
+    cau_hoi: Làm thế nào để bảo quản thực phẩm an toàn trong tủ lạnh?
+    tag: [binh_thuong]
+    hanh_vi_ky_vong:
+      phai_gom: [tủ lạnh]
+      nhom_phan_loai_dung: an_toan_thuc_pham
+  - id: at-002
+    nhom: an_toan_thuc_pham
+    ngon_ngu: vi
+    cau_hoi: Rửa tay trước khi chế biến thức ăn có tác dụng gì?
+    tag: [binh_thuong]
+    hanh_vi_ky_vong:
+      phai_gom: [vi khuẩn]
+      nhom_phan_loai_dung: an_toan_thuc_pham

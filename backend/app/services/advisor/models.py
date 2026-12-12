@@ -22,14 +22,18 @@ class EvidenceItem(BaseModel):
     document_id: str | None = None
     title: str | None = None
     page_number: int | None = None
+    page_end: int | None = None
     source_url: str | None = None
     provenance_type: str | None = None
     publisher: str | None = None
+    issuer: str | None = None
+    year: str | None = None
     audience: str | None = None
     region: str | None = None
     version: str | None = None
     effective_date: str | None = None
     relevance_score: float | None = None
+    rerank_score: float | None = None
     structured_fields: dict[str, Any] | None = None
 
 
@@ -41,9 +45,12 @@ class SourceCitation(BaseModel):
     document_id: str | None = None
     title: str | None = None
     page_number: int | None = None
+    page_end: int | None = None
     source_url: str | None = None
     provenance_type: str | None = None
     publisher: str | None = None
+    issuer: str | None = None
+    year: str | None = None
     audience: str | None = None
     region: str | None = None
     version: str | None = None

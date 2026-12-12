@@ -1,0 +1,119 @@
+"""Deterministic repair applied after generation and before citation display.
+
+One fault is repaired here, and only this one: an answer that opens with a
+refusal message (or a reworded "not enough information" sentence) and then
+answers anyway. The graph only reaches finalisation after the sufficiency gate
+passed, so such a lead is a generation habit, not a real abstention.
+
+The repair is conservative: it needs a second sentence that carries a source
+marker, and it leaves a gap stated for one narrow point untouched.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+
+from app.services.advisor.models import EvidenceItem
+
+from app.services.advisor.messages import REFUSAL_MESSAGES
+
+_SOURCE_MARKER = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
+_DENIAL_OPENING = re.compile(
+    r"^(?:không|chưa)\b[^.!?]{0,140}?\b(?:đủ|đầy đủ)\b", re.IGNORECASE
+)
+_DENIAL_TOPICS = ("thông tin", "dữ liệu", "tài liệu", "căn cứ", "cơ sở")
+_LEADING_CONNECTOR = re.compile(r"^(?:tuy nhiên|nhưng|song)\s*[,:]?[ \t]*", re.IGNORECASE)
+_CANONICAL_RULES = (
+    (
+        ("muối", "muoi", "salt", "natri", "natrium", "sodium"),
+        re.compile(r"(?:less\s+than\s*5\s*g(?:/day)?|5\s*g(?:/day|\s*/\s*ngày)|5\s*gam(?:\s*mỗi\s*ngày)?)", re.IGNORECASE),
+        "Hãy hạn chế muối dưới 5 g/ngày",
+    ),
+    (
+        ("đường tự do", "duong tu do", "free sugar", "free sugars", "added sugar", "đường thêm", "duong them"),
+        re.compile(r"(?:less\s+than\s*10\s*(?:percent|%)|dưới\s*10\s*(?:phần\s*trăm|percent|%))", re.IGNORECASE),
+        "Hãy hạn chế đường tự do dưới 10% tổng năng lượng",
+    ),
+    (
+        ("rau", "trái cây", "trai cay", "fruit", "fruits", "vegetable", "vegetables"),
+        re.compile(r"(?:at\s+least\s*400\s*g|400\s*g)", re.IGNORECASE),
+        "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày",
+    ),
+    (
+        ("chất béo", "chat beo", "total fat", "fat intake"),
+        re.compile(r"(?:less\s+than\s*30\s*(?:%|percent)|dưới\s*30\s*(?:%|phần\s*trăm))", re.IGNORECASE),
+        "Hãy hạn chế chất béo dưới 30% tổng năng lượng",
+    ),
+    (
+        ("carbohydrate", "carbohydrates", "tinh bot", "tinh bột", "chất bột đường", "chat bot duong"),
+        re.compile(r"(?:45[\s\u2013-]+75\s*(?:%|percent)|45[\s\u2013-]+75\s*phần\s*trăm)", re.IGNORECASE),
+        "Carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày",
+    ),
+)
+
+
+def extract_canonical_answer(
+    question: str,
+    evidence: Sequence[EvidenceItem],
+) -> str | None:
+    """Return a source-backed answer for canonical WHO facts that need no synthesis.
+
+    This is intentionally limited to facts with an exact, unit-bearing phrase in
+    the retrieved evidence. It never creates a value outside the evidence.
+    """
+    normalized_question = _normalize(question)
+    for triggers, value_pattern, template in _CANONICAL_RULES:
+        if not any(trigger in normalized_question for trigger in triggers):
+            continue
+        for position, item in enumerate(evidence, start=1):
+            if value_pattern.search(item.content or ""):
+                return f"{template} [Nguồn {position}]."
+    return None
+
+def _normalize(text: str) -> str:
+    return re.sub(r"\s+", " ", text).casefold().strip()
+
+
+def _is_sufficiency_denial(sentence: str) -> bool:
+    """True for openings that deny the evidence is enough for the whole answer.
+
+    A gap stated for one narrow point ("không có thông tin chi tiết về cơ chế")
+    is not a refusal and is kept.
+    """
+    normalized = _normalize(sentence)
+    if not _DENIAL_OPENING.match(normalized):
+        return False
+    return any(topic in normalized for topic in _DENIAL_TOPICS)
+
+
+def strip_leading_refusal(
+    answer: str, refusal_messages: Sequence[str] = ()
+) -> str:
+    """Drop an opening refusal sentence when the answer continues with content."""
+    text = (answer or "").strip()
+    if not text:
+        return answer
+    breaks = list(_SENTENCE_BREAK.finditer(text))
+    if not breaks:
+        return answer
+    first = text[: breaks[0].start()]
+    rest = text[breaks[0].end() :].strip()
+    phrased_as_refusal = any(
+        _normalize(message) and _normalize(message) in _normalize(first)
+        for message in (*REFUSAL_MESSAGES, *refusal_messages)
+    ) or _is_sufficiency_denial(first)
+    if not phrased_as_refusal:
+        return answer
+    if len(rest) < 40 or not _SOURCE_MARKER.search(rest):
+        return answer
+    trimmed = _LEADING_CONNECTOR.sub("", rest)
+    return trimmed[:1].upper() + trimmed[1:]
+
+
+def repair_answer_citations(
+    answer: str, refusal_messages: Sequence[str] = ()
+) -> str:
+    """Entry point for the post-generation repair."""
+    return strip_leading_refusal(answer, refusal_messages)

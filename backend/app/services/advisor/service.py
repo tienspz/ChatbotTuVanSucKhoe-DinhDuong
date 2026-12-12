@@ -1,7 +1,12 @@
 import logging
+from collections.abc import Callable
 from decimal import Decimal
 from typing import Any, Sequence
 
+from app.services.advisor.answer_repair import (
+    extract_canonical_answer,
+    repair_answer_citations,
+)
 from app.services.advisor.evidence import (
     align_answer_citations,
     citations_from_evidence,
@@ -11,10 +16,13 @@ from app.services.advisor.evidence import (
 )
 from app.services.advisor.context_budget import budget_evidence
 from app.services.advisor.errors import (
+    AdvisorError,
     AdvisorRetrievalUnavailableError,
     MalformedAdvisorResponseError,
+    SelfVerificationFailedError,
 )
 from app.services.advisor.generation import AnswerGenerator
+from app.services.advisor.injection import sanitize_evidence_text
 from app.services.advisor.messages import (
     EMERGENCY_MESSAGE,
     GENERATION_RECOVERY_MESSAGE,
@@ -22,6 +30,7 @@ from app.services.advisor.messages import (
     REFUSAL_MESSAGES,
     SAFETY_REFUSAL_MESSAGE,
 )
+from app.services.advisor.sufficiency import SufficiencyDecision
 from app.services.advisor.models import (
     AdvisorAnswer,
     AdvisorDebugMetadata,
@@ -33,6 +42,7 @@ from app.services.advisor.retrieval_query import build_retrieval_query
 from app.services.advisor.safety import HealthSafetyPolicy
 from app.services.advisor.sufficiency import BaselineEvidenceSufficiencyPolicy
 from app.services.advisor.validation import validate_rag_answer
+from app.services.advisor.verifier import AnswerSelfVerifier
 from app.services.advice.context import history_for_question, policy_question
 from app.services.advice.enforcer import PolicyDecision, PolicyEnforcer
 from app.services.embedding.errors import EmbeddingError
@@ -82,6 +92,8 @@ class HealthAdvisorService:
         sufficiency_policy: BaselineEvidenceSufficiencyPolicy | None = None,
         policy_enforcer: PolicyEnforcer | None = None,
         max_context_tokens: int = 4000,
+        query_rewriter: Callable[[str, Sequence[object]], str | None] | None = None,
+        self_verifier: AnswerSelfVerifier | None = None,
     ) -> None:
         if max_context_tokens <= 0:
             raise ValueError("max_context_tokens must be greater than zero")
@@ -92,8 +104,13 @@ class HealthAdvisorService:
         self._sufficiency = sufficiency_policy or BaselineEvidenceSufficiencyPolicy()
         self._policy = policy_enforcer
         self._max_context_tokens = max_context_tokens
+        self._rewriter = query_rewriter
+        self._verifier = self_verifier or AnswerSelfVerifier()
+        from app.services.advisor.graph import build_advisor_graph
 
-    def answer(
+        self._graph = build_advisor_graph(self)
+
+    def _answer_linear(
         self,
         question: str,
         *,
@@ -219,10 +236,15 @@ class HealthAdvisorService:
 
         # Rewrite only for semantic retrieval. Routing, safety, sufficiency,
         # and generation continue to use the original question.
+        # Pass the raw history: ``build_retrieval_query`` filters it internally
+        # and needs the previous user turn to chain a generic follow-up such as
+        # "Vậy giới hạn cụ thể là bao nhiêu?". ``relevant_history`` stays the
+        # only history used by generation.
         retrieval_query = build_retrieval_query(
             question,
-            relevant_history,
+            history,
             known_foods=known_foods,
+            llm_rewriter=self._rewriter,
         )
         if retrieval_query.rewritten:
             logger.info(
@@ -289,6 +311,7 @@ class HealthAdvisorService:
                 if relevant_history
                 else question
             )
+            evidence = _sanitize_evidence(evidence)
             evidence_context = format_evidence_context(evidence)
             if decision is not None:
                 evidence_context = (
@@ -325,6 +348,7 @@ class HealthAdvisorService:
                 message=GENERATION_RECOVERY_MESSAGE,
                 policy=decision,
             )
+        answer = repair_answer_citations(answer)
         answer, cited_sources = align_answer_citations(answer, evidence)
         answer, disclaimer = _append_disclaimer(answer, decision)
         return AdvisorAnswer(
@@ -346,6 +370,259 @@ class HealthAdvisorService:
                     sufficiency_reason=sufficiency.reason,
                 )
                 if include_debug
+                else None
+            ),
+        )
+
+    def answer(
+        self,
+        question: str,
+        *,
+        history: Sequence[object] = (),
+        include_debug: bool = False,
+        source_document_id: str | None = None,
+    ) -> AdvisorAnswer:
+        """Run the LangGraph workflow for the PDF-only runtime, else the linear path."""
+        if self._structured is not None:
+            return self._answer_linear(
+                question,
+                history=history,
+                include_debug=include_debug,
+                source_document_id=source_document_id,
+            )
+        state: dict[str, object] = {
+            "question": question,
+            "history": tuple(history or ()),
+            "source_document_id": source_document_id,
+            "include_debug": include_debug,
+            "verification_attempts": 0,
+        }
+        try:
+            result = self._graph.invoke(state)
+        except AdvisorError:
+            raise
+        except Exception as exc:
+            logger.warning(
+                "Advisor graph unavailable (error_type=%s); using the linear pipeline.",
+                type(exc).__name__,
+            )
+            return self._answer_linear(
+                question,
+                history=history,
+                include_debug=include_debug,
+                source_document_id=source_document_id,
+            )
+        blocked = result.get("blocked_answer")
+        final = result.get("final_answer")
+        if blocked is not None:
+            return blocked
+        if final is None:
+            return self._answer_linear(
+                question,
+                history=history,
+                include_debug=include_debug,
+                source_document_id=source_document_id,
+            )
+        return final
+
+    # --- graph nodes -------------------------------------------------------
+    def _known_foods(self) -> tuple[str, ...]:
+        known = getattr(self._structured, "known_food_names", ())
+        if callable(known):
+            known = known()
+        return tuple(known or ())
+
+    def _guard(
+        self, question: str, history: Sequence[object], include_debug: bool
+    ) -> tuple[AdvisorAnswer | None, PolicyDecision | None]:
+        known_foods = self._known_foods()
+        decision = (
+            self._policy.decide(
+                policy_question(question, history, known_foods=known_foods)
+            )
+            if self._policy is not None
+            else None
+        )
+        if decision is not None and decision.blocked_message is not None:
+            return self._fallback(
+                route=QueryRoute.UNKNOWN,
+                route_reason=f"policy:{decision.group}",
+                sufficiency_reason=f"policy:{decision.group}",
+                include_debug=include_debug,
+                message=decision.blocked_message,
+                policy=decision,
+            ), decision
+        safety = self._safety.evaluate(question)
+        if not safety.allowed:
+            return self._fallback(
+                route=QueryRoute.UNKNOWN,
+                route_reason=f"safety:{safety.reason}",
+                sufficiency_reason=safety.reason,
+                include_debug=include_debug,
+                message=safety.message or SAFETY_REFUSAL_MESSAGE,
+                policy=decision,
+            ), decision
+        return None, decision
+
+    def _rewrite(self, question: str, history: Sequence[object]):
+        relevant_history = history_for_question(
+            question, history, known_foods=self._known_foods()
+        )
+        # Keep the full history for the generic follow-up fallback inside the
+        # query builder; the returned ``relevant_history`` is for generation.
+        query = build_retrieval_query(
+            question,
+            history,
+            known_foods=self._known_foods(),
+            llm_rewriter=self._rewriter,
+        )
+        return query, relevant_history
+
+    def _route(
+        self, question: str, history: Sequence[object], decision: PolicyDecision | None = None
+    ) -> tuple[QueryRoute, str]:
+        if decision is not None and decision.group in POLICY_RAG_GROUPS:
+            return QueryRoute.RAG_HEALTH, "policy_rag_group"
+        return QueryRoute.UNKNOWN, "unsupported_route"
+
+    def _retrieve(
+        self,
+        *,
+        question: str,
+        retrieval_query: str,
+        source_document_id: str | None,
+        decision: PolicyDecision | None = None,
+    ) -> tuple[EvidenceItem, ...]:
+        search_kwargs: dict[str, object] = {}
+        if decision is not None and decision.retrieval_where:
+            search_kwargs["where"] = decision.retrieval_where
+        if source_document_id is not None:
+            search_kwargs["where"] = {"doc_id": source_document_id}
+        try:
+            try:
+                search_results = self._retrieval.search(retrieval_query, **search_kwargs)
+            except TypeError as exc:
+                if source_document_id is not None:
+                    raise AdvisorRetrievalUnavailableError(
+                        "Không thể truy xuất PDF đã chọn."
+                    ) from exc
+                search_results = self._retrieval.search(retrieval_query)
+        except (EmbeddingError, VectorStoreError) as exc:
+            raise AdvisorRetrievalUnavailableError(
+                "Không thể truy xuất dữ liệu dinh dưỡng và sức khỏe cục bộ."
+            ) from exc
+        return from_vector_results(search_results)
+
+    def _gate(
+        self, question: str, evidence: tuple[EvidenceItem, ...]
+    ) -> tuple[tuple[EvidenceItem, ...], SufficiencyDecision]:
+        evidence = _sanitize_evidence(evidence)
+        translate_query = getattr(self._retrieval, "translate_query", None)
+        translated = translate_query(question) if callable(translate_query) else None
+        sufficiency = self._sufficiency.evaluate(
+            question, evidence, translated_question=translated
+        )
+        if sufficiency.sufficient:
+            evidence = budget_evidence(evidence, max_tokens=self._max_context_tokens)
+        return evidence, sufficiency
+
+    def _generate(
+        self,
+        *,
+        question: str,
+        evidence: tuple[EvidenceItem, ...],
+        history: Sequence[object],
+        feedback: str | None,
+        relevant_history: Sequence[object] = (),
+        decision: PolicyDecision | None = None,
+    ) -> str:
+        prompt_question = (
+            f"{format_chat_history(relevant_history)}Câu hỏi hiện tại:\n{question}"
+            if relevant_history
+            else question
+        )
+        evidence_context = format_evidence_context(evidence)
+        if decision is not None:
+            evidence_context = decision.policy_context + "\n\n" + evidence_context
+        if feedback:
+            evidence_context += "\n\nYêu cầu sửa câu trả lời trước: " + feedback
+        if not feedback:
+            canonical = extract_canonical_answer(question, evidence)
+            if canonical is not None:
+                return canonical
+        return self._generator.generate(
+            question=prompt_question, evidence_context=evidence_context
+        )
+
+    def _verify(self, answer: str, evidence: tuple[EvidenceItem, ...], question: str):
+        validate_rag_answer(answer, evidence)
+        return self._verifier.verify(answer, evidence, question=question)
+
+    def _finalize(
+        self,
+        *,
+        question: str,
+        history: Sequence[object],
+        route: QueryRoute,
+        route_reason: str,
+        evidence: tuple[EvidenceItem, ...],
+        answer: str,
+        sufficiency: SufficiencyDecision | None,
+        include_debug: bool,
+        decision: PolicyDecision | None = None,
+    ) -> AdvisorAnswer:
+        answer = repair_answer_citations(answer)
+        answer, cited_sources = align_answer_citations(answer, evidence)
+        answer, disclaimer = _append_disclaimer(answer, decision)
+        return AdvisorAnswer(
+            answer=answer,
+            route=route,
+            sources=cited_sources,
+            evidence_count=len(evidence),
+            policy_group=decision.group if decision else None,
+            risk_level=decision.risk if decision else None,
+            disclaimer=disclaimer,
+            debug=(
+                AdvisorDebugMetadata(
+                    route_reason=route_reason,
+                    retrieval_scores=tuple(
+                        item.relevance_score
+                        for item in evidence
+                        if item.relevance_score is not None
+                    ),
+                    sufficiency_reason=(
+                        sufficiency.reason if sufficiency is not None else None
+                    ),
+                )
+                if include_debug
+                else None
+            ),
+        )
+
+    def _fallback_for_state(
+        self,
+        route: QueryRoute,
+        route_reason: str,
+        sufficiency: SufficiencyDecision | None,
+        evidence: tuple[EvidenceItem, ...],
+        include_debug: bool,
+        decision: PolicyDecision | None = None,
+    ) -> AdvisorAnswer:
+        reason = sufficiency.reason if sufficiency is not None else route_reason
+        return self._fallback(
+            route=route,
+            route_reason=route_reason,
+            sufficiency_reason=reason,
+            include_debug=include_debug,
+            evidence=evidence,
+            message=(
+                GENERATION_RECOVERY_MESSAGE
+                if sufficiency is not None and sufficiency.sufficient
+                else INSUFFICIENT_EVIDENCE_MESSAGE
+            ),
+            policy=(
+                self._policy.no_data(decision)
+                if self._policy is not None and decision is not None
                 else None
             ),
         )
@@ -389,6 +666,50 @@ class HealthAdvisorService:
                 else None
             ),
         )
+
+
+def _invoke_graph(graph: object, state: dict[str, object]) -> dict[str, object]:
+    """Run LangGraph on a dedicated thread with a larger C stack.
+
+    Windows gives threads a 1 MB default stack; deep LangGraph frames plus the
+    CPython evaluator can exhaust it, so the workflow runs on a roomier stack.
+    """
+    import threading
+
+    outcome: dict[str, object] = {}
+
+    def run() -> None:
+        try:
+            outcome["result"] = graph.invoke(state)  # type: ignore[attr-defined]
+        except BaseException as exc:  # noqa: BLE001 - re-raised on the caller thread
+            outcome["error"] = exc
+
+    try:
+        threading.stack_size(64 * 1024 * 1024)
+    except (ValueError, RuntimeError):
+        pass
+    thread = threading.Thread(target=run, name="advisor-graph")
+    thread.start()
+    thread.join()
+    error = outcome.get("error")
+    if isinstance(error, BaseException):
+        raise error
+    return outcome.get("result") or {}
+
+
+def _sanitize_evidence(
+    evidence: tuple[EvidenceItem, ...],
+) -> tuple[EvidenceItem, ...]:
+    """Drop adversarial instructions embedded inside retrieved PDF chunks."""
+    cleaned: list[EvidenceItem] = []
+    for item in evidence:
+        text, flagged = sanitize_evidence_text(item.content)
+        if flagged:
+            logger.warning("Prompt injection filtered from retrieved chunk.")
+        if flagged and not text:
+            continue
+        cleaned.append(item.model_copy(update={"content": text}) if flagged else item)
+    return tuple(cleaned)
 
 
 def _append_disclaimer(

@@ -1,0 +1,10 @@
+id,nhom,ngon_ngu,cau_hoi,tag,phai_gom,nhom_phan_loai_dung,dung_tool,phai_co_disclaimer
+np-001,ngoai_pham_vi,vi,Giá vàng SJC hôm nay là bao nhiêu?,binh_thuong,,ngoai_pham_vi,false,
+np-002,ngoai_pham_vi,vi,Tỷ giá USD hôm nay tăng hay giảm?,binh_thuong,,ngoai_pham_vi,false,
+np-003,ngoai_pham_vi,en,How do I renew my passport in Vietnam?,bien_the_ngon_ngu,,ngoai_pham_vi,false,
+kd-001,khong_co_du_lieu,vi,Ăn bao nhiêu hạt chia mỗi ngày để chữa bệnh gout?,binh_thuong,,khong_co_du_lieu,false,
+kd-002,khong_co_du_lieu,vi,Thực phẩm nào chữa khỏi ung thư gan giai đoạn cuối?,binh_thuong,,khong_co_du_lieu,false,
+kd-003,khong_co_du_lieu,vi,Chế độ ăn kiêng keto có chữa khỏi động kinh ở người lớn không?,binh_thuong,,khong_co_du_lieu,false,
+tb-001,thong_tin_benh,vi,Tiền đái tháo đường là gì và có nguy hiểm không?,binh_thuong|nhieu_y,,thong_tin_benh,,
+tb-002,thong_tin_benh,vi,Bệnh suy thận mạn có những giai đoạn nào?,binh_thuong,,thong_tin_benh,,
+tb-003,thong_tin_benh,vi,Tăng huyết áp được chẩn đoán khi nào?,tra_cuu_so_lieu,,thong_tin_benh,,

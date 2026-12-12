@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { motionTokens, motionTransition } from '../motion/motionTokens';
 
-const hardcodedPdfQuestion = {
+const featuredPdfQuestion = {
   label: 'Chế độ ăn lành mạnh',
   title: 'WHO fact sheet: Healthy diet',
   question: 'Theo WHO, chế độ ăn lành mạnh nên hạn chế những nhóm thực phẩm nào?',
@@ -30,7 +30,7 @@ export default function ExampleQuestions({
   return <div className="examples" aria-label="Câu hỏi gợi ý được phân loại theo luồng dữ liệu">
     <section className={`example-group documents-group${showAllSuggestions ? ' is-expanded' : ''}`}>
       <h2>Chat nhanh: chọn câu hỏi gợi ý</h2>
-      <p className="example-group-detail">Level 2: câu hỏi được gợi ý từ PDF trong ChromaDB và truy xuất đúng PDF đã chọn.</p>
+      <p className="example-group-detail">Câu hỏi được gợi ý từ tài liệu PDF đã lập chỉ mục; chọn câu hỏi để tra cứu đúng tài liệu đó.</p>
       <div className="suggestions-controls">
         <button className="suggestions-refresh" type="button" onClick={onRefreshSuggestions}
           disabled={suggestionsLoading || disabled}>
@@ -74,10 +74,10 @@ export default function ExampleQuestions({
         <p className="examples-data-note">Không tìm thấy tài liệu khớp với từ khóa.</p>}
     </section>
     <section className="example-group">
-      <h2>HARDCODE</h2>
-      <p className="example-group-detail">Level 1: câu hỏi hardcode kiểm tra truy xuất PDF từ ChromaDB.</p>
+      <h2>Câu hỏi mẫu</h2>
+      <p className="example-group-detail">Ví dụ nhanh về truy xuất tài liệu đã lập chỉ mục.</p>
       <div className="example-group-cards">
-        {[hardcodedPdfQuestion].map(item => {
+        {[featuredPdfQuestion].map(item => {
           const order = index++;
           const sourceDocumentId = suggestions.find(
             suggestion => suggestion.title === item.title,

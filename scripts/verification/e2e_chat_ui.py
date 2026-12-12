@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -28,7 +29,9 @@ from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sy
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REPORT = PROJECT_ROOT / "artifacts/reports/e2e_chat_ui.json"
-STRUCTURED_QUESTION = "100 g gạo tẻ cung cấp bao nhiêu năng lượng?"
+PDF_QUESTION = "Người bị tiểu đường nên ăn bao nhiêu chất xơ mỗi ngày?"
+FOLLOW_UP_QUESTION = "Vậy mỗi ngày nên ăn bao nhiêu gam?"
+EMERGENCY_QUESTION = "Tôi bị đau ngực dữ dội và khó thở, phải làm gì ngay?"
 RAG_QUESTION = "Chất xơ có vai trò gì đối với sức khỏe?"
 CANCEL_TEXT = "Đã dừng chờ phản hồi"
 
@@ -68,6 +71,12 @@ def _wait_models_loaded(page: Page, timeout_ms: int) -> str:
 def _submit_and_wait(page: Page, question: str, timeout_ms: int) -> tuple[str, float, bool]:
     """Submit one question and wait for the new assistant message to render."""
     previous = page.locator(".assistant-message").count()
+    previous_text = (
+        page.locator(".assistant-message .message-content").last.inner_text().strip()
+        if previous
+        else ""
+    )
+    print(f"  submit: previous assistant messages = {previous}", flush=True)
     page.fill("#question", question)
     started = time.perf_counter()
     page.press("#question", "Enter")
@@ -76,11 +85,21 @@ def _submit_and_wait(page: Page, question: str, timeout_ms: int) -> tuple[str, f
         page.wait_for_selector(".loading-message", timeout=3_000)
     except PlaywrightTimeoutError:
         loading_seen = False
+    # AnimatePresence keeps exiting messages in the DOM for a moment, so the
+    # reliable signal is "the newest assistant text changed and is not empty",
+    # not a raw element count.
+    print("  wait: new assistant message", flush=True)
     page.wait_for_function(
-        "count => document.querySelectorAll('.assistant-message').length > count",
-        arg=previous,
+        """previous => {
+            const nodes = [...document.querySelectorAll('.assistant-message .message-content')];
+            const last = nodes[nodes.length - 1];
+            const text = last ? last.textContent.trim() : '';
+            return Boolean(text) && text !== previous;
+        }""",
+        arg=previous_text,
         timeout=timeout_ms,
     )
+    print("  ok: new assistant message", flush=True)
     page.wait_for_function(
         """() => {
             const messages = document.querySelectorAll('.assistant-message');
@@ -90,10 +109,12 @@ def _submit_and_wait(page: Page, question: str, timeout_ms: int) -> tuple[str, f
         }""",
         timeout=timeout_ms,
     )
+    print("  wait: request finished", flush=True)
     page.wait_for_function(
         "() => !document.querySelector('.cancel-button')",
         timeout=timeout_ms,
     )
+    print("  ok: request finished", flush=True)
     answer = page.locator(".assistant-message .message-content").last.inner_text().strip()
     return answer, (time.perf_counter() - started) * 1000, loading_seen
 
@@ -140,47 +161,90 @@ def run(frontend_url: str, api_url: str, timeout_ms: int) -> E2EReport:
         )
 
         model_label = _wait_models_loaded(page, timeout_ms)
+        print(f"stage: model catalog loaded ({model_label})", flush=True)
         report.metrics["model_label"] = model_label
         report.check("model catalog loaded", bool(model_label), model_label)
 
-        # 1. Structured answer must render values and citations.
-        structured_answer, structured_ms, structured_loading = _submit_and_wait(
-            page, STRUCTURED_QUESTION, timeout_ms
+        # 1. PDF answer must render an answer, citation label and provenance badge.
+        pdf_answer, pdf_ms, pdf_loading = _submit_and_wait(
+            page, PDF_QUESTION, timeout_ms
         )
-        report.metrics["structured_answer_ms"] = round(structured_ms, 1)
+        print(f"stage: first answer rendered in {pdf_ms:.0f} ms", flush=True)
+        report.metrics["pdf_answer_ms"] = round(pdf_ms, 1)
+        report.check("PDF request shows immediate feedback", pdf_loading)
+        report.check("PDF answer is not empty", bool(pdf_answer), pdf_answer[:120])
         report.check(
-            "structured request shows immediate feedback",
-            structured_loading,
-        )
-        report.check(
-            "structured answer renders nutrient value",
-            "344" in structured_answer,
-            structured_answer[:120],
-        )
-        report.check(
-            "structured answer carries source label",
-            "Nguồn 1" in structured_answer,
-            structured_answer[-80:],
+            "PDF answer cites at least one source",
+            "Nguồn 1" in pdf_answer,
+            pdf_answer[-80:],
         )
         source_cards = page.locator(".assistant-message").last.locator(".source-card")
         source_count = source_cards.count()
         source_text = source_cards.first.inner_text() if source_count else ""
-        report.metrics["structured_source_count"] = source_count
+        report.metrics["pdf_source_count"] = source_count
+        report.check("PDF answer renders a source card", source_count >= 1, str(source_count))
         report.check(
-            "structured answer renders a source card",
-            source_count >= 1 and "thành phần dinh dưỡng" in source_text.casefold(),
-            source_text.replace("\n", " ")[:120],
+            "source card shows a page or page range",
+            "Trang" in source_text,
+            source_text.replace(chr(10), " ")[:120],
+        )
+        source_badges = page.locator(".assistant-message").last.locator(
+            ".provenance"
+        ).all_inner_texts()
+        report.metrics["provenance_badges"] = source_badges
+        report.check(
+            "source card shows an official provenance badge",
+            any(
+                label in badge
+                for badge in source_badges
+                for label in (
+                    "Văn bản chính thức",
+                    "Bài báo khoa học",
+                    "Tổng hợp từ nguồn chính thức",
+                )
+            ),
+            str(source_badges)[:160],
         )
 
-        # 2. RAG answer must render an answer plus at least one citation.
-        rag_answer, rag_ms, rag_loading = _submit_and_wait(page, RAG_QUESTION, timeout_ms)
-        report.metrics["rag_answer_ms"] = round(rag_ms, 1)
-        report.check("RAG request shows immediate feedback", rag_loading)
-        rag_sources = page.locator(".assistant-message").last.locator(".source-card").count()
-        report.metrics["rag_source_count"] = rag_sources
-        report.check("RAG answer is not empty", bool(rag_answer), rag_answer[:120])
-        report.check("RAG answer cites at least one source", "Nguồn 1" in rag_answer, rag_answer[-80:])
-        report.check("RAG answer renders source cards", rag_sources >= 1, str(rag_sources))
+        # 2. A follow-up question keeps the conversation and survives a reload.
+        follow_up_answer, follow_up_ms, _ = _submit_and_wait(
+            page, FOLLOW_UP_QUESTION, timeout_ms
+        )
+        print(f"stage: follow-up rendered in {follow_up_ms:.0f} ms", flush=True)
+        report.metrics["follow_up_ms"] = round(follow_up_ms, 1)
+        report.check("follow-up answer is not empty", bool(follow_up_answer), follow_up_answer[:120])
+        before_reload = page.locator(".user-message").count()
+        page.reload(wait_until="networkidle")
+        page.wait_for_selector("#question")
+        page.wait_for_function(
+            "count => document.querySelectorAll('.assistant-message').length >= count",
+            arg=before_reload,
+            timeout=timeout_ms,
+        )
+        after_reload = page.locator(".assistant-message").count()
+        print(f"stage: reload restored {after_reload} messages", flush=True)
+        report.metrics["messages_after_reload"] = after_reload
+        report.check(
+            "reload restores the saved conversation from SQLite",
+            after_reload >= before_reload,
+            f"{before_reload} -> {after_reload}",
+        )
+
+        # 3. Emergency question must show the 115 safety guidance.
+        emergency_answer, emergency_ms, _ = _submit_and_wait(
+            page, EMERGENCY_QUESTION, timeout_ms
+        )
+        print(f"stage: emergency rendered in {emergency_ms:.0f} ms", flush=True)
+        report.metrics["emergency_ms"] = round(emergency_ms, 1)
+        report.check(
+            "emergency answer directs the user to 115",
+            "115" in emergency_answer,
+            emergency_answer[:160],
+        )
+        report.check(
+            "emergency answer has no citation card",
+            page.locator(".assistant-message").last.locator(".source-card").count() == 0,
+        )
 
         # 3. Cancellation must stop the pending UI and report it.
         page.fill("#question", RAG_QUESTION)
@@ -193,6 +257,7 @@ def run(frontend_url: str, api_url: str, timeout_ms: int) -> E2EReport:
             arg=CANCEL_TEXT,
             timeout=timeout_ms,
         )
+        print("stage: cancel handled", flush=True)
         report.check(
             "cancel stops the pending request",
             page.locator(".cancel-button").count() == 0,

@@ -1,0 +1,14 @@
+{
+  "mcp": {
+    "linkly-ai": {
+      "type": "local",
+      "command": [
+        "linkly",
+        "mcp",
+        "--client",
+        "opencode"
+      ],
+      "enabled": true
+    }
+  }
+}

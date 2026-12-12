@@ -74,11 +74,17 @@ def test_project_answer_dataset_has_required_size_and_routes() -> None:
         Path("eval/answer_questions.json")
     )
 
-    assert 40 <= len(dataset.questions) <= 50
-    assert {item.expected_route for item in dataset.questions} == set(QueryRoute)
-    assert any(item.expected_provenance == "unverified" for item in dataset.questions)
+    assert 40 <= len(dataset.questions) <= 70
+    routes = {item.expected_route for item in dataset.questions}
+    assert QueryRoute.RAG_HEALTH in routes
+    assert QueryRoute.UNKNOWN in routes
+    assert all(
+        item.expected_route in {QueryRoute.RAG_HEALTH, QueryRoute.UNKNOWN}
+        for item in dataset.questions
+    )
+    assert any(item.expected_provenance == "official_document" for item in dataset.questions)
     assert any(not item.answerable for item in dataset.questions)
-    assert any(item.id == "ans-rag-05" for item in dataset.questions)
+    assert any(item.history for item in dataset.questions)
 
 
 def test_evaluation_accepts_digit_when_evidence_spells_number_with_unit() -> None:

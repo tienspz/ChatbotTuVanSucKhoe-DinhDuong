@@ -10,6 +10,15 @@ from app.services.vector_store.models import VectorSearchResult
 _SOURCE_MARKER = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
 
 
+def _page_range(page_start: int | None, page_end: int | None) -> str:
+    """Render ``trang=X-Y`` while staying compatible with single-page evidence."""
+    if page_start is None:
+        return "không có"
+    if page_end is None or page_end == page_start:
+        return str(page_start)
+    return f"{page_start}-{page_end}"
+
+
 def from_structured_result(
     *,
     data: dict[str, Any],
@@ -59,14 +68,18 @@ def from_vector_results(
                     metadata.get("title") or metadata.get("document_name")
                 ),
                 page_number=_optional_int(metadata.get("page_number")),
+                page_end=_optional_int(metadata.get("page_end")),
                 source_url=_optional_text(metadata.get("source_url")),
                 provenance_type=_optional_text(metadata.get("provenance_type")),
                 publisher=_optional_text(metadata.get("publisher")),
+                issuer=_optional_text(metadata.get("issuer")),
+                year=_optional_text(metadata.get("year")),
                 audience=_optional_text(metadata.get("audience")),
                 region=_optional_text(metadata.get("region")),
                 version=_optional_text(metadata.get("version")),
                 effective_date=_optional_text(metadata.get("effective_date")),
                 relevance_score=result.relevance_score,
+                rerank_score=_optional_float(metadata.get("rerank_score")),
             )
         )
     return tuple(evidence)
@@ -82,9 +95,12 @@ def citations_from_evidence(
             document_id=item.document_id,
             title=item.title,
             page_number=item.page_number,
+            page_end=item.page_end,
             source_url=item.source_url,
             provenance_type=item.provenance_type,
             publisher=item.publisher,
+            issuer=item.issuer,
+            year=item.year,
             audience=item.audience,
             region=item.region,
             version=item.version,
@@ -151,8 +167,10 @@ def format_evidence_context(evidence: Iterable[EvidenceItem]) -> str:
             f"loại={item.evidence_type.value}",
             f"document_id={item.document_id or 'không có'}",
             f"tiêu đề={item.title or 'không có'}",
-            f"trang={item.page_number if item.page_number is not None else 'không có'}",
+            f"trang={_page_range(item.page_number, item.page_end)}",
             f"nhà xuất bản={item.publisher or 'không có'}",
+            f"tổ chức phát hành={item.issuer or item.publisher or 'không có'}",
+            f"năm={item.year or 'không có'}",
             f"đối tượng={item.audience or 'không có'}",
             f"khu vực={item.region or 'không có'}",
             f"provenance={item.provenance_type or 'không xác định'}",
@@ -174,6 +192,13 @@ def _optional_text(value: object) -> str | None:
         return None
     text = str(value).strip()
     return text or None
+
+
+def _optional_float(value: object) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _optional_int(value: object) -> int | None:

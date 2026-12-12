@@ -98,6 +98,15 @@ HEALTH_TOPIC_PHRASES = (
     "gout",
     "gut",
     "than",
+    "thai nhi",
+    "mien dich",
+    "axit folic",
+    "folate",
+    "kem",
+    "canxi",
+    "iot",
+    "cholesterol",
+    "duong huyet",
 )
 
 

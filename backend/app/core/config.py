@@ -89,6 +89,11 @@ class Settings(BaseSettings):
     # Keep local Ollama models resident so the next question does not pay a
     # multi-second model load after the default 5-minute idle unload.
     ollama_keep_alive: str = Field(default="30m", min_length=1)
+    # Explicit context window so Ollama never truncates the system prompt.
+    ollama_num_ctx: int = Field(default=8192, ge=1024, le=131072)
+    # Long-term memory tables are opt-in; conversation history stays per-turn.
+    enable_long_term_memory: bool = False
+    conversation_summary_keep_recent: int = Field(default=6, ge=0, le=40)
     # Load Chroma, embeddings and the generation model in the background at
     # startup so the first user question is served warm.
     warmup_on_startup: bool = True

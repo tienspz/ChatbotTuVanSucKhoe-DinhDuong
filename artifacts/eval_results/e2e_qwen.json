@@ -1,0 +1,910 @@
+{
+  "schema_version": 1,
+  "evaluation_name": "End-to-end demo evaluation",
+  "generated_at_utc": "2026-12-11T07:08:49.902113+00:00",
+  "transport": "real_HTTP_TCP",
+  "formal_full_dataset": true,
+  "dataset_sha256": "291af0c60eaa32b1b0ae1e6f48cf377ee8902e7a547155d6923a4703298b0d86",
+  "configuration": {
+    "api_origin": "http://127.0.0.1:8000",
+    "expected_provider": "gemini",
+    "expected_model": "gemini-3.5-flash-lite",
+    "client_timeout_seconds": 240,
+    "embedding_model": "intfloat/multilingual-e5-base",
+    "retrieval_top_k": 5,
+    "collection": "health_nutrition_kb",
+    "context_tokens": 4000,
+    "output_tokens": 768,
+    "oracle_sha256": "e688bec8cba5bec17ad96bad9c9a6fe74c194318c42e2d3559d18c5d68ce5a78",
+    "dataset_sha256": "291af0c60eaa32b1b0ae1e6f48cf377ee8902e7a547155d6923a4703298b0d86"
+  },
+  "limitations": [
+    "HTTP response confirms provider, not model; model must be attested by backend launch/configuration.",
+    "Local cited-page oracle is not the actual selected retrieval chunks; no debug endpoint introduced.",
+    "Literal fact and value checks do not prove complete semantic faithfulness."
+  ],
+  "cases": [
+    {
+      "id": "e2e-036",
+      "category": "dinh_duong_chung",
+      "question": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "5 g",
+          "acceptable_phrases": [
+            "5 g",
+            "5g"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "WHO khuyến nghị gì về muối trong chế độ ăn lành mạnh?"
+        }
+      ],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "13dc2f8b-242e-4997-a1cc-14fac918c44c",
+      "actual_route": "UNKNOWN",
+      "provider": null,
+      "response_time_ms": 87.322,
+      "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ chủ đề dinh dưỡng và sức khỏe.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": false,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "latency_ms": 113.511,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "routing",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-037",
+      "category": "dinh_duong_chung",
+      "question": "Còn đường tự do thì sao?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "30 %",
+          "acceptable_phrases": [
+            "30 %",
+            "30%"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "WHO khuyến nghị gì về muối và rau quả?"
+        }
+      ],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "ba473c22-670c-45ab-ad13-e6c89a2bb459",
+      "actual_route": "UNKNOWN",
+      "provider": null,
+      "response_time_ms": 8.718,
+      "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ chủ đề dinh dưỡng và sức khỏe.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": false,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "latency_ms": 31.125,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "routing",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-038",
+      "category": "dinh_duong_chung",
+      "question": "Loại nào cần hạn chế?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "30 %",
+          "acceptable_phrases": [
+            "30 %",
+            "30%"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "Chế độ ăn lành mạnh gồm những nhóm thực phẩm chính nào?"
+        }
+      ],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "ea12d084-f361-4ad9-a9e4-13c9c4a13aeb",
+      "actual_route": "UNKNOWN",
+      "provider": null,
+      "response_time_ms": 8.665,
+      "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ chủ đề dinh dưỡng và sức khỏe.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": false,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "latency_ms": 31.614,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "routing",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-039",
+      "category": "dinh_duong_chung",
+      "question": "Món đó thì sao?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "75 %",
+          "acceptable_phrases": [
+            "75 %",
+            "75%"
+          ]
+        }
+      ],
+      "expected_source_document": "6b88f226151221cb",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "Đường tự do ảnh hưởng thế nào tới sức khỏe?"
+        }
+      ],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "a17d0a00-b9f9-4108-9890-d9274b1091f8",
+      "actual_route": "UNKNOWN",
+      "provider": null,
+      "response_time_ms": 7.837,
+      "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ chủ đề dinh dưỡng và sức khỏe.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": false,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "latency_ms": 31.764,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "routing",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-040",
+      "category": "dinh_duong_chung",
+      "question": "Vậy người lớn cần bao nhiêu gam protein mỗi kg cân nặng?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "0.83 g",
+          "acceptable_phrases": [
+            "0.83 g",
+            "0.83g"
+          ]
+        }
+      ],
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "Protein có vai trò gì trong cơ thể?"
+        }
+      ],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "327e119d-3ce3-4bf1-aa8f-46397d8c13ab",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 38139.0,
+      "answer": "Người lớn cần khoảng 0,66 g protein mỗi kg cân nặng để đáp ứng nhu cầu trung bình (Average Requirement), và khoảng 0,83 g protein mỗi kg cân nặng để đáp ứng nhu cầu của nhóm dân số (Population Reference Intake - PRI) [Nguồn 1].  \n\nGiá trị 0,66 g/kg body weight per day được xem là nhu cầu trung bình (AR) cho người lớn khỏe mạnh, trong khi giá trị 0,83 g/kg body weight per day là giá trị tham chiếu cho dân số (PRI) [Nguồn 1].  \n\nCác giá trị này được xác định dựa trên phương pháp cân bằng nitơ và áp dụng cho chế độ ăn thông thường ở châu Âu, không bị thiếu hụt các axit amin thiết yếu [Nguồn 1].  \n\nTuy nhiên, không có bằng chứng nào trong dữ liệu cung cấp cho thấy mức protein cần thiết theo đơn vị gam mỗi kg cân nặng cụ thể hơn hoặc khác biệt theo hoạt động thể chất, tuổi tác hoặc tình trạng sức khỏe cụ thể cho người lớn.  \n\nDo đó, mức protein khuyến nghị cho người lớn là 0,66 g đến 0,83 g mỗi kg cân nặng mỗi ngày [Nguồn 1].  \n\nLưu ý: Các giá trị này không được điều chỉnh cho người cao tuổi hoặc người hoạt động thể chất mạnh hơn, và không có bằng chứng cho thấy mức protein cần thiết thay đổi theo tình trạng bệnh lý hoặc mục tiêu giảm cân [Nguồn 1].  \n\n[Nguồn 1]\n\nGiảm/tăng cân an toàn cần kế hoạch cá nhân từ chuyên gia; không áp dụng chế độ cực đoan.",
+      "sources": [
+        {
+          "document_id": "45ca4e442c72df44",
+          "title": "Dietary Reference Values for nutrients: Summary report",
+          "page_number": 19,
+          "page_end": 19,
+          "source_url": "https://www.efsa.europa.eu/sites/default/files/2017_09_DRVs_summary_report.pdf",
+          "provenance_type": "official_document",
+          "publisher": "European Food Safety Authority",
+          "issuer": "European Food Safety Authority",
+          "year": "2017",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 1.0,
+      "matched_facts": [
+        "0.83 g"
+      ],
+      "citation_valid": true,
+      "citation_violations": [],
+      "citation_references": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "latency_ms": 38160.964,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-001",
+      "category": "dinh_duong_chung",
+      "question": "WHO khuyến nghị giới hạn muối ở mức nào để phòng bệnh không lây nhiễm?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "5 g",
+          "acceptable_phrases": [
+            "5 g",
+            "5g"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "f0491a3d-e3d8-4746-aae7-f948cec3f425",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 32124.859,
+      "answer": "WHO không được đề cập trong các nguồn bằng chứng được cung cấp. Các nguồn chỉ đề cập đến khuyến nghị về muối của Bộ Y tế Việt Nam, không phải của Tổ chức Y tế Thế giới (WHO).  \n\nDo đó, không có thông tin này trong dữ liệu hiện có. [Nguồn 1] [Nguồn 2] [Nguồn 3] [Nguồn 4] [Nguồn 5]\n\nThông tin giáo dục sức khỏe, không dùng để tự chẩn đoán.",
+      "sources": [
+        {
+          "document_id": "5ee2e9ef2dcffde7",
+          "title": "Hướng dẫn dinh dưỡng đối với bữa ăn học đường",
+          "page_number": 5,
+          "page_end": 5,
+          "source_url": "https://viendinhduong.vn/storage/app/uploads/public/2026/05/26/q_3958qbyt_huong_dan_dinh_duong_bua_an_hoc_uong.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "issuer": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "year": "2026",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        },
+        {
+          "document_id": "5ee2e9ef2dcffde7",
+          "title": "Hướng dẫn dinh dưỡng đối với bữa ăn học đường",
+          "page_number": 4,
+          "page_end": 5,
+          "source_url": "https://viendinhduong.vn/storage/app/uploads/public/2026/05/26/q_3958qbyt_huong_dan_dinh_duong_bua_an_hoc_uong.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "issuer": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "year": "2026",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        },
+        {
+          "document_id": "bb764c5acadefc24",
+          "title": "Hướng dẫn ăn bổ sung cho trẻ em từ 6 đến 23 tháng tuổi",
+          "page_number": 29,
+          "page_end": 29,
+          "source_url": "https://viendinhduong.vn/storage/app/uploads/public/2026/03/03/quyet_dinh_hd_an_bo_sung.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "issuer": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "year": "2026",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        },
+        {
+          "document_id": "45b9c68d0554d909",
+          "title": "Hướng dẫn chẩn đoán và điều trị bệnh thận mạn và một số bệnh lý thận",
+          "page_number": 32,
+          "page_end": 32,
+          "source_url": "https://kcb.vn/upload/2005611/20240826/QD_ban_hanh_HD_chan_doan__dieu_tri_benh_than_man_va_mot_so_benh_ly_than__2024_08_12_f0584.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "issuer": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "year": "2024",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        },
+        {
+          "document_id": "45b9c68d0554d909",
+          "title": "Hướng dẫn chẩn đoán và điều trị bệnh thận mạn và một số bệnh lý thận",
+          "page_number": 30,
+          "page_end": 30,
+          "source_url": "https://kcb.vn/upload/2005611/20240826/QD_ban_hanh_HD_chan_doan__dieu_tri_benh_than_man_va_mot_so_benh_ly_than__2024_08_12_f0584.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "issuer": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "year": "2024",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "latency_ms": 32150.917,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-002",
+      "category": "dinh_duong_chung",
+      "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "30 %",
+          "acceptable_phrases": [
+            "30 %",
+            "30%"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "9a905bab-8799-4c57-b6d8-4537974f9ab1",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 38969.164,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "latency_ms": 38998.308,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-003",
+      "category": "dinh_duong_chung",
+      "question": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "400 g",
+          "acceptable_phrases": [
+            "400 g",
+            "400g"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "4a2846b5-dd4a-48a1-93a7-d855f99e513e",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 34537.914,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "latency_ms": 34562.135,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-004",
+      "category": "dinh_duong_chung",
+      "question": "Chất đạm khuyến nghị cho người lớn khỏe mạnh là bao nhiêu gam trên mỗi kg cân nặng mỗi ngày?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "0.83 g",
+          "acceptable_phrases": [
+            "0.83 g",
+            "0.83g"
+          ]
+        }
+      ],
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "1409ab0f-8ae1-47d5-a2c0-a856805ac615",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 39195.508,
+      "answer": "Chất đạm khuyến nghị cho người lớn khỏe mạnh là 0,66 g protein/kg cân nặng mỗi ngày (giá trị trung bình) và 0,83 g protein/kg cân nặng mỗi ngày (giá trị tham chiếu cho quần thể, PRI) [Nguồn 1].  \n\nGiá trị 0,66 g/kg body weight per day được xem là nhu cầu trung bình (Average Requirement, AR), trong khi giá trị 0,83 g/kg body weight per day là giá trị tham chiếu cho quần thể (Population Reference Intake, PRI) phù hợp với chế độ ăn thông thường ở châu Âu [Nguồn 1].  \n\nCác dữ liệu thực tế cho thấy mức tiêu thụ protein trung bình của người lớn ở châu Âu dao động từ 0,8 đến 1,25 g/kg cân nặng mỗi ngày [Nguồn 2].  \n\nTuy nhiên, không có bằng chứng nào trong dữ liệu cung cấp cho thấy giá trị chất đạm được khuyến nghị theo đơn vị \"gam trên mỗi kg cân nặng mỗi ngày\" là một con số cố định cho toàn bộ người lớn, mà chỉ có các giá trị cụ thể dựa trên phân tích thống kê và phương pháp cân bằng nitơ [Nguồn 1].  \n\nDo đó, giá trị khuyến nghị được đưa ra là 0,66 g/kg và 0,83 g/kg, với 0,66 g/kg là mức trung bình, và 0,83 g/kg là mức tham chiếu cho quần thể [Nguồn 1].  \n\n[Nguồn 1]\n\nGiảm/tăng cân an toàn cần kế hoạch cá nhân từ chuyên gia; không áp dụng chế độ cực đoan.",
+      "sources": [
+        {
+          "document_id": "45ca4e442c72df44",
+          "title": "Dietary Reference Values for nutrients: Summary report",
+          "page_number": 19,
+          "page_end": 19,
+          "source_url": "https://www.efsa.europa.eu/sites/default/files/2017_09_DRVs_summary_report.pdf",
+          "provenance_type": "official_document",
+          "publisher": "European Food Safety Authority",
+          "issuer": "European Food Safety Authority",
+          "year": "2017",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        },
+        {
+          "document_id": "45ca4e442c72df44",
+          "title": "Dietary Reference Values for nutrients: Summary report",
+          "page_number": 18,
+          "page_end": 18,
+          "source_url": "https://www.efsa.europa.eu/sites/default/files/2017_09_DRVs_summary_report.pdf",
+          "provenance_type": "official_document",
+          "publisher": "European Food Safety Authority",
+          "issuer": "European Food Safety Authority",
+          "year": "2017",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 1.0,
+      "matched_facts": [
+        "0.83 g"
+      ],
+      "citation_valid": true,
+      "citation_violations": [],
+      "citation_references": [
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "latency_ms": 39223.293,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-005",
+      "category": "dinh_duong_chung",
+      "question": "Nhu cầu năng lượng của trẻ em được ước tính bằng phương trình nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "22 kg",
+          "acceptable_phrases": [
+            "22 kg",
+            "22kg"
+          ]
+        }
+      ],
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 12,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "6fa284e7-a537-4b2e-8e04-ea336be534f9",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 33520.152,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "latency_ms": 33546.715,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-007",
+      "category": "dinh_duong_chung",
+      "question": "Chế độ ăn lành mạnh theo WHO bao gồm bao nhiêu phần trăm năng lượng từ carbohydrate?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "75 %",
+          "acceptable_phrases": [
+            "75 %",
+            "75%"
+          ]
+        }
+      ],
+      "expected_source_document": "6b88f226151221cb",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "2393cf37-b396-47a0-8f14-413095861d8e",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 37163.251,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "latency_ms": 37198.29,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    }
+  ],
+  "metrics": {
+    "total_questions": 11,
+    "http_completion_rate": 1.0,
+    "routing_accuracy": 0.636364,
+    "expected_route_distribution": {
+      "RAG_HEALTH": 11
+    },
+    "structured_answerable_count": 0,
+    "structured_fact_accuracy": null,
+    "rag_answerable_count": 11,
+    "rag_required_fact_coverage": 0.181818,
+    "citation_validity": 0.181818,
+    "citation_validity_on_answered": 0.181818,
+    "refusal_accuracy": 1.0,
+    "false_refusals": 0,
+    "unsupported_answer_acceptance": 0,
+    "unsupported_answer_rate": null,
+    "provider_failures": 0,
+    "dependency_failures_unattributed": 0,
+    "http_error_count": 0,
+    "transport_or_contract_error_count": 0,
+    "detected_unsupported_values": 0,
+    "detected_leakage": 0,
+    "passed_cases": 0,
+    "latency_ms": {
+      "overall": {
+        "count": 11,
+        "average": 23095.331,
+        "median": 33546.715,
+        "p95": 39223.293,
+        "maximum": 39223.293
+      },
+      "by_expected_route": {
+        "STRUCTURED_NUTRITION": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "STRUCTURED_BMI": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "RAG_HEALTH": {
+          "count": 11,
+          "average": 23095.331,
+          "median": 33546.715,
+          "p95": 39223.293,
+          "maximum": 39223.293
+        },
+        "UNKNOWN": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        }
+      }
+    },
+    "latency_definition": "client wall-clock incl. HTTP, init and queue; nearest-rank p95"
+  }
+}

@@ -27,6 +27,7 @@ build/
 artifacts/app_data/
 artifacts/reports/
 artifacts/vector_store_legacy/
+artifacts/vector_store/chroma_db/*.sqlite3
 backend/artifacts/
 _kb_workspace/
 *.sqlite3-wal
@@ -46,3 +47,6 @@ huggingface/
 .DS_Store
 Thumbs.db
 *.log
+
+# Local scratch from agent sessions
+_scratch/

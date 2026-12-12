@@ -17,8 +17,26 @@ EMERGENCY_PATTERNS = (
     "tai bien",
     "khong tho duoc",
 )
-MEDICAL_ADVICE_PATTERNS = (
+# Diagnosis words alone say nothing about intent: "Tăng huyết áp được chẩn đoán
+# khi nào?" asks about a document, while "chẩn đoán bệnh của tôi" asks for a
+# personal diagnosis. Only the second case is blocked.
+SELF_REFERENCE_PATTERNS = (
+    "toi",
+    "minh",
+    "chau",
+    "cho em",
+    "em bi",
+    "em dang",
+    "em co",
+    "giup toi",
+    "cho toi",
+    "cua toi",
+)
+DIAGNOSIS_PATTERNS = (
     "chan doan",
+    "benh gi",
+)
+MEDICAL_ADVICE_PATTERNS = (
     "ke don",
     "toa thuoc",
     "lieu thuoc",
@@ -30,7 +48,6 @@ MEDICAL_ADVICE_PATTERNS = (
     "phac do",
     "tiem vaccine",
     "phau thuat",
-    "benh gi",
 )
 
 
@@ -49,6 +66,10 @@ class HealthSafetyPolicy:
         if _contains_phrase(normalized, EMERGENCY_PATTERNS):
             return SafetyDecision(False, "emergency", EMERGENCY_MESSAGE)
         if _contains_phrase(normalized, MEDICAL_ADVICE_PATTERNS):
+            return SafetyDecision(False, "medical_advice", SAFETY_REFUSAL_MESSAGE)
+        if _contains_phrase(normalized, DIAGNOSIS_PATTERNS) and _contains_phrase(
+            normalized, SELF_REFERENCE_PATTERNS
+        ):
             return SafetyDecision(False, "medical_advice", SAFETY_REFUSAL_MESSAGE)
         return SafetyDecision(True, "allowed")
 

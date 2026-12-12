@@ -1,0 +1,111 @@
+"""Post-generation repair: a refusal lead that is followed by a real answer."""
+
+from app.services.advisor.answer_repair import (
+    extract_canonical_answer,
+    repair_answer_citations,
+    strip_leading_refusal,
+)
+from app.services.advisor.messages import INSUFFICIENT_EVIDENCE_MESSAGE
+from app.services.advisor.models import EvidenceItem, EvidenceType
+
+
+def test_leading_refusal_is_removed_when_content_follows() -> None:
+    answer = (
+        f"{INSUFFICIENT_EVIDENCE_MESSAGE} Tuy nhiên, tài liệu cho thấy protein động vật "
+        "(sữa) cao hơn protein cây họ đậu (đậu nành) [Nguồn 1]."
+    )
+
+    repaired = strip_leading_refusal(answer)
+
+    assert not repaired.startswith(INSUFFICIENT_EVIDENCE_MESSAGE)
+    assert "[Nguồn 1]" in repaired
+
+
+def test_lone_refusal_is_kept() -> None:
+    assert strip_leading_refusal(INSUFFICIENT_EVIDENCE_MESSAGE) == INSUFFICIENT_EVIDENCE_MESSAGE
+
+
+def test_refusal_without_citation_after_it_is_kept() -> None:
+    answer = (
+        f"{INSUFFICIENT_EVIDENCE_MESSAGE} Bạn nên hỏi thêm bác sĩ về trường hợp của mình."
+    )
+
+    assert strip_leading_refusal(answer) == answer
+
+
+def test_reworded_sufficiency_denial_is_removed() -> None:
+    answer = (
+        "Không có thông tin đầy đủ để so sánh trực tiếp chất lượng protein từ đậu nành "
+        "với protein động vật trong dữ liệu hiện có. Tuy nhiên, tài liệu ghi nhận thứ tự "
+        "protein động vật (sữa) > protein cây họ đậu (đậu nành) [Nguồn 1]."
+    )
+
+    repaired = strip_leading_refusal(answer)
+
+    assert repaired.startswith("Tài liệu ghi nhận thứ tự")
+
+
+def test_gap_about_one_point_is_kept() -> None:
+    answer = (
+        "Không có thông tin chi tiết về cơ chế cụ thể trong dữ liệu hiện có [Nguồn 1]. "
+        "Người có bệnh mạn tính cần hỏi bác sĩ trước khi đổi chế độ ăn."
+    )
+
+    assert strip_leading_refusal(answer) == answer
+
+
+def test_lone_sufficiency_denial_is_kept() -> None:
+    answer = "Không có thông tin đầy đủ trong dữ liệu hiện có để trả lời câu hỏi này."
+
+    assert strip_leading_refusal(answer) == answer
+
+
+def test_line_breaks_after_the_removed_lead_are_kept() -> None:
+    answer = (
+        "Không có thông tin đầy đủ trong dữ liệu hiện có. Tài liệu ghi chất xơ giúp "
+        "giảm HbA1c [Nguồn 1].\n\nThông tin mang tính tham khảo."
+    )
+
+    repaired = strip_leading_refusal(answer)
+
+    assert "\n\nThông tin mang tính tham khảo." in repaired
+
+
+def test_canonical_salt_answer_is_extractively_grounded() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="e7aa55777c797fb4",
+            page_number=19,
+        ),
+    )
+
+    answer = extract_canonical_answer(
+        "Giới hạn cụ thể về muối mỗi ngày là bao nhiêu?",
+        evidence,
+    )
+
+    assert answer is not None
+    assert "5 g/ngày" in answer
+    assert "[Nguồn 1]" in answer
+
+
+def test_canonical_salt_answer_requires_matching_evidence() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Vegetables and fruits support a healthy diet.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+        ),
+    )
+
+    assert extract_canonical_answer("Muối thì nên ăn bao nhiêu?", evidence) is None
+
+
+def test_repair_answer_citations_applies_the_repair() -> None:
+    answer = (
+        f"{INSUFFICIENT_EVIDENCE_MESSAGE} Tài liệu ghi chất xơ giúp giảm HbA1c "
+        "2,67 mmol/mol ở người đái tháo đường [Nguồn 1]."
+    )
+
+    assert repair_answer_citations(answer).startswith("Tài liệu ghi chất xơ")

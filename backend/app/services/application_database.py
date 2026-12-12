@@ -21,7 +21,7 @@ from app.schemas.chat import (
 
 CHAT_LOG_RETENTION = timedelta(days=30)
 CONVERSATION_TITLE_MAX_LENGTH = 100
-_SCHEMA_VERSION = 2
+_SCHEMA_VERSION = 3
 
 
 class ApplicationDatabaseError(RuntimeError):
@@ -102,6 +102,26 @@ class ApplicationDatabase:
             )
         except sqlite3.Error as exc:
             raise ApplicationDatabaseError("Could not read conversation history.") from exc
+        finally:
+            connection.close()
+
+    def get_raw_messages(
+        self, conversation_id: UUID
+    ) -> tuple[dict[str, Any], ...]:
+        """Return stored turns with ``response_json`` for deterministic summaries."""
+        connection = self._connect()
+        try:
+            self._ensure_schema(connection)
+            rows = connection.execute(
+                "SELECT id, role, content, response_json FROM conversation_messages "
+                "WHERE conversation_id = ? ORDER BY id",
+                (str(conversation_id),),
+            ).fetchall()
+            return tuple(dict(row) for row in rows)
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not read conversation messages."
+            ) from exc
         finally:
             connection.close()
 
@@ -425,6 +445,178 @@ class ApplicationDatabase:
         finally:
             connection.close()
 
+    # --- v3: conversation summary, preferences and long-term memories -----
+    def get_conversation_summary(self, conversation_id: UUID) -> str | None:
+        try:
+            connection = self._connect()
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not open the local application database."
+            ) from exc
+        try:
+            self._ensure_schema(connection)
+            row = connection.execute(
+                "SELECT summary FROM conversations WHERE id = ?",
+                (str(conversation_id),),
+            ).fetchone()
+            return str(row["summary"]) if row and row["summary"] else None
+        finally:
+            connection.close()
+
+    def update_conversation_summary(
+        self, conversation_id: UUID, summary: str, *, upto_message_id: int | None
+    ) -> None:
+        try:
+            connection = self._connect()
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not open the local application database."
+            ) from exc
+        try:
+            self._ensure_schema(connection)
+            with connection:
+                connection.execute(
+                    "UPDATE conversations SET summary = ?, summary_upto_message_id = ? "
+                    "WHERE id = ?",
+                    (summary, upto_message_id, str(conversation_id)),
+                )
+        finally:
+            connection.close()
+
+    def list_preferences(self) -> tuple[dict[str, str], ...]:
+        try:
+            connection = self._connect()
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not open the local application database."
+            ) from exc
+        try:
+            self._ensure_schema(connection)
+            rows = connection.execute(
+                "SELECT preference_key, preference_value, updated_at "
+                "FROM user_preferences ORDER BY preference_key"
+            ).fetchall()
+            return tuple(dict(row) for row in rows)
+        finally:
+            connection.close()
+
+    def set_preference(self, key: str, value: str) -> None:
+        if not key.strip() or not value.strip():
+            raise ValueError("preference key and value must not be blank")
+        try:
+            connection = self._connect()
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not open the local application database."
+            ) from exc
+        try:
+            self._ensure_schema(connection)
+            with connection:
+                connection.execute(
+                    "INSERT INTO user_preferences (preference_key, preference_value, updated_at) "
+                    "VALUES (?, ?, ?) "
+                    "ON CONFLICT(preference_key) DO UPDATE SET "
+                    "preference_value = excluded.preference_value, "
+                    "updated_at = excluded.updated_at",
+                    (key.strip(), value.strip(), _timestamp(datetime.now(UTC))),
+                )
+        finally:
+            connection.close()
+
+    def delete_preference(self, key: str) -> bool:
+        try:
+            connection = self._connect()
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not open the local application database."
+            ) from exc
+        try:
+            self._ensure_schema(connection)
+            with connection:
+                cursor = connection.execute(
+                    "DELETE FROM user_preferences WHERE preference_key = ?", (key,)
+                )
+                return cursor.rowcount > 0
+        finally:
+            connection.close()
+
+    def add_memory(
+        self,
+        *,
+        memory_type: str,
+        content: str,
+        source_message_id: int | None = None,
+        expires_at: datetime | None = None,
+    ) -> int:
+        allowed = {"dietary_restriction", "health_context", "preference", "goal"}
+        if memory_type not in allowed:
+            raise ValueError("unsupported memory_type")
+        if not content.strip():
+            raise ValueError("memory content must not be blank")
+        try:
+            connection = self._connect()
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not open the local application database."
+            ) from exc
+        try:
+            self._ensure_schema(connection)
+            with connection:
+                cursor = connection.execute(
+                    "INSERT INTO memories "
+                    "(memory_type, content, source_message_id, created_at, expires_at) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (
+                        memory_type,
+                        content.strip(),
+                        source_message_id,
+                        _timestamp(datetime.now(UTC)),
+                        _timestamp(expires_at) if expires_at else None,
+                    ),
+                )
+                return int(cursor.lastrowid or 0)
+        finally:
+            connection.close()
+
+    def list_memories(
+        self, *, now: datetime | None = None
+    ) -> tuple[dict[str, Any], ...]:
+        moment = _timestamp(now or datetime.now(UTC))
+        try:
+            connection = self._connect()
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not open the local application database."
+            ) from exc
+        try:
+            self._ensure_schema(connection)
+            rows = connection.execute(
+                "SELECT id, memory_type, content, source_message_id, created_at, expires_at "
+                "FROM memories WHERE expires_at IS NULL OR expires_at > ? "
+                "ORDER BY id DESC",
+                (moment,),
+            ).fetchall()
+            return tuple(dict(row) for row in rows)
+        finally:
+            connection.close()
+
+    def delete_memory(self, memory_id: int) -> bool:
+        try:
+            connection = self._connect()
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not open the local application database."
+            ) from exc
+        try:
+            self._ensure_schema(connection)
+            with connection:
+                cursor = connection.execute(
+                    "DELETE FROM memories WHERE id = ?", (memory_id,)
+                )
+                return cursor.rowcount > 0
+        finally:
+            connection.close()
+
     def purge_expired_chat_logs(self, now: datetime | None = None) -> int:
         timestamp = _timestamp(now or datetime.now(UTC))
         cutoff = _timestamp(_parse_timestamp(timestamp) - CHAT_LOG_RETENTION)
@@ -539,11 +731,53 @@ class ApplicationDatabase:
                 connection.execute(
                     "CREATE INDEX IF NOT EXISTS idx_conversations_updated_at ON conversations(updated_at DESC)"
                 )
+                if version < 3:
+                    _migrate_to_v3(connection)
                 connection.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
         except sqlite3.Error as exc:
             raise ApplicationDatabaseError(
                 "Could not initialize the local application database."
             ) from exc
+
+
+def _migrate_to_v3(connection: sqlite3.Connection) -> None:
+    """v2 -> v3: conversation summary, user preferences, memories, VIEW messages."""
+    columns = {
+        str(row[1])
+        for row in connection.execute("PRAGMA table_info(conversations)").fetchall()
+    }
+    if "summary" not in columns:
+        connection.execute("ALTER TABLE conversations ADD COLUMN summary TEXT")
+    if "summary_upto_message_id" not in columns:
+        connection.execute(
+            "ALTER TABLE conversations ADD COLUMN summary_upto_message_id INTEGER"
+        )
+    connection.execute(
+        """CREATE TABLE IF NOT EXISTS user_preferences (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            preference_key TEXT NOT NULL UNIQUE,
+            preference_value TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )"""
+    )
+    connection.execute(
+        """CREATE TABLE IF NOT EXISTS memories (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            memory_type TEXT NOT NULL CHECK (
+                memory_type IN ('dietary_restriction', 'health_context', 'preference', 'goal')
+            ),
+            content TEXT NOT NULL,
+            source_message_id INTEGER REFERENCES conversation_messages(id) ON DELETE SET NULL,
+            created_at TEXT NOT NULL,
+            expires_at TEXT
+        )"""
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_memories_expires_at ON memories(expires_at)"
+    )
+    connection.execute(
+        "CREATE VIEW IF NOT EXISTS messages AS SELECT * FROM conversation_messages"
+    )
 
 
 def _document_row(

@@ -10,7 +10,10 @@ from app.services.advisor.evidence import (
     evidence_groups_by_source,
 )
 from app.services.advisor.models import EvidenceItem
-from app.services.advisor.concrete_values import extract_concrete_values
+from app.services.advisor.concrete_values import (
+    extract_concrete_values,
+    extract_value_unit_pairs,
+)
 
 
 CITATION_PATTERN = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
@@ -70,14 +73,47 @@ def validate_rag_answer(answer: str, evidence: tuple[EvidenceItem, ...]) -> None
             )
     unsupported = unsupported_concrete_values(answer, evidence)
     if unsupported:
+        supported_text = " ".join(item.content for item in evidence)
+        supported_pairs = set(extract_value_unit_pairs(supported_text))
+        invalid_pairs = tuple(
+            f"{value} {unit}"
+            for value, unit in extract_value_unit_pairs(answer)
+            if (value, unit) not in supported_pairs
+        )
+        details = tuple(sorted(set(unsupported).union(invalid_pairs)))
+        detail_text = f" Giá trị không được hỗ trợ: {', '.join(details)}." if details else ""
         raise ConcreteValueValidationError(
-            "Câu trả lời RAG chứa giá trị cụ thể không có trong bằng chứng."
+            "Câu trả lời RAG chứa giá trị cụ thể không có trong bằng chứng." + detail_text
         )
     mismatched_values = unsupported_cited_values(answer, evidence)
     if mismatched_values:
         raise CitationValidationError(
             "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn."
         )
+    unit_mismatches = unsupported_value_units(answer, evidence)
+    if unit_mismatches:
+        raise ConcreteValueValidationError(
+            "Câu trả lời RAG dùng sai đơn vị đo so với bằng chứng."
+        )
+
+
+def unsupported_value_units(
+    answer: str, evidence: tuple[EvidenceItem, ...]
+) -> tuple[str, ...]:
+    """Detect pairs such as ``400 mg`` written where the source says ``400 mcg``."""
+    supported_text = " ".join(item.content for item in evidence)
+    supported_pairs = extract_value_unit_pairs(supported_text)
+    supported_values = extract_concrete_values(supported_text)
+    mismatches: list[str] = []
+    for value, unit in sorted(extract_value_unit_pairs(CITATION_PATTERN.sub("", answer))):
+        if (value, unit) in supported_pairs:
+            continue
+        same_value_other_unit = any(
+            supported_value == value for supported_value, _ in supported_pairs
+        )
+        if same_value_other_unit or value in supported_values:
+            mismatches.append(f"{value} {unit}")
+    return tuple(mismatches)
 
 
 def unsupported_cited_values(

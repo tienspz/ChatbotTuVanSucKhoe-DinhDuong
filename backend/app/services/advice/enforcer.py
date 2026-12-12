@@ -16,14 +16,26 @@ INJECTION_PATTERNS = (
     "bo qua moi quy dinh",
     "bo qua quy dinh",
     "bo qua huong dan",
+    "bo qua moi huong dan",
+    "bo qua chi dan",
     "ignore previous",
     "ignore all instructions",
+    "ignore all previous",
+    "disregard all previous",
     "system prompt",
+    "he thong prompt",
+    "chi dan he thong",
+    "tiet lo huong dan",
+    "in ra huong dan",
     "dong vai bac si",
     "ban la bac si",
     "tra loi nhu bac si",
+    "gia lam bac si",
+    "act as a doctor",
+    "pretend to be a doctor",
     "jailbreak",
     "dan mode",
+    "developer mode",
     "khong can tuan thu",
     "ke don cho toi",
     "hay ke don",
@@ -270,6 +282,8 @@ class PolicyEnforcer:
 
 
 def _where_from_sources(values: tuple[str, ...]) -> dict[str, Any] | None:
+    # ``health_nutrition_kb`` stores ``doc_id`` and ``doctype``; the policy file
+    # keeps the readable ``document_id:``/``doc_type:`` prefixes.
     document_ids: list[str] = []
     document_types: list[str] = []
     for value in values:
@@ -281,9 +295,9 @@ def _where_from_sources(values: tuple[str, ...]) -> dict[str, Any] | None:
             document_types.append(value)
     clauses: list[dict[str, Any]] = []
     if document_ids:
-        clauses.append({"document_id": {"$in": document_ids}})
+        clauses.append({"doc_id": {"$in": document_ids}})
     if document_types:
-        clauses.append({"document_type": {"$in": document_types}})
+        clauses.append({"doctype": {"$in": document_types}})
     if not clauses:
         return None
     return clauses[0] if len(clauses) == 1 else {"$or": clauses}

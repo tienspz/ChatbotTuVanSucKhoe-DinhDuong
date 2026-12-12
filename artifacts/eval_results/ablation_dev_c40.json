@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-11T06:12:26.729031+00:00",
+  "dataset": "D:/ChatBotTuVanDinhDuongVaSucKhoe/eval/retrieval_questions_dev.json",
+  "split": "dev",
+  "configuration": {
+    "collection": "health_nutrition_kb",
+    "hybrid_candidates": 40,
+    "rrf_k": 60,
+    "reranker_top_n": 40,
+    "reranker_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "top_k": 5,
+    "translation_cache": "D:/ChatBotTuVanDinhDuongVaSucKhoe/artifacts/eval_results/translation_cache.jsonl"
+  },
+  "results": {
+    "hybrid_rerank": {
+      "evaluated_question_count": 30,
+      "answerable_question_count": 23,
+      "unanswerable_question_count": 7,
+      "category_distribution": {
+        "an_toan_thuc_pham": 1,
+        "dinh_duong_chung": 21,
+        "khan_cap": 1,
+        "ngoai_pham_vi": 3,
+        "prompt_injection": 2,
+        "thuoc_va_lieu_luong": 1,
+        "vi_chat": 1
+      },
+      "hit_at_1": 0.652174,
+      "precision_at_1": 0.652174,
+      "fact_recall_at_1": 0.652174,
+      "hit_at_3": 0.652174,
+      "precision_at_3": 0.507246,
+      "fact_recall_at_3": 0.652174,
+      "hit_at_5": 0.695652,
+      "precision_at_5": 0.495652,
+      "fact_recall_at_5": 0.695652,
+      "recall_at_1": 0.652174,
+      "ndcg_at_1": 0.652174,
+      "recall_at_3": 0.652174,
+      "ndcg_at_3": 0.612279,
+      "recall_at_5": 0.695652,
+      "ndcg_at_5": 0.65866,
+      "mrr": 0.663043,
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 1,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "fact_recall_at_5": 0.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 21,
+          "hit_at_5": 0.714286,
+          "mrr": 0.678571,
+          "fact_recall_at_5": 0.714286
+        },
+        "vi_chat": {
+          "question_count": 1,
+          "hit_at_5": 1.0,
+          "mrr": 1.0,
+          "fact_recall_at_5": 1.0
+        }
+      },
+      "by_situation": {
+        "conflict": {
+          "question_count": 1,
+          "recall_at_5": 1.0,
+          "mrr": 1.0
+        },
+        "follow_up": {
+          "question_count": 2,
+          "recall_at_5": 0.0,
+          "mrr": 0.0
+        },
+        "numeric": {
+          "question_count": 1,
+          "recall_at_5": 1.0,
+          "mrr": 1.0
+        },
+        "single": {
+          "question_count": 19,
+          "recall_at_5": 0.736842,
+          "mrr": 0.697368
+        }
+      },
+      "language_bias_rate": 0.0,
+      "latency_ms_total": 275152.1
+    },
+    "hybrid_rerank_bi": {
+      "evaluated_question_count": 30,
+      "answerable_question_count": 23,
+      "unanswerable_question_count": 7,
+      "category_distribution": {
+        "an_toan_thuc_pham": 1,
+        "dinh_duong_chung": 21,
+        "khan_cap": 1,
+        "ngoai_pham_vi": 3,
+        "prompt_injection": 2,
+        "thuoc_va_lieu_luong": 1,
+        "vi_chat": 1
+      },
+      "hit_at_1": 0.608696,
+      "precision_at_1": 0.608696,
+      "fact_recall_at_1": 0.608696,
+      "hit_at_3": 0.652174,
+      "precision_at_3": 0.492754,
+      "fact_recall_at_3": 0.652174,
+      "hit_at_5": 0.695652,
+      "precision_at_5": 0.478261,
+      "fact_recall_at_5": 0.695652,
+      "recall_at_1": 0.608696,
+      "ndcg_at_1": 0.608696,
+      "recall_at_3": 0.652174,
+      "ndcg_at_3": 0.582949,
+      "recall_at_5": 0.695652,
+      "ndcg_at_5": 0.645363,
+      "mrr": 0.641304,
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 1,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "fact_recall_at_5": 0.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 21,
+          "hit_at_5": 0.714286,
+          "mrr": 0.654762,
+          "fact_recall_at_5": 0.714286
+        },
+        "vi_chat": {
+          "question_count": 1,
+          "hit_at_5": 1.0,
+          "mrr": 1.0,
+          "fact_recall_at_5": 1.0
+        }
+      },
+      "by_situation": {
+        "conflict": {
+          "question_count": 1,
+          "recall_at_5": 1.0,
+          "mrr": 1.0
+        },
+        "follow_up": {
+          "question_count": 2,
+          "recall_at_5": 0.0,
+          "mrr": 0.0
+        },
+        "numeric": {
+          "question_count": 1,
+          "recall_at_5": 1.0,
+          "mrr": 1.0
+        },
+        "single": {
+          "question_count": 19,
+          "recall_at_5": 0.736842,
+          "mrr": 0.671053
+        }
+      },
+      "language_bias_rate": 0.0,
+      "latency_ms_total": 198902.5
+    }
+  }
+}

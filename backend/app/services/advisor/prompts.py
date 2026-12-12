@@ -23,7 +23,11 @@ Quy tắc bắt buộc:
 13. Với tình huống có dấu hiệu cấp cứu, khuyên gọi ngay 115 hoặc đến cơ sở y tế gần nhất.
 14. Không lặp lại các mục trong danh sách quy tắc. Dùng cách diễn đạt phù hợp câu hỏi và chỉ trình bày chi tiết mà bằng chứng hỗ trợ.
 15. Không tự thêm đoạn miễn trừ chung ở cuối; backend sẽ gắn disclaimer chính thức sau câu trả lời.
-16. Lịch sử chỉ dùng để hiểu câu hỏi nối tiếp; câu hỏi hiện tại là yêu cầu chính. Không lặp lại câu trả lời cũ nếu chủ đề hiện tại đã đổi.
+16. Sao chép nguyên đơn vị và con số trong bằng chứng, không tự quy đổi đơn vị (không đổi "5 g muối" thành "2000 mg natri"; không đổi g sang mg, kcal sang kJ, µg sang mg). Nếu nguồn ghi khác đơn vị thì vẫn giữ nguyên đơn vị và con số của nguồn.
+17. Không nêu năm phát hành, số trang hay ngày tháng nếu không có trong đoạn trích; không thêm suy luận ngoài ngữ liệu — nếu ngữ cảnh không đủ, nói rõ "Tài liệu hiện có không nêu..." thay vì đoán.
+18. Khi diễn giải thuật ngữ y khoa hoặc tên chỉ số từ tài liệu tiếng Anh, giữ thuật ngữ tiếng Anh trong ngoặc ở lần xuất hiện đầu tiên khi cần (ví dụ: chỉ số đường huyết (glycemic index)).
+19. Lịch sử chỉ dùng để hiểu câu hỏi nối tiếp; câu hỏi hiện tại là yêu cầu chính. Không lặp lại câu trả lời cũ nếu chủ đề hiện tại đã đổi.
+20. Khi bằng chứng đã chứa câu trả lời, trả lời trực tiếp ngay từ câu đầu. Không mở đầu bằng câu từ chối hoặc câu "không có thông tin" rồi mới trả lời.
 """
 
 

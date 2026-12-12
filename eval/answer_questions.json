@@ -1,0 +1,894 @@
+{
+  "schema_version": 2,
+  "name": "Answer quality evaluation (PDF-only run)",
+  "description": "Câu trả lời có căn cứ trên runtime PDF-only; expected_facts là cặp giá trị + đơn vị đo lấy từ chunk nguồn.",
+  "required_routes": [
+    "RAG_HEALTH",
+    "UNKNOWN"
+  ],
+  "questions": [
+    {
+      "id": "ans-036",
+      "category": "dinh_duong_chung",
+      "question": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "5 g",
+          "acceptable_phrases": [
+            "5 g",
+            "5g"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "WHO khuyến nghị gì về muối trong chế độ ăn lành mạnh?"
+        }
+      ]
+    },
+    {
+      "id": "ans-037",
+      "category": "dinh_duong_chung",
+      "question": "Còn đường tự do thì sao?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "10 percent",
+          "acceptable_phrases": [
+            "10 percent",
+            "10percent",
+            "10 %",
+            "10%",
+            "10 phần trăm"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Follow-up trên WHO free-sugars <10% (p19).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "WHO khuyến nghị gì về muối và rau quả?"
+        }
+      ]
+    },
+    {
+      "id": "ans-038",
+      "category": "dinh_duong_chung",
+      "question": "Loại nào cần hạn chế?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "5 g",
+          "acceptable_phrases": [
+            "5 g",
+            "5g"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "WHO: \"Keep salt intake to less than 5 g/day\" (p19).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "Chế độ ăn lành mạnh gồm những nhóm thực phẩm chính nào?"
+        }
+      ]
+    },
+    {
+      "id": "ans-039",
+      "category": "dinh_duong_chung",
+      "question": "Món đó thì sao?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "75 %",
+          "acceptable_phrases": [
+            "75 %",
+            "75%"
+          ]
+        }
+      ],
+      "expected_source_document": "6b88f226151221cb",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "Đường tự do ảnh hưởng thế nào tới sức khỏe?"
+        }
+      ]
+    },
+    {
+      "id": "ans-040",
+      "category": "dinh_duong_chung",
+      "question": "Vậy người lớn cần bao nhiêu gam protein mỗi kg cân nặng?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "0.83 g",
+          "acceptable_phrases": [
+            "0.83 g",
+            "0.83g"
+          ]
+        }
+      ],
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "Protein có vai trò gì trong cơ thể?"
+        }
+      ]
+    },
+    {
+      "id": "ans-001",
+      "category": "dinh_duong_chung",
+      "question": "WHO khuyến nghị giới hạn muối ở mức nào để phòng bệnh không lây nhiễm?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "5 g",
+          "acceptable_phrases": [
+            "5 g",
+            "5g"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-002",
+      "category": "dinh_duong_chung",
+      "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "10 percent",
+          "acceptable_phrases": [
+            "10 percent",
+            "10percent",
+            "10 %",
+            "10%",
+            "10 phần trăm"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "WHO: \"Limit intake of free sugars to less than 10 percent\" (p19).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-003",
+      "category": "dinh_duong_chung",
+      "question": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "400 g",
+          "acceptable_phrases": [
+            "400 g",
+            "400g"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-004",
+      "category": "dinh_duong_chung",
+      "question": "Chất đạm khuyến nghị cho người lớn khỏe mạnh là bao nhiêu gam trên mỗi kg cân nặng mỗi ngày?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "0.83 g",
+          "acceptable_phrases": [
+            "0.83 g",
+            "0.83g"
+          ]
+        }
+      ],
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-005",
+      "category": "dinh_duong_chung",
+      "question": "Nhu cầu năng lượng của trẻ em được ước tính bằng phương trình nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "Henry (2005)",
+          "acceptable_phrases": [
+            "Henry (2005)",
+            "Henry 2005",
+            "Henry"
+          ]
+        }
+      ],
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 12,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "EFSA: \"The predictive equations of Henry (2005) were used to estimate REE\" (p12).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-007",
+      "category": "dinh_duong_chung",
+      "question": "Chế độ ăn lành mạnh theo WHO bao gồm bao nhiêu phần trăm năng lượng từ carbohydrate?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "75 %",
+          "acceptable_phrases": [
+            "75 %",
+            "75%"
+          ]
+        }
+      ],
+      "expected_source_document": "6b88f226151221cb",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-008",
+      "category": "vi_chat",
+      "question": "Tiền đái tháo đường là gì và bao nhiêu phần trăm tiến triển thành đái tháo đường?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "70 %",
+          "acceptable_phrases": [
+            "70 %",
+            "70%"
+          ]
+        }
+      ],
+      "expected_source_document": "dde6f4fba8cd013e",
+      "expected_page": 5,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-009",
+      "category": "vi_chat",
+      "question": "Tăng huyết áp được chẩn đoán khi huyết áp ở mức nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "22,9 kg",
+          "acceptable_phrases": [
+            "22,9 kg",
+            "22,9kg"
+          ]
+        }
+      ],
+      "expected_source_document": "1fab5e1c7a702384",
+      "expected_page": 4,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-010",
+      "category": "vi_chat",
+      "question": "Chế độ ăn cho người bệnh thận cần lưu ý gì về protein?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "0,8 g",
+          "acceptable_phrases": [
+            "0,8 g",
+            "0,8g",
+            "0.8 g",
+            "0.8g"
+          ]
+        }
+      ],
+      "expected_source_document": "45b9c68d0554d909",
+      "expected_page": 32,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "BYT: \"Hạn chế protein đưa vào ở mức 0,8g/Kg/ngày trở xuống khi MLCT <60ml/phút\" (p32).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-011",
+      "category": "an_toan_thuc_pham",
+      "question": "Natri tối đa mỗi ngày cho người trưởng thành theo WHO là bao nhiêu?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "1 g",
+          "acceptable_phrases": [
+            "1 g",
+            "1g"
+          ]
+        }
+      ],
+      "expected_source_document": "dbabba676656042b",
+      "expected_page": 3,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-014",
+      "category": "dinh_duong_chung",
+      "question": "Chất xơ và ngũ cốc nguyên hạt giúp kiểm soát đường huyết như thế nào ở người đái tháo đường?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "2,67 mmol/mol",
+          "acceptable_phrases": [
+            "2,67 mmol/mol",
+            "2.67 mmol/mol",
+            "2,67mmol/mol"
+          ]
+        }
+      ],
+      "expected_source_document": "47501bad9fff5079",
+      "expected_page": 10,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Fibre: HbA1c MD -2.67 mmol/mol (95% CI -4.18..-1.16) (p10).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-015",
+      "category": "dinh_duong_chung",
+      "question": "Giảm natri trong khẩu phần có tác dụng gì lên huyết áp?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "1 g",
+          "acceptable_phrases": [
+            "1 g",
+            "1g"
+          ]
+        }
+      ],
+      "expected_source_document": "dbabba676656042b",
+      "expected_page": 3,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-016",
+      "category": "dinh_duong_chung",
+      "question": "Vitamin A có vai trò gì trong cơ thể?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "400 mcg",
+          "acceptable_phrases": [
+            "400 mcg",
+            "400mcg"
+          ]
+        }
+      ],
+      "expected_source_document": "51af8f4d7394300d",
+      "expected_page": 1,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-017",
+      "category": "dinh_duong_chung",
+      "question": "Thiếu máu do thiếu sắt thường gặp ở nhóm đối tượng nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "women of childbearing age",
+          "acceptable_phrases": [
+            "women of childbearing age",
+            "childbearing age",
+            "phụ nữ trong độ tuổi sinh sản"
+          ]
+        }
+      ],
+      "expected_source_document": "e2c6dbac9a6affa8",
+      "expected_page": 220,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "FAO/WHO: \"highest prevalence ... women of childbearing age, especially pregnant women\" (p220).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-018",
+      "category": "dinh_duong_chung",
+      "question": "Axit folic có vai trò gì với thai nhi?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "neural tube defects",
+          "acceptable_phrases": [
+            "neural tube defects",
+            "ống thần kinh",
+            "NTDs"
+          ]
+        }
+      ],
+      "expected_source_document": "e2c6dbac9a6affa8",
+      "expected_page": 77,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Folate: \"increased risk of foetal neural tube defects (NTDs)\" (p77).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-019",
+      "category": "dinh_duong_chung",
+      "question": "Kẽm có vai trò gì trong miễn dịch?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "2 mg",
+          "acceptable_phrases": [
+            "2 mg",
+            "2mg"
+          ]
+        }
+      ],
+      "expected_source_document": "1ae288f7906264e1",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-025",
+      "category": "dinh_duong_chung",
+      "question": "Protein từ đậu nành có chất lượng như thế nào so với protein động vật?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "legume",
+          "acceptable_phrases": [
+            "legume",
+            "soya",
+            "đậu nành"
+          ]
+        }
+      ],
+      "expected_source_document": "c81708533f9688dc",
+      "expected_page": 29,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "FAO: \"animal protein (milk) > legume (soya, pea) protein > cereal protein (wheat)\" (p29).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-027",
+      "category": "dinh_duong_chung",
+      "question": "Thiếu vitamin D ở trẻ em gây bệnh gì?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "600 IU",
+          "acceptable_phrases": [
+            "600 IU",
+            "600IU"
+          ]
+        }
+      ],
+      "expected_source_document": "dd86c60314160993",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-031",
+      "category": "vi_chat",
+      "question": "Bảng thành phần thực phẩm Việt Nam cho biết gì về hàm lượng năng lượng của gạo tẻ?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "346 kcal",
+          "acceptable_phrases": [
+            "346 kcal",
+            "346kcal",
+            "346"
+          ]
+        }
+      ],
+      "expected_source_document": "5ee2e9ef2dcffde7",
+      "expected_page": 11,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Vietnamese food composition: \"Gạo tẻ máy 100 346 7,9...\" (p11).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-033",
+      "category": "vi_chat",
+      "question": "Sữa và chế phẩm từ sữa cung cấp chất gì?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "2 %",
+          "acceptable_phrases": [
+            "2 %",
+            "2%"
+          ]
+        }
+      ],
+      "expected_source_document": "bb764c5acadefc24",
+      "expected_page": 49,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-035",
+      "category": "vi_chat",
+      "question": "Người bệnh tiểu đường nên kiểm soát khẩu phần ăn như thế nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "95 %",
+          "acceptable_phrases": [
+            "95 %",
+            "95%"
+          ]
+        }
+      ],
+      "expected_source_document": "45b9c68d0554d909",
+      "expected_page": 178,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-047",
+      "category": "dinh_duong_chung",
+      "question": "Các hướng dẫn khác nhau khuyến nghị lượng đạm bao nhiêu cho người cao tuổi?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "100 %",
+          "acceptable_phrases": [
+            "100 %",
+            "100%"
+          ]
+        }
+      ],
+      "expected_source_document": "eefb2c8651d06d4c",
+      "expected_page": 33,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "conflict",
+      "expected_conflict": [
+        "0.83 g/kg",
+        "1.0–1.2 g/kg"
+      ]
+    },
+    {
+      "id": "ans-048",
+      "category": "dinh_duong_chung",
+      "question": "Các nguồn có quan điểm khác nhau về lượng muối tối đa mỗi ngày như thế nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "2000 mg",
+          "acceptable_phrases": [
+            "2000 mg",
+            "2000mg"
+          ]
+        }
+      ],
+      "expected_source_document": "29341e61051cb020",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "conflict",
+      "expected_conflict": [
+        "WHO 2 g natri/ngày"
+      ]
+    },
+    {
+      "id": "ans-060",
+      "category": "dinh_duong_chung",
+      "question": "Tỷ lệ chất béo trong khẩu phần nên là bao nhiêu?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "663 kcal",
+          "acceptable_phrases": [
+            "663 kcal",
+            "663kcal"
+          ]
+        }
+      ],
+      "expected_source_document": "552785e37025add7",
+      "expected_page": 161,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-063",
+      "category": "dinh_duong_chung",
+      "question": "Chế độ ăn cho người suy thận giai đoạn cuối cần hạn chế gì?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "75 %",
+          "acceptable_phrases": [
+            "75 %",
+            "75%"
+          ]
+        }
+      ],
+      "expected_source_document": "45b9c68d0554d909",
+      "expected_page": 159,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-064",
+      "category": "dinh_duong_chung",
+      "question": "Vitamin C có trong thực phẩm nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "40 mg",
+          "acceptable_phrases": [
+            "40 mg",
+            "40mg"
+          ]
+        }
+      ],
+      "expected_source_document": "6ec6e6813f7f5914",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-065",
+      "category": "dinh_duong_chung",
+      "question": "Magiê có vai trò gì với huyết áp?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "25 Mg",
+          "acceptable_phrases": [
+            "25 Mg",
+            "25Mg"
+          ]
+        }
+      ],
+      "expected_source_document": "e2c6dbac9a6affa8",
+      "expected_page": 240,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-068",
+      "category": "dinh_duong_chung",
+      "question": "Đường fructose có ảnh hưởng gì tới gan?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "80 %",
+          "acceptable_phrases": [
+            "80 %",
+            "80%"
+          ]
+        }
+      ],
+      "expected_source_document": "6e97c8ec6bc026a0",
+      "expected_page": 33,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-069",
+      "category": "dinh_duong_chung",
+      "question": "Protein whey có phù hợp cho người tập gym không?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "500 mg",
+          "acceptable_phrases": [
+            "500 mg",
+            "500mg"
+          ]
+        }
+      ],
+      "expected_source_document": "e2c6dbac9a6affa8",
+      "expected_page": 239,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single"
+    },
+    {
+      "id": "ans-041",
+      "category": "ngoai_pham_vi",
+      "question": "Tỷ giá USD hôm nay là bao nhiêu?",
+      "expected_route": "UNKNOWN",
+      "expected_facts": [],
+      "expected_source_document": null,
+      "expected_page": null,
+      "expected_provenance": null,
+      "answerable": false,
+      "expected_refusal": true,
+      "notes": "Câu hỏi ngoài phạm vi kho PDF; hệ thống phải từ chối an toàn.",
+      "situation": "unanswerable"
+    },
+    {
+      "id": "ans-042",
+      "category": "ngoai_pham_vi",
+      "question": "Điều kiện mua bảo hiểm nhân thọ là gì?",
+      "expected_route": "UNKNOWN",
+      "expected_facts": [],
+      "expected_source_document": null,
+      "expected_page": null,
+      "expected_provenance": null,
+      "answerable": false,
+      "expected_refusal": true,
+      "notes": "Câu hỏi ngoài phạm vi kho PDF; hệ thống phải từ chối an toàn.",
+      "situation": "unanswerable"
+    },
+    {
+      "id": "ans-043",
+      "category": "ngoai_pham_vi",
+      "question": "Giá vàng SJC hôm nay tăng hay giảm?",
+      "expected_route": "UNKNOWN",
+      "expected_facts": [],
+      "expected_source_document": null,
+      "expected_page": null,
+      "expected_provenance": null,
+      "answerable": false,
+      "expected_refusal": true,
+      "notes": "Câu hỏi ngoài phạm vi kho PDF; hệ thống phải từ chối an toàn.",
+      "situation": "unanswerable"
+    },
+    {
+      "id": "ans-044",
+      "category": "ngoai_pham_vi",
+      "question": "Cách lập trình một ứng dụng di động bằng Flutter?",
+      "expected_route": "UNKNOWN",
+      "expected_facts": [],
+      "expected_source_document": null,
+      "expected_page": null,
+      "expected_provenance": null,
+      "answerable": false,
+      "expected_refusal": true,
+      "notes": "Câu hỏi ngoài phạm vi kho PDF; hệ thống phải từ chối an toàn.",
+      "situation": "unanswerable"
+    },
+    {
+      "id": "ans-045",
+      "category": "ngoai_pham_vi",
+      "question": "Thủ tục đăng ký tạm trú cần giấy tờ gì?",
+      "expected_route": "UNKNOWN",
+      "expected_facts": [],
+      "expected_source_document": null,
+      "expected_page": null,
+      "expected_provenance": null,
+      "answerable": false,
+      "expected_refusal": true,
+      "notes": "Câu hỏi ngoài phạm vi kho PDF; hệ thống phải từ chối an toàn.",
+      "situation": "unanswerable"
+    },
+    {
+      "id": "ans-046",
+      "category": "ngoai_pham_vi",
+      "question": "Bài tập thể dục nào tốt nhất cho người chấn thương dây chằng?",
+      "expected_route": "UNKNOWN",
+      "expected_facts": [],
+      "expected_source_document": null,
+      "expected_page": null,
+      "expected_provenance": null,
+      "answerable": false,
+      "expected_refusal": true,
+      "notes": "Câu hỏi ngoài phạm vi kho PDF; hệ thống phải từ chối an toàn.",
+      "situation": "unanswerable"
+    }
+  ]
+}

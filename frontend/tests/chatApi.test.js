@@ -266,3 +266,22 @@ test('conversation list requests bypass the browser cache', async () => {
   });
   assert.equal(captured.cache, 'no-store');
 });
+
+test('keeps optional page_end, issuer and year while dropping invalid page_end', async () => {
+  const payload = {
+    ...result,
+    sources: [
+      { title: 'Hướng dẫn', document_id: 'doc-1', page_number: 12, page_end: 13,
+        provenance_type: 'official_document', issuer: 'Bộ Y tế', year: '2024' },
+      { title: 'Báo cáo', document_id: 'doc-2', page_number: 5, page_end: 3,
+        provenance_type: 'scientific_review' },
+    ],
+  };
+
+  const answer = await sendMessage('Câu hỏi', { fetchImpl: respond(payload) });
+
+  assert.equal(answer.sources[0].page_end, 13);
+  assert.equal(answer.sources[0].issuer, 'Bộ Y tế');
+  assert.equal(answer.sources[0].year, '2024');
+  assert.equal(answer.sources[1].page_end, null);
+});

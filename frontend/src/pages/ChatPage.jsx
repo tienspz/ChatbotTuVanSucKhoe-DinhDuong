@@ -93,11 +93,15 @@ export default function ChatPage() {
   }, [conversationReloadKey]);
 
   useEffect(() => {
-    const request = new AbortController();
+    // The catalog request is shared and cached at the API layer, so it is not
+    // aborted on unmount: StrictMode's double mount would otherwise cancel the
+    // only in-flight request and leave the picker empty.
+    let active = true;
     setModelsLoading(true);
     setModelError('');
-    fetchChatModels({ signal: request.signal })
+    fetchChatModels()
       .then(catalog => {
+        if (!active) return;
         setModels(catalog.models);
         setSelectedModelId(current => {
           const migratedCurrent = current === 'ollama:qwen3:4b'
@@ -116,14 +120,14 @@ export default function ChatPage() {
         setModelError('');
       })
       .catch(error => {
-        if (error?.name !== 'AbortError') {
+        if (active && error?.name !== 'AbortError') {
           setModelError(error instanceof ChatApiError ? error.message : 'Không thể tải danh sách mô hình.');
         }
       })
       .finally(() => {
-        if (!request.signal.aborted) setModelsLoading(false);
+        if (active) setModelsLoading(false);
       });
-    return () => request.abort();
+    return () => { active = false; };
   }, [modelReloadKey]);
 
   useEffect(() => {

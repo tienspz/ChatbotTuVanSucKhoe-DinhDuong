@@ -124,3 +124,34 @@ def test_rag_answer_accepts_numeric_claim_citing_its_supporting_source() -> None
         "BMI từ 25 trở lên được xem là thừa cân [Nguồn 2].",
         evidence,
     )
+
+
+def test_unit_conversion_between_mcg_and_mg_is_rejected() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Người trưởng thành cần 400 mcg folate mỗi ngày.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="nutrition-1",
+            title="Hướng dẫn dinh dưỡng",
+            page_number=3,
+        ),
+    )
+
+    with pytest.raises(Exception) as excinfo:
+        validate_rag_answer("Người trưởng thành cần 400 mg folate mỗi ngày [Nguồn 1].", evidence)
+
+    assert "đơn vị" in str(excinfo.value)
+
+
+def test_matching_value_and_unit_pair_is_accepted() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Người trưởng thành cần 400 mcg folate mỗi ngày.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="nutrition-1",
+            title="Hướng dẫn dinh dưỡng",
+            page_number=3,
+        ),
+    )
+
+    validate_rag_answer("Người trưởng thành cần 400 mcg folate mỗi ngày [Nguồn 1].", evidence)

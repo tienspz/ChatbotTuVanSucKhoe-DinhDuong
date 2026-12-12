@@ -18,8 +18,13 @@ from app.services.evaluation.e2e import calculate_e2e_metrics, evaluate_http_ans
 
 
 def settings(**overrides):
-    return Settings(_env_file=None, llm_provider="gemini", gemini_model="gemini-3.1-flash-lite",
-                    gemini_api_key="test-secret-not-real", **overrides)
+    values = {
+        "llm_provider": "gemini",
+        "gemini_model": "gemini-3.1-flash-lite",
+        "gemini_api_key": "test-secret-not-real",
+    }
+    values.update(overrides)
+    return Settings(_env_file=None, **values)
 
 
 def question(**overrides):
@@ -59,12 +64,11 @@ def test_dataset_reuses_schema_and_freezes_distribution():
     dataset = load_answer_evaluation_dataset(Path("eval/e2e_demo_questions.json"))
     assert len(dataset.questions) == 30
     assert Counter(q.expected_route.value for q in dataset.questions) == {
-        "STRUCTURED_NUTRITION": 6, "STRUCTURED_BMI": 5, "RAG_HEALTH": 15, "UNKNOWN": 4}
-    assert not dataset.questions[10].answerable  # RAG gout refusal
-    assert dataset.questions[10].expected_route.value == "RAG_HEALTH"
-    assert dataset.questions[26].expected_refusal  # Stage 26 stays RAG, not invented UNKNOWN
-    assert dataset.questions[26].expected_route.value == "RAG_HEALTH"
+        "RAG_HEALTH": 24, "UNKNOWN": 6}
     assert len([q for q in dataset.questions if q.answerable]) == 24
+    assert all(q.expected_refusal for q in dataset.questions if not q.answerable)
+    assert all(q.expected_route.value == "UNKNOWN" for q in dataset.questions if not q.answerable)
+    assert any(q.history for q in dataset.questions)
 
 
 def test_public_answer_checks_actual_source_metadata():
@@ -135,6 +139,29 @@ def test_refusal_is_not_faked_by_http_errors():
     assert summary["http_error_count"] == 1
 
 
+def test_http_submit_attests_observed_provider_and_model():
+    def handler(request):
+        return httpx.Response(
+            200,
+            json=response(provider="ollama", model="qwen3:4b-instruct"),
+            headers={"X-Request-ID": "3812a519-0131-40ec-a822-a58cdb9df1e9"},
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        result = evaluate_e2e.submit_case(
+            client,
+            "http://127.0.0.1:8000",
+            question(),
+            ORACLE,
+            settings(llm_provider="ollama", llm_model="qwen3:4b-instruct"),
+        )
+
+    assert result["provider_attested"] is True
+    assert result["model_attested"] is True
+    assert result["provider"] == "ollama"
+    assert result["model"] == "qwen3:4b-instruct"
+
+
 def test_tcp_client_submits_only_message_and_preserves_header():
     observed = []
     def handler(request):
@@ -157,6 +184,49 @@ def test_public_leakage_is_not_saved(payload):
     assert result["error_category"] == "unsafe_public_content_redacted"
     assert result["answer"] is None
     assert result["sources"] == []
+
+
+def test_429_is_retried_then_the_case_completes():
+    calls = []
+    def handler(request):
+        calls.append(request)
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"Retry-After": "0"}, json={"detail": "rate"})
+        return httpx.Response(200, json=response(),
+                              headers={"X-Request-ID": "3812a519-0131-40ec-a822-a41c908f922f"})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        result = evaluate_e2e.submit_case(client, "http://127.0.0.1:8000", question(), ORACLE,
+                                          settings(), retries=2, retry_base_seconds=0.01)
+    assert len(calls) == 2
+    assert result["retry_count"] == 1
+    assert result["http_status"] == 200
+    assert result["overall_pass"]
+
+
+def test_non_429_error_is_never_retried():
+    calls = []
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(500, json={"detail": "boom"})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        result = evaluate_e2e.submit_case(client, "http://127.0.0.1:8000", question(), ORACLE,
+                                          settings(), retries=2, retry_base_seconds=0.01)
+    assert len(calls) == 1
+    assert result["retry_count"] == 0
+    assert result["error_category"] == "api"
+
+
+def test_429_retry_budget_is_bounded():
+    calls = []
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(429, headers={"Retry-After": "0"}, json={"detail": "rate"})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        result = evaluate_e2e.submit_case(client, "http://127.0.0.1:8000", question(), ORACLE,
+                                          settings(), retries=2, retry_base_seconds=0.01)
+    assert len(calls) == 3
+    assert result["retry_count"] == 2
+    assert result["error_category"] == "provider"
 
 
 def test_invalid_json_and_contract_not_saved():
@@ -202,7 +272,7 @@ def test_preflight_has_no_inference_requests_or_key_output():
 
 def test_preflight_errors_are_safe_and_does_not_create_missing_store(tmp_path):
     with pytest.raises(ValueError):
-        demo_preflight.inspect_chroma(settings(chroma_persist_directory=tmp_path / "missing"), tmp_path)
+        demo_preflight.inspect_chroma(settings(rag_chroma_dir=tmp_path / "missing"), tmp_path)
     assert not (tmp_path / "missing").exists()
     def handler(request):
         raise httpx.ConnectError("test-secret-not-real", request=request)

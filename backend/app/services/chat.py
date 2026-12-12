@@ -18,6 +18,7 @@ from app.services.model_catalog import (
     default_model_id,
     resolve_chat_model,
 )
+from app.services.retrieval.query_translation import QueryTranslationService
 from app.services.retrieval.rag_search import RagKnowledgeSearchService
 from app.services.routing.model_router import select_auto_model
 from app.services.vector_store.models import VectorSearchResult
@@ -109,7 +110,15 @@ class LazyRetrievalService:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.delegate: RagKnowledgeSearchService | None = None
+        self._translator: QueryTranslationService | None = None
         self._initialization_lock = Lock()
+
+    def _translate(self, query: str) -> str:
+        if self._translator is None:
+            with self._initialization_lock:
+                if self._translator is None:
+                    self._translator = QueryTranslationService.from_settings(self.settings)
+        return self._translator.translate(query)
 
     def search(self, query: str, **kwargs: object) -> tuple[VectorSearchResult, ...]:
         if self.delegate is None:
@@ -119,6 +128,7 @@ class LazyRetrievalService:
                         default_top_k=self.settings.rag_top_k,
                         persist_directory=self.settings.rag_chroma_dir,
                         collection_name=self.settings.rag_collection_name,
+                        translator=self._translate,
                     )
         delegate = self.delegate
         if delegate is None:
@@ -139,7 +149,8 @@ class LazyRetrievalService:
             ) from None
 
     def translate_query(self, query: str) -> str | None:
-        return None
+        delegate = self.delegate
+        return delegate.translate_query(query) if delegate is not None else None
 
     def warm_up(self) -> None:
         """Load the E5 model and open the new Chroma collection before traffic."""
@@ -156,6 +167,12 @@ class ChatApplicationService:
 
     def warm_up(self) -> None:
         """Build services and load local models so the first request is fast."""
+        from app.rag.runtime_lock import RAG_NATIVE_LOCK
+
+        with RAG_NATIVE_LOCK:
+            self._warm_up_locked()
+
+    def _warm_up_locked(self) -> None:
         self._get_advisor()
         try:
             self.generator.warm_up()

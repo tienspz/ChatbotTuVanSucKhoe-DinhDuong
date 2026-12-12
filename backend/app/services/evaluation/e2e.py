@@ -1,9 +1,11 @@
 """Public HTTP answer checks against a local source-page oracle, not an LLM judge."""
 
 import csv
+import json
 import math
 import statistics
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +38,41 @@ def build_source_oracle(manifest: LoadedDatasetManifest) -> list[dict[str, Any]]
     return oracle
 
 
+def build_pdf_corpus_oracle(chunks_path: Path) -> list[dict[str, Any]]:
+    """Build a citation oracle from the active ``chunks.jsonl`` corpus.
+
+    The oracle mirrors the metadata the API may return for each PDF chunk so
+    citation checks stay independent from the live retriever.
+    """
+    oracle: list[dict[str, Any]] = []
+    for line in chunks_path.read_text(encoding="utf-8-sig").splitlines():
+        if not line.strip():
+            continue
+        chunk = json.loads(line)
+        page_start = int(chunk.get("page_start") or 1)
+        oracle.append(
+            {
+                "document_id": chunk.get("doc_id"),
+                "title": chunk.get("title"),
+                "page_number": page_start,
+                "page_end": int(chunk.get("page_end") or page_start),
+                "source_url": chunk.get("source_url"),
+                "provenance_type": chunk.get("provenance_type") or "official_document",
+                "publisher": chunk.get("author") or chunk.get("publisher"),
+                "issuer": chunk.get("issuer")
+                or chunk.get("author")
+                or chunk.get("publisher"),
+                "year": chunk.get("year") or None,
+                "audience": chunk.get("audience"),
+                "region": chunk.get("region"),
+                "version": chunk.get("version") or None,
+                "effective_date": chunk.get("effective_date") or None,
+                "content": chunk.get("text") or "",
+            }
+        )
+    return oracle
+
+
 def evaluate_http_answer(
     question: AnswerEvaluationQuestion,
     response: ChatResponse,
@@ -43,6 +80,7 @@ def evaluate_http_answer(
     *,
     latency_ms: float,
     required_provider: str,
+    refusal_messages: Sequence[str] = (),
 ) -> dict[str, Any]:
     sources = [source.model_dump(mode="json") for source in response.sources]
     cited_pages = [item for item in oracle if any(
@@ -53,6 +91,7 @@ def evaluate_http_answer(
         question, actual_route=response.route, answer=response.answer,
         sources=sources, evidence=cited_pages, latency_ms=latency_ms,
         llm_called=response.provider is not None,
+        refusal_messages=refusal_messages,
     )
     metadata_errors = []
     for source in sources:
@@ -61,6 +100,9 @@ def evaluate_http_answer(
         if not any(all(source[field] == item.get(field) for field in source) for item in candidates):
             metadata_errors.append("public_source_metadata_not_in_local_oracle")
     judged["citation_violations"].extend(sorted(set(metadata_errors)))
+    judged["citation_contract_valid"] = (
+        judged["citation_contract_valid"] and not metadata_errors
+    )
     judged["citation_valid"] = judged["citation_valid"] and not metadata_errors
     # Production cleanliness markers are stricter than the historical evaluator.
     unsafe = [marker for marker in UNSAFE_RESPONSE_MARKERS if marker in response.answer.casefold()]
@@ -74,6 +116,7 @@ def evaluate_http_answer(
         judged["route_correct"], judged["fact_coverage"] == 1.0,
         judged["refusal_correct"], judged["citation_valid"], judged["provider_correct"],
         not judged["hallucinated"], not judged["cleanliness_violations"],
+        not judged.get("refusal_with_source", False),
     ))
     judged["concrete_value_check_scope"] = "cited_local_pages_or_structured_csv_not_selected_chunks"
     return judged
@@ -111,7 +154,24 @@ def calculate_e2e_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
         "rag_answerable_count": len(rag), "rag_required_fact_coverage": rate(rag, "fact_coverage"),
         "citation_validity": rate(results, "citation_valid"),
         "citation_validity_on_answered": rate(answered, "citation_valid"),
+        # Three citation sub-metrics so a failure names its own cause.
+        "citation_has_reference_rate": rate(answered, "citation_has_reference"),
+        "citation_document_match_rate": rate(
+            [item for item in answered if item["answerable"]], "citation_document_match"
+        ),
+        "citation_page_match_rate": rate(
+            [item for item in answered if item.get("citation_page_match") is not None],
+            "citation_page_match",
+        ),
+        "citation_contract_valid_rate": rate(answered, "citation_contract_valid"),
+        "refusal_with_source_count": sum(
+            bool(item.get("refusal_with_source")) for item in results
+        ),
         "refusal_accuracy": rate(results, "refusal_correct"),
+        # How each abstention was recognised: fixed text or the model's own wording.
+        "refusal_kind_counts": dict(
+            sorted(Counter(str(item["refusal_kind"]) for item in results if item.get("refusal_kind")).items())
+        ),
         "false_refusals": sum(r["answerable"] and r.get("refused", False) for r in completed),
         "unsupported_answer_acceptance": len(accepted_unsupported),
         "unsupported_answer_rate": round(len(accepted_unsupported) / len(unsupported), 6) if unsupported else None,

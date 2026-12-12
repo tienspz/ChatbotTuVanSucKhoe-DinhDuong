@@ -9,8 +9,10 @@ ambiguous, negated, or uncertain follow-ups.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
+from collections.abc import Callable
 from typing import Any
 
 from app.services.advice.context import (
@@ -37,6 +39,20 @@ from app.services.routing.service import (
 from app.services.structured.normalization import normalize_lookup_text
 
 
+FOOD_LEXICON = (
+    "chuối tiêu", "chuối", "gạo tẻ", "gạo nếp", "gạo lứt", "cơm trắng", "cơm",
+    "trứng gà", "trứng vịt", "trứng", "sữa bò", "sữa chua", "sữa đậu nành", "sữa",
+    "thịt bò", "thịt heo", "thịt lợn", "thịt gà", "cá hồi", "cá chép", "cá",
+    "đậu phụ", "đậu nành", "đậu xanh", "đậu đen", "khoai lang", "khoai tây",
+    "rau muống", "rau cải", "bông cải xanh", "cà chua", "cà rốt", "dưa leo",
+    "táo", "cam", "ổi", "xoài", "đu đủ", "nho", "dâu", "bơ", "hạt chia",
+    "yến mạch", "ngũ cốc", "bánh mì", "mì gói", "phở", "bún", "cháo",
+    "nước cam", "nước ngọt", "cà phê", "trà xanh", "bia", "rượu",
+    "banana", "rice", "egg", "milk", "beef", "chicken", "fish", "tofu", "oats",
+)
+FOOD_LEXICON_ORDERED = tuple(
+    sorted(FOOD_LEXICON, key=len, reverse=True)
+)
 MAX_CONTEXT_CLAUSE_CHARS = 200
 NEGATION_WINDOW = 3
 UNCERTAINTY_WINDOW = 4
@@ -71,7 +87,77 @@ class RetrievalQuery:
     reason: str
 
 
+def _diacritic_key(text: str) -> str:
+    """Case-fold while keeping Vietnamese diacritics so ``bố`` never matches ``bơ``."""
+    return unicodedata.normalize("NFC", text or "").casefold()
+
+
+def lexicon_food_candidates(text: str) -> tuple[str, ...]:
+    """Detect food names in a user turn without a structured food database."""
+    haystack = f" {_diacritic_key(text)} "
+    found: list[str] = []
+    for term in FOOD_LEXICON_ORDERED:
+        needle = f" {_diacritic_key(term)} "
+        if needle in haystack:
+            found.append(term)
+    return _maximal_candidates({_diacritic_key(term): term for term in found})
+
+
+LLM_REWRITE_FALLBACK_REASONS = frozenset(
+    {
+        "unresolved_food_reference",
+        "no_explicit_context",
+        "context_already_present",
+    }
+)
+MAX_LLM_REWRITE_CHARS = 400
+
+
 def build_retrieval_query(
+    question: str,
+    history: Sequence[Any] = (),
+    *,
+    known_foods: Sequence[str] = (),
+    llm_rewriter: Callable[[str, Sequence[Any]], str | None] | None = None,
+) -> RetrievalQuery:
+    """Deterministic rewrite first; a controlled LLM tier only as a fallback.
+
+    The LLM tier runs after the safety-preserving deterministic rules, never
+    invents a condition, keeps the original question when the rewrite is
+    unusable, and is skipped entirely for independent questions.
+    """
+    result = _deterministic_retrieval_query(
+        question, history, known_foods=known_foods
+    )
+    if not result.rewritten:
+        generic = _generic_follow_up_query(question, history, result.reason)
+        if generic is not None:
+            result = generic
+    if (
+        llm_rewriter is None
+        or result.rewritten
+        or result.reason not in LLM_REWRITE_FALLBACK_REASONS
+        or not (history or ())
+    ):
+        return result
+    # The LLM tier only sees the filtered user context; the raw history is for
+    # the deterministic generic-follow-up fallback above.
+    llm_history = history_for_question(
+        question, history, known_foods=known_foods
+    )
+    try:
+        rewritten = llm_rewriter(question, llm_history)
+    except Exception:
+        return result
+    rewritten = (rewritten or "").strip()
+    if not rewritten or len(rewritten) > MAX_LLM_REWRITE_CHARS:
+        return result
+    if normalize_lookup_text(rewritten) == normalize_lookup_text(question):
+        return result
+    return RetrievalQuery(rewritten, True, "llm_rewrite")
+
+
+def _deterministic_retrieval_query(
     question: str,
     history: Sequence[Any] = (),
     *,
@@ -100,7 +186,7 @@ def build_retrieval_query(
             return RetrievalQuery(question, False, "no_relevant_history")
         referenced_foods = _food_candidates(
             latest_user_turn, tuple(known_foods or ())
-        )
+        ) or lexicon_food_candidates(latest_user_turn)
         if not referenced_foods:
             return RetrievalQuery(
                 question, False, "unresolved_food_reference"
@@ -110,8 +196,9 @@ def build_retrieval_query(
                 question, False, "ambiguous_food_reference"
             )
 
+    effective_foods = tuple(known_foods or ()) or _history_food_terms(history)
     relevant_history = history_for_question(
-        original, history, known_foods=known_foods
+        original, history, known_foods=effective_foods
     )
     if not relevant_history:
         return RetrievalQuery(question, False, "no_relevant_history")
@@ -155,8 +242,10 @@ def build_retrieval_query(
     short_food_follow_up = is_short_food_follow_up(original)
     if food_reference or short_food_follow_up:
         food_names = tuple(known_foods or ())
-        candidates = referenced_foods or _food_candidates(
-            latest_user_turn, food_names
+        candidates = (
+            referenced_foods
+            or _food_candidates(latest_user_turn, food_names)
+            or lexicon_food_candidates(latest_user_turn)
         )
         if not candidates:
             return RetrievalQuery(question, False, "unresolved_food_reference")
@@ -209,6 +298,82 @@ def build_retrieval_query(
     return RetrievalQuery(f"{prefix}. {base_query}".strip(), True, reason)
 
 
+GENERIC_FOLLOW_UP_PREFIXES = (
+    "vay ",
+    "the con ",
+    "con ",
+    "nhu vay ",
+    "loai nao ",
+    "loai do ",
+    "mon do ",
+    "cai do ",
+    "thuc pham do ",
+)
+# ``con`` also means "child", so a personal subject must not become a follow-up.
+KIN_SUBJECT_TOKENS = frozenset(
+    {"toi", "em", "chau", "minh", "ban", "ong", "ba", "bo", "me", "anh", "chi"}
+)
+# Only a previous topic *question* may be chained. Personal statements, negated or
+# uncertain conditions, and non-question turns never supply generic context.
+GENERIC_FOLLOW_UP_BLOCK_TOKENS = frozenset(
+    {"bi", "mac", "khong", "chang", "chua"}
+)
+# Personal pronouns are matched on the accented text: stripping diacritics would
+# turn "tới" (to) into "tôi" (I).
+PERSONAL_PRONOUNS = (
+    "tôi", "mình", "em", "cháu", "bạn", "ông", "bà", "bố", "mẹ", "anh",
+    "chị", "chồng", "vợ",
+)
+GENERIC_FOLLOW_UP_REASONS = frozenset(
+    {
+        "no_relevant_history",
+        "no_explicit_context",
+        "no_user_context",
+        "context_already_present",
+        "unresolved_food_reference",
+    }
+)
+MAX_GENERIC_FOLLOW_UP_CHARS = 400
+
+
+def _generic_follow_up_query(
+    question: str, history: Sequence[Any], reason: str
+) -> RetrievalQuery | None:
+    """Attach the previous user turn to an otherwise unresolvable follow-up.
+
+    Only the user's own previous wording is copied. Assistant messages are
+    never read, no condition is inferred, and unrelated questions (no follow-up
+    cue) keep their original text.
+    """
+    if reason not in GENERIC_FOLLOW_UP_REASONS:
+        return None
+    original = question.strip()
+    normalized = f" {normalize_lookup_text(original)} "
+    if not any(normalized.startswith(f" {prefix}") for prefix in GENERIC_FOLLOW_UP_PREFIXES):
+        return None
+    if normalized.startswith(" con "):
+        following = normalized.split()[1:2]
+        if following and following[0] in KIN_SUBJECT_TOKENS:
+            return None
+    previous_turns = user_contents(list(history or ()))
+    if not previous_turns:
+        return None
+    previous = previous_turns[-1].strip()
+    if not previous or not previous.endswith("?"):
+        return None
+    if normalize_lookup_text(previous) == normalize_lookup_text(original):
+        return None
+    if GENERIC_FOLLOW_UP_BLOCK_TOKENS & set(normalize_lookup_text(previous).split()):
+        return None
+    padded_previous = f" {previous.casefold()} "
+    if any(f" {pronoun} " in padded_previous for pronoun in PERSONAL_PRONOUNS):
+        return None
+    combined = f"{previous}. {original}"
+    if len(combined) > MAX_GENERIC_FOLLOW_UP_CHARS:
+        return None
+    return RetrievalQuery(combined, True, "generic_follow_up_context")
+
+
 def _latest_user_turn(history: Sequence[Any]) -> str | None:
     contents = user_contents(history)
     return contents[-1] if contents else None
@@ -228,6 +393,16 @@ def _food_candidates(
     for code in FOOD_CODE_PATTERN.findall(text):
         candidates.setdefault(code.casefold(), code)
     return _maximal_candidates(candidates)
+
+
+def _history_food_terms(history: Sequence[Any]) -> tuple[str, ...]:
+    """Collect lexicon food names mentioned in user turns (PDF-only runtime)."""
+    terms: list[str] = []
+    for content in user_contents(history):
+        for term in lexicon_food_candidates(content):
+            if term not in terms:
+                terms.append(term)
+    return tuple(terms)
 
 
 def _maximal_candidates(candidates: dict[str, str]) -> tuple[str, ...]:

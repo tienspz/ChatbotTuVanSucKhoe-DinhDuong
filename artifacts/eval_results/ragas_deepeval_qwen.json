@@ -1,0 +1,847 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-11T07:13:48.256093+00:00",
+  "backend": "ollama_judge",
+  "dataset": "D:/ChatBotTuVanDinhDuongVaSucKhoe/eval/answer_questions.json",
+  "answers": "artifacts/eval_results/answer_qwen.json",
+  "method": {
+    "faithfulness": "per-sentence entailment by the local qwen3:4b-instruct judge over the cited evidence (cross-lingual); local numeric checks as fallback",
+    "answer_relevance": "0.5 * gold-fact coverage + 0.5 * query-term overlap"
+  },
+  "summary": {
+    "faithfulness": 0.386835,
+    "answer_relevance": 0.115727,
+    "sample_count": 34,
+    "backend": "ollama_judge"
+  },
+  "cases": [
+    {
+      "id": "ans-036",
+      "question": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu 'Không có thông tin này trong dữ liệu hiện có' mâu thuẫn với nội dung bằng chứng, vì trong bằng chứng có nhiều thông tin cụ thể về nhu cầu vitamin B12 ở người trưởng thành, bao gồm các con số như ",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-037",
+      "question": "Còn đường tự do thì sao?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "local",
+      "sentences": [
+        {
+          "sentence": "Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-038",
+      "question": "Loại nào cần hạn chế?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Các loại thực phẩm cần hạn chế bao gồm:",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ việc hạn chế các thực phẩm như thịt đỏ, đồ ngọt, nhiều đường, thức ăn chứa mỡ bão hòa (động vật), và các loại thực phẩm nhiều đường, chất béo bão hòa, chất béo chuyển hóa được khuyến",
+          "supported": true
+        },
+        {
+          "sentence": "- Thực phẩm nhiều đường, chất béo bão hòa và chất béo chuyển hóa.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ việc hạn chế ăn thực phẩm nhiều đường, chất béo bão hòa và chất béo chuyển hóa, đặc biệt trong nhóm học sinh và người cao tuổi, phù hợp với nội dung câu hỏi.",
+          "supported": true
+        },
+        {
+          "sentence": "- Thịt đỏ, đồ ngọt, các thức ăn chứa mỡ bão hòa.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ việc hạn chế thịt đỏ, đồ ngọt và thức ăn chứa mỡ bão hòa để giảm nguy cơ bệnh tim mạch và rối loạn mỡ máu.",
+          "supported": true
+        },
+        {
+          "sentence": "- Thực phẩm chế biến công nghiệp, thực phẩm chiên rán, xúc xích, lạp xưởng, khoai tây chiên.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ các thực phẩm như xúc xích, lạp xưởng, thực phẩm chiên rán, khoai tây chiên thuộc nhóm chứa chất béo bão hòa và chất béo chuyển hóa, nên cần hạn chế.",
+          "supported": true
+        },
+        {
+          "sentence": "- Thực phẩm chứa nhiều muối và gia vị mặn.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ việc hạn chế ăn muối và các gia vị mặn để phòng ngừa tăng huyết áp và các bệnh tim mạch.",
+          "supported": true
+        },
+        {
+          "sentence": "Các nhóm thực phẩm này cần hạn chế để giảm nguy cơ mắc bệnh tim mạch, rối loạn mỡ máu và tiền đái tháo đường .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ việc hạn chế thực phẩm giàu chất béo bão hòa, chất béo chuyển hóa và đường giúp giảm nguy cơ bệnh tim mạch và rối loạn mỡ máu. Ngoài ra, việc khuyến khích thực phẩm có chỉ số đường h",
+          "supported": true
+        },
+        {
+          "sentence": "Hạn chế ăn muối cũng được khuyến cáo, với mức sử dụng dưới 4g/ngày cho học sinh tiểu học và dưới 5g/ngày cho học sinh trung học .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Hạn chế ăn muối và các gia vị mặn để phòng ngừa tăng huyết áp và các bệnh tim mạch. Học sinh tiểu học nên sử dụng dưới 4g muối/ngày. Học sinh trung học cơ sở và trung học phổ thông",
+          "supported": true
+        },
+        {
+          "sentence": "Lưu ý: Các thực phẩm như cá, tôm, cua, sữa và chế phẩm từ sữa được khuyến khích vì giàu canxi và có lợi cho sức khỏe .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng các thực phẩm như cá nhỏ, cua, tôm, tép, sữa và chế phẩm từ sữa được khuyến khích để phòng ngừa loãng xương, và các thực phẩm này đều giàu canxi.",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.3
+    },
+    {
+      "id": "ans-039",
+      "question": "Món đó thì sao?",
+      "faithfulness": 0.833333,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Món ăn có nhiều đường tự do – như nước ép trái cây công nghiệp, bánh ngọt, khoai tây chiên, nước ngọt hoặc các sản phẩm chế biến có thêm đường – có thể làm giảm giá trị dinh dưỡng tổng thể của bữa ăn,",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Việc tiêu thụ thường xuyên các thực phẩm này có liên quan đến nguy cơ tăng cân, thừa cân và béo phì, đặc biệt là ở trẻ em .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng việc tiêu thụ đồ uống có đường, nước ép trái cây (chế biến), bánh quy, bánh ngọt, khoai tây chiên liên quan đến tăng cân và nguy cơ thừa cân béo phì, đặc biệt ở trẻ nhỏ.",
+          "supported": true
+        },
+        {
+          "sentence": "Ngoài ra, việc thay thế chất béo bão hòa bằng các carbohydrate được chế biến nhiều (như đường tinh luyện) có thể làm tăng nguy cơ mắc bệnh tim mạch và rối loạn chuyển hóa .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Do đó, nên hạn chế hoặc tránh các món ăn có nhiều đường tự do, thay vào đó ưu tiên các thực phẩm tự nhiên, giàu chất xơ và dinh dưỡng như rau xanh, trái cây tươi, ngũ cốc nguyên cám.",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Việc lựa chọn thực phẩm lành mạnh giúp duy trì cân nặng hợp lý và hỗ trợ sức khỏe lâu dài .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến nội dung bằng chứng đã cung cấp.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.166667
+    },
+    {
+      "id": "ans-040",
+      "question": "Vậy người lớn cần bao nhiêu gam protein mỗi kg cân nặng?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không cung cấp thông tin cụ thể về việc có đủ hay không đủ thông tin để trả lời câu hỏi, do đó việc kết luận rằng 'tài liệu hiện có chưa cung cấp đủ thông tin cụ thể' là hợp lý và được hỗ t",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-001",
+      "question": "WHO khuyến nghị giới hạn muối ở mức nào để phòng bệnh không lây nhiễm?",
+      "faithfulness": 0.166667,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "WHO không có khuyến nghị cụ thể về giới hạn muối trong dữ liệu được cung cấp.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng cho thấy có khuyến nghị cụ thể về giới hạn muối theo lứa tuổi (học sinh tiểu học dưới 4g/ngày, học sinh trung học cơ sở và phổ thông dưới 5g/ngày), do đó câu nói rằng 'WHO không có khuyến n",
+          "supported": false
+        },
+        {
+          "sentence": "Dữ liệu hiện có chỉ đề cập đến khuyến nghị của Bộ Y tế Việt Nam về việc hạn chế muối, với mức sử dụng dưới 4g/ngày cho học sinh tiểu học và dưới 5g/ngày cho học sinh trung học cơ sở và trung học phổ t",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ học sinh tiểu học nên sử dụng dưới 4g muối/ngày và học sinh trung học cơ sở và trung học phổ thông dưới 5g muối/ngày, phù hợp với nội dung câu.",
+          "supported": true
+        },
+        {
+          "sentence": "Tuy nhiên, trong dữ liệu được cung cấp, không có thông tin nào về khuyến nghị của Tổ chức Y tế Thế giới (WHO) về giới hạn muối để phòng ngừa bệnh không lây nhiễm.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến khuyến nghị của WHO về giới hạn muối, chỉ nêu các khuyến nghị dành cho học sinh theo từng lứa tuổi.",
+          "supported": false
+        },
+        {
+          "sentence": "Do đó, không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không được hỗ trợ bởi bất kỳ thông tin nào trong bằng chứng.",
+          "supported": false
+        },
+        {
+          "sentence": "[Không có thông tin này trong dữ liệu hiện có.]",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không chứa thông tin nào được hỗ trợ bởi bằng chứng.",
+          "supported": false
+        },
+        {
+          "sentence": "Thông tin giáo dục sức khỏe, không dùng để tự chẩn đoán.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến thông tin giáo dục sức khỏe hoặc việc không dùng để tự chẩn đoán.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.461538
+    },
+    {
+      "id": "ans-002",
+      "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu 'Không có thông tin này trong dữ liệu hiện có' mâu thuẫn với nội dung bằng chứng, vì trong bằng chứng có nhiều thông tin cụ thể về lượng chất béo bão hòa, axit béo không bão hòa, và lượng đường bổ",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-003",
+      "question": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến bằng chứng đã cung cấp. Bằng chứng nói về lượng rau, trái cây, vitamin C, và các khuyến nghị dinh dưỡng, nhưng không cho thấy thiếu thông tin cụ thể để trả lời câu hỏi.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-004",
+      "question": "Chất đạm khuyến nghị cho người lớn khỏe mạnh là bao nhiêu gam trên mỗi kg cân nặng mỗi ngày?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Dữ liệu có nêu rõ yêu cầu trung bình cho người lớn là 0.66 g protein/kg/ngày và giá trị tham chiếu cho quần thể là 0.83 g protein/kg/ngày, do đó có thông tin về nhu cầu protein trong dữ liệu hiện có.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-005",
+      "question": "Nhu cầu năng lượng của trẻ em được ước tính bằng phương trình nào?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không đề cập đến thông tin về nhu cầu dinh dưỡng của người cao tuổi từ 80 tuổi trở lên, do đó khẳng định 'không có thông tin này trong dữ liệu hiện có' là đúng và được hỗ trợ bởi nội dung.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-007",
+      "question": "Chế độ ăn lành mạnh theo WHO bao gồm bao nhiêu phần trăm năng lượng từ carbohydrate?",
+      "faithfulness": 0.5,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Chế độ ăn lành mạnh theo WHO không được cung cấp thông tin cụ thể về tỷ lệ phần trăm năng lượng từ carbohydrate trong bằng chứng được cung cấp.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến chế độ ăn lành mạnh theo WHO hay tỷ lệ phần trăm năng lượng từ carbohydrate trong chế độ ăn theo WHO.",
+          "supported": false
+        },
+        {
+          "sentence": "Các nguồn bằng chứng có sẵn là:",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến tỷ lệ năng lượng từ protein, lipid, glucid trong khẩu phần ăn của học sinh phổ thông hoặc các công thức tính lượng chất dinh dưỡng dựa trên phần trăm năng lượng.",
+          "supported": false
+        },
+        {
+          "sentence": "- : Nói về lượng chất béo bão hòa trong chế độ ăn, không đề cập đến carbohydrate.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng chế độ ăn lành mạnh có chứa khoảng 5% calo từ chất béo bão hòa, và chỉ đề cập đến chất béo bão hòa mà không đề cập đến carbohydrate.",
+          "supported": true
+        },
+        {
+          "sentence": "- : Nhấn mạnh vai trò của cân bằng năng lượng và không đưa ra tỷ lệ cụ thể cho carbohydrate.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng năng lượng cân bằng là yếu tố quan trọng để duy trì trọng lượng cơ thể khỏe mạnh, bất kể tỷ lệ phân bổ năng lượng từ các chất dinh dưỡng. Không có yêu cầu về tỷ lệ cụ thể cho ca",
+          "supported": true
+        },
+        {
+          "sentence": "- : Đề cập đến giới hạn chất béo (20–35% năng lượng) và mối liên hệ với chất bột đường, nhưng không đưa ra tỷ lệ cụ thể cho carbohydrate.",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "- : Gợi ý tỷ lệ carbohydrate từ 55% đến 65% năng lượng cho học sinh phổ thông, nhưng đây là hướng dẫn học đường tại Việt Nam, không phải của WHO.",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "- : Nói về nhu cầu carbohydrate để tránh ketosis (50–100g/ngày), nhưng không đưa ra tỷ lệ phần trăm năng lượng từ carbohydrate.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến nhu cầu carbohydrate để tránh ketosis hay tỷ lệ phần trăm năng lượng từ carbohydrate trong khẩu phần ăn của học sinh phổ thông.",
+          "supported": false
+        },
+        {
+          "sentence": "Do đó, **không có thông tin chính thức từ WHO** về tỷ lệ phần trăm năng lượng từ carbohydrate trong chế độ ăn lành mạnh được cung cấp trong các nguồn bằng chứng đã cho.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến thông tin từ WHO về tỷ lệ carbohydrate trong chế độ ăn lành mạnh. Câu nói về 'không có thông tin chính thức từ WHO' là khẳng định không được hỗ trợ bởi nội dung bằng chứng.",
+          "supported": false
+        },
+        {
+          "sentence": "👉 Kết luận: Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến bất kỳ thông tin nào trong bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.346154
+    },
+    {
+      "id": "ans-008",
+      "question": "Tiền đái tháo đường là gì và bao nhiêu phần trăm tiến triển thành đái tháo đường?",
+      "faithfulness": 0.6,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tiền đái tháo đường (tiền ĐTĐ) là tình trạng bệnh lý khi nồng độ glucose máu cao hơn bình thường nhưng chưa đạt tiêu chí chẩn đoán đái tháo đường, bao gồm những người có rối loạn glucose máu lúc đói (",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Tiền ĐTĐ là giai đoạn trung gian giữa người bình thường và đái tháo đường típ 2 .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng trong văn bản nêu rõ: 'Tiền ĐTĐ là tình trạng bệnh lý trung gian giữa người bình thường và ĐTĐ típ 2.' Câu hỏi được dịch và so sánh đúng với nội dung này về mặt ngữ nghĩa và cấu trúc.",
+          "supported": true
+        },
+        {
+          "sentence": "Về tỷ lệ tiến triển thành đái tháo đường, theo Hướng dẫn chẩn đoán và điều trị tiền đái tháo đường (2020) của Bộ Y tế Việt Nam, khoảng 5–10% người tiền ĐTĐ sẽ trở thành đái tháo đường mỗi năm, và tổng",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng trong văn bản nêu rõ: 'Khoảng 5-10% người tiền ĐTĐ sẽ trở thành ĐTĐ hàng năm và tổng cộng 70% người tiền ĐTĐ sẽ thành ĐTĐ thực sự.' Câu trả lời phản ánh chính xác nội dung này về tỷ lệ tiến",
+          "supported": true
+        },
+        {
+          "sentence": "Lưu ý: Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn [Chính sách khuyến nghị bắt buộc].",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "supported": false
+        },
+        {
+          "sentence": "Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc người có bệnh mạn tính cần thay đổi chế độ ăn hay phải hỏi bác sĩ/chuyên gia dinh dưỡng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.333333
+    },
+    {
+      "id": "ans-009",
+      "question": "Tăng huyết áp được chẩn đoán khi huyết áp ở mức nào?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "no_evidence",
+      "sentences": [],
+      "answer_relevance": 0.1875
+    },
+    {
+      "id": "ans-010",
+      "question": "Chế độ ăn cho người bệnh thận cần lưu ý gì về protein?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu trả lời không được hỗ trợ bởi bằng chứng vì nó khẳng định thiếu thông tin cụ thể, trong khi bằng chứng cung cấp đầy đủ các chi tiết về chế độ ăn, dinh dưỡng, kiểm soát Ca-P-PTH, và các chỉ định đi",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-011",
+      "question": "Natri tối đa mỗi ngày cho người trưởng thành theo WHO là bao nhiêu?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không hỗ trợ cho câu nói rằng 'tài liệu hiện có chưa cung cấp đủ thông tin cụ thể'. Bằng chứng cung cấp chi tiết về lượng natri hàng ngày, khuyến nghị theo độ tuổi, nguồn gốc natri, và các ",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-014",
+      "question": "Chất xơ và ngũ cốc nguyên hạt giúp kiểm soát đường huyết như thế nào ở người đái tháo đường?",
+      "faithfulness": 0.285714,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Chất xơ và ngũ cốc nguyên hạt giúp kiểm soát đường huyết bằng cách làm chậm quá trình hấp thu đường trong máu, do đó giúp ổn định mức đường huyết sau khi ăn.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc chất xơ và ngũ cốc nguyên hạt ảnh hưởng đến đường huyết hay quá trình hấp thu đường trong máu. Nội dung chỉ nói về việc thiếu hụt chất xơ, mối liên hệ với bệnh tim mạc",
+          "supported": false
+        },
+        {
+          "sentence": "Việc thay thế ngũ cốc tinh chế bằng ngũ cốc nguyên hạt và tăng cường chất xơ trong chế độ ăn góp phần cải thiện chất lượng chế độ ăn, giảm nguy cơ phát triển các bệnh mãn tính liên quan đến dinh dưỡng",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Các nghiên cứu chỉ ra rằng việc tiêu thụ đủ chất xơ từ ngũ cốc nguyên hạt có thể hỗ trợ cải thiện cảm biến insulin và giảm nguy cơ biến chứng liên quan đến đường huyết .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Tuy nhiên, trong các bằng chứng được cung cấp, không có thông tin trực tiếp nói về cơ chế tác động của chất xơ và ngũ cốc nguyên hạt đến kiểm soát đường huyết ở người đái tháo đường.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến cơ chế tác động của chất xơ và ngũ cốc nguyên hạt đến kiểm soát đường huyết ở người đái tháo đường; nội dung chỉ nói về việc thiếu hụt chất xơ và lợi ích đối với bệnh tim, ",
+          "supported": false
+        },
+        {
+          "sentence": "Các tài liệu chỉ đề cập đến việc tăng chất xơ từ ngũ cốc nguyên hạt giúp giảm nguy cơ bệnh tim mạch và cải thiện chất lượng chế độ ăn, nhưng không cung cấp bằng chứng cụ thể về tác động đến đường huyế",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến tác động của chất xơ từ ngũ cốc nguyên hạt đến đường huyết ở người đái tháo đường. Các nội dung chỉ nói về giảm nguy cơ bệnh tim mạch và cải thiện chất lượng chế độ ăn, khô",
+          "supported": false
+        },
+        {
+          "sentence": "Do đó, mặc dù có thông tin về lợi ích của chất xơ và ngũ cốc nguyên hạt trong chế độ ăn, nhưng **không có bằng chứng trực tiếp** trong dữ liệu hiện có cho thấy cơ chế hoặc hiệu quả cụ thể của chúng tr",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc kiểm soát đường huyết ở người đái tháo đường hay cơ chế tác động của chất xơ và ngũ cốc nguyên hạt đối với đường huyết. Nội dung chỉ nói về lợi ích chung đối với bệnh ",
+          "supported": false
+        },
+        {
+          "sentence": "Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến người có bệnh mạn tính hay việc thay đổi chế độ ăn cần được tư vấn bởi bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.411765
+    },
+    {
+      "id": "ans-015",
+      "question": "Giảm natri trong khẩu phần có tác dụng gì lên huyết áp?",
+      "faithfulness": 0.666667,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Giảm natri trong khẩu phần có tác dụng cải thiện kiểm soát huyết áp và giảm nguy cơ mắc bệnh tăng huyết áp.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'reduced dietary intake of sodium is a modifiable risk factor that can help improve blood pressure control and reduce risk of hypertension'.",
+          "supported": true
+        },
+        {
+          "sentence": "Đây là một yếu tố điều chỉnh được (modifiable risk factor), khác với các yếu tố không thay đổi như di truyền hoặc tiền sử gia đình.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'reduced dietary intake of sodium is a modifiable risk factor' và so sánh với các yếu tố không thay đổi như di truyền và tiền sử gia đình, phù hợp với nội dung câu.",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến bất kỳ thông tin nào trong bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.4
+    },
+    {
+      "id": "ans-016",
+      "question": "Vitamin A có vai trò gì trong cơ thể?",
+      "faithfulness": 0.8,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Vitamin A có vai trò quan trọng trong việc duy trì chức năng thị giác thông qua retinal, một thành phần trong quá trình chuyển hóa ánh sáng tại võng mạc mắt; đồng thời, nó tham gia vào việc điều hòa s",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ vai trò của vitamin A trong thị giác qua retinal tại võng mạc và trong việc điều hòa phát triển và độ bền tế bào thông qua retinoic acid tác động lên biểu hiện gen.",
+          "supported": true
+        },
+        {
+          "sentence": "Vitamin A còn cần thiết cho sự phát triển của thai nhi, chức năng miễn dịch, sự phát triển tế bào biểu mô và hoạt động sinh sản .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng vitamin A là chất thiết yếu cho sự phát triển tế bào biểu mô, chức năng miễn dịch và hoạt động sinh sản, đồng thời cũng được nhắc đến trong bối cảnh phát triển thai nhi (embryon",
+          "supported": true
+        },
+        {
+          "sentence": "Thiếu hụt vitamin A có thể dẫn đến các triệu chứng như khô da, bong tróc tế bào bề mặt và bệnh xerophthalmia – một nhóm các biểu hiện mắt nghiêm trọng, đặc biệt phổ biến ở trẻ em và người nghèo .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng thiếu hụt vitamin A dẫn đến xerophthalmia (biểu hiện mắt), kèm theo các triệu chứng như khô da và bong tróc tế bào bề mặt, đặc biệt ở trẻ em và người nghèo, phù hợp với nội dung",
+          "supported": true
+        },
+        {
+          "sentence": "Trong cơ thể, vitamin A hoạt động thông qua các receptor trong tế bào, khi kết hợp với các dạng isomer của retinoic acid để điều hòa biểu hiện gen, từ đó kiểm soát tổng hợp các protein cần thiết cho c",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng vitamin A hoạt động qua các receptor trong tế bào, khi kết hợp với các dạng isomer của retinoic acid để điều hòa biểu hiện gen, và rằng retinoids modulate transcription of sever",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến nội dung bằng chứng, chỉ là thông báo chung về tính tham khảo và không cung cấp thông tin y khoa cụ thể.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.4
+    },
+    {
+      "id": "ans-017",
+      "question": "Thiếu máu do thiếu sắt thường gặp ở nhóm đối tượng nào?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không được hỗ trợ bởi bằng chứng vì không liên quan đến nội dung được cung cấp.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-018",
+      "question": "Axit folic có vai trò gì với thai nhi?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "no_evidence",
+      "sentences": [],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-019",
+      "question": "Kẽm có vai trò gì trong miễn dịch?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "no_evidence",
+      "sentences": [],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-025",
+      "question": "Protein từ đậu nành có chất lượng như thế nào so với protein động vật?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng cho thấy có dữ liệu về ileal amino acid digestibility trong động vật và rất ít nghiên cứu so sánh giữa động vật và con người, và nhấn mạnh rằng cần thêm nghiên cứu để hỗ trợ việc áp dụng il",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-027",
+      "question": "Thiếu vitamin D ở trẻ em gây bệnh gì?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "no_evidence",
+      "sentences": [],
+      "answer_relevance": 0.083333
+    },
+    {
+      "id": "ans-031",
+      "question": "Bảng thành phần thực phẩm Việt Nam cho biết gì về hàm lượng năng lượng của gạo tẻ?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không cung cấp thông tin cụ thể về mối liên hệ giữa các yếu tố dinh dưỡng và câu hỏi được nêu, do đó không đủ cơ sở để khẳng định hoặc bác bỏ câu trả lời.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-033",
+      "question": "Sữa và chế phẩm từ sữa cung cấp chất gì?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "no_evidence",
+      "sentences": [],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-035",
+      "question": "Người bệnh tiểu đường nên kiểm soát khẩu phần ăn như thế nào?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không đề cập đến việc cải thiện tình trạng thừa cân, béo phì ở trẻ em hoặc chỉ định giảm cân ở trẻ trên 2 tuổi bị béo phì. Câu trả lời chỉ ra thiếu thông tin cụ thể, phù hợp với nội dung bằ",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-047",
+      "question": "Các hướng dẫn khác nhau khuyến nghị lượng đạm bao nhiêu cho người cao tuổi?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không đề cập đến bất kỳ thông tin nào trong bằng chứng, do đó không có sự hỗ trợ ngữ nghĩa.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-048",
+      "question": "Các nguồn có quan điểm khác nhau về lượng muối tối đa mỗi ngày như thế nào?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không đề cập đến bất kỳ thông tin nào về việc có đủ hay không đủ thông tin để trả lời câu hỏi. Câu nói 'Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này' ",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-060",
+      "question": "Tỷ lệ chất béo trong khẩu phần nên là bao nhiêu?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không hỗ trợ cho câu nói rằng 'tài liệu hiện có chưa cung cấp đủ thông tin cụ thể'. Bằng chứng nêu rõ các tỷ lệ năng lượng từ các chất dinh dưỡng (protein, lipid, glucid), AMDR cho chất béo",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-063",
+      "question": "Chế độ ăn cho người suy thận giai đoạn cuối cần hạn chế gì?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không cung cấp thông tin cụ thể về câu hỏi được nêu, do đó việc khẳng định 'chưa cung cấp đủ thông tin' là phù hợp với nội dung tài liệu.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-064",
+      "question": "Vitamin C có trong thực phẩm nào?",
+      "faithfulness": 0.8,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Vitamin C có trong nhiều loại rau củ và trái cây, bao gồm: cam, nước cam, dưa hấu, chuối, dâu, chuối, cà rốt, bắp cải, cải xanh, bắp cải xanh, bắp cải bắp, đậu nành, cà tím, cà chua, khoai lang và rau",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Các loại thực phẩm này đều chứa lượng vitamin C khác nhau, trong đó rau củ như bắp cải, cải xanh và cà rốt có thể cung cấp lượng vitamin C đáng kể hơn so với trái cây do nguồn cung ứng kéo dài qua mùa",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng rau củ như bắp cải, cải xanh, cà rốt (cabbage, broccoli, Brussels sprouts, etc.) có thể là nguồn cung cấp vitamin C đáng kể hơn so với trái cây do nguồn cung ứng kéo dài qua mùa",
+          "supported": true
+        },
+        {
+          "sentence": "Việc chế biến bằng cách nấu nướng (đặc biệt là nấu canh hoặc xào) có thể làm giảm hàm lượng vitamin C do tính chất dễ bị phân hủy khi nhiệt độ cao .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng ascorbic acid là 'heat labile' và 'minimal cooking (steaming or stir-frying) is recommended to maximise the bio-available nutrient', điều này ngụ ý rằng nấu nướng (đặc biệt là n",
+          "supported": true
+        },
+        {
+          "sentence": "Để tối ưu hóa việc hấp thu vitamin C, nên chế biến bằng cách hấp hoặc xào nhẹ .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng ascorbic acid là nhiệt lỏng, do đó nên chế biến bằng cách hấp hoặc xào nhẹ để tối ưu hóa độ sinh học của vitamin C.",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến nội dung bằng chứng, không có thông tin nào trong bằng chứng hỗ trợ hoặc phản ánh về việc tham khảo hoặc tư vấn của bác sĩ.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.4
+    },
+    {
+      "id": "ans-065",
+      "question": "Magiê có vai trò gì với huyết áp?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Không có thông tin này trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không có thông tin trong dữ liệu hiện có, vì vậy không được hỗ trợ bởi bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-068",
+      "question": "Đường fructose có ảnh hưởng gì tới gan?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "no_evidence",
+      "sentences": [],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-069",
+      "question": "Protein whey có phù hợp cho người tập gym không?",
+      "faithfulness": 0.5,
+      "faithfulness_backend": "ollama_judge",
+      "sentences": [
+        {
+          "sentence": "Protein whey có thể phù hợp cho người tập gym vì nó cung cấp nguồn đạm dễ hấp thu, giúp hỗ trợ tăng trưởng và phục hồi cơ bắp khi kết hợp với tập luyện kháng lực.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng chỉ đề cập đến so sánh giữa protein sữa và protein lúa (wheat protein) trong việc sử dụng dinh dưỡng ở người trưởng thành, không có thông tin nào về protein whey (protein từ sữa) hay hiệu q",
+          "supported": false
+        },
+        {
+          "sentence": "Các nghiên cứu cho thấy việc tăng cường lượng đạm trên mức cần thiết để duy trì cân bằng nitrogen (N-balance) có thể làm tăng hiệu quả tăng khối cơ và sức mạnh khi kết hợp với tập luyện kháng lực .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Trong đó, protein từ sữa (bao gồm whey) được đánh giá cao về khả năng sử dụng trong cơ thể, với hiệu suất sử dụng đạm (postprandial protein utilisation) cao hơn so với một số loại đạm thực vật .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Tuy nhiên, các tài liệu hiện có không cung cấp thông tin cụ thể về hiệu quả của protein whey so với các nguồn đạm khác trong nhóm người tập gym, cũng như không đề cập đến liều lượng tối ưu hoặc các yế",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng chỉ so sánh hiệu quả sử dụng đạm sữa và đạm lúa mì ở người trưởng thành trong các chế độ ăn thường ngày, không đề cập đến nhóm người tập gym, cũng không cung cấp thông tin về liều lượng tối",
+          "supported": false
+        },
+        {
+          "sentence": "Do đó, việc sử dụng protein whey là phù hợp với mục tiêu dinh dưỡng cho người tập gym theo hướng khuyến nghị chung về việc bổ sung đạm chất lượng cao, nhưng không thể khẳng định đây là lựa chọn tối ưu",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến nội dung bằng chứng về dinh dưỡng hoặc sử dụng protein, mà chỉ là một tuyên bố chung về tính tham khảo của thông tin.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.444444
+    }
+  ]
+}

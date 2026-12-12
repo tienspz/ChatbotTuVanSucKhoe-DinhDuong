@@ -38,22 +38,29 @@ from app.services.advisor.service import (  # noqa: E402
     INSUFFICIENT_EVIDENCE_MESSAGE,
     HealthAdvisorService,
 )
-from app.services.document.manifest import load_dataset_manifest  # noqa: E402
-from app.services.embedding.ollama import OllamaEmbeddingService  # noqa: E402
+from app.services.advice.enforcer import PolicyEnforcer  # noqa: E402
+from app.services.advice.policy import load_policy  # noqa: E402
+from app.services.advice.router import IntentRouter  # noqa: E402
+from app.rag.config import (  # noqa: E402
+    CHROMA_DIR,
+    COLLECTION_NAME,
+    EMBED_MODEL,
+    TOP_K,
+)
+from app.rag.vectorstore import collection_count  # noqa: E402
+from app.services.retrieval.rag_search import RagKnowledgeSearchService  # noqa: E402
 from app.services.evaluation.answers import (  # noqa: E402
     calculate_answer_metrics,
     evaluate_answer_case,
     load_answer_evaluation_dataset,
+    policy_refusal_texts,
 )
 from app.services.evaluation.gemini import summarize_provider_metrics  # noqa: E402
-from app.services.retrieval.service import SimilaritySearchService  # noqa: E402
 from app.services.routing.models import QueryRoute  # noqa: E402
-from app.services.structured.factory import build_structured_query_service  # noqa: E402
 from app.services.structured.query_service import (  # noqa: E402
     StructuredHealthQueryService,
     StructuredQueryResult,
 )
-from app.services.vector_store.chroma_store import ChromaVectorStore  # noqa: E402
 from app.services.vector_store.models import VectorSearchResult  # noqa: E402
 
 
@@ -69,6 +76,10 @@ RETRIEVAL_REFERENCE_PATHS = (
     RETRIEVAL_BASELINE_PATH,
     PROJECT_ROOT / "artifacts/eval_results/current_retrieval_results.json",
     PROJECT_ROOT / "artifacts/eval_results/full_corpus_retrieval_results.json",
+    PROJECT_ROOT / "artifacts/eval_results/baseline_retrieval_eval.json",
+    PROJECT_ROOT / "artifacts/eval_results/hybrid_trans_retrieval_eval.json",
+    PROJECT_ROOT / "artifacts/eval_results/hybrid_no_trans_retrieval_eval.json",
+    PROJECT_ROOT / "artifacts/eval_results/hybrid_rerank_retrieval_eval.json",
 )
 
 
@@ -85,7 +96,7 @@ class RecordingStructuredService:
 
 
 class RecordingRetrievalService:
-    def __init__(self, delegate: SimilaritySearchService) -> None:
+    def __init__(self, delegate: object) -> None:
         self._delegate = delegate
         self.last_results: tuple[VectorSearchResult, ...] = ()
         self.last_latency_ms = 0.0
@@ -141,17 +152,9 @@ def verify_live_stack(settings: Settings, vector_count: int) -> dict[str, Any]:
             f"Ollama is unavailable at {settings.ollama_base_url}; "
             "start Ollama before live evaluation."
         ) from exc
-    required_models = [settings.embedding_model]
+    required_models = []
     if settings.llm_provider == "ollama":
         required_models.append(settings.llm_model)
-    missing = [
-        model
-        for model in required_models
-        if model not in models
-    ]
-    if missing:
-        commands = ", ".join(f"ollama pull {model}" for model in missing)
-        raise RuntimeError(f"Missing Ollama model(s): {', '.join(missing)}. Run: {commands}")
     expected_counts = _recorded_vector_counts()
     if vector_count <= 0:
         raise RuntimeError("The configured Chroma collection is empty")
@@ -167,8 +170,8 @@ def verify_live_stack(settings: Settings, vector_count: int) -> dict[str, Any]:
         "llm_model": (
             settings.gemini_model if settings.llm_provider == "gemini" else settings.llm_model
         ),
-        "embedding_model": settings.embedding_model,
-        "chroma_collection": settings.chroma_collection_name,
+        "embedding_model": EMBED_MODEL,
+        "chroma_collection": COLLECTION_NAME,
         "vector_count": vector_count,
         "expected_vector_count": vector_count if expected_counts else None,
     }
@@ -178,36 +181,46 @@ def run_answer_evaluation(
     dataset_path: Path,
     manifest_path: Path,
     output_path: Path,
+    pause_seconds: float = 0.0,
 ) -> dict[str, Any]:
     settings = Settings()
     configured_generator = build_answer_generator(settings)
     dataset = load_answer_evaluation_dataset(dataset_path)
-    store = ChromaVectorStore.from_settings(settings)
-    live_stack = verify_live_stack(settings, store.count())
-    embedding = OllamaEmbeddingService.from_settings(settings)
-    embedding.validate_local_model()
-    structured = RecordingStructuredService(
-        build_structured_query_service(load_dataset_manifest(manifest_path))
+    live_stack = verify_live_stack(
+        settings,
+        collection_count(persist_directory=CHROMA_DIR, collection_name=COLLECTION_NAME),
     )
+    translator = None
+    try:
+        from app.services.retrieval.query_translation import QueryTranslationService
+
+        query_translation = QueryTranslationService.from_settings(settings)
+        translator = query_translation.translate
+    except Exception:  # provider offline: dense branch still runs
+        translator = None
     retrieval = RecordingRetrievalService(
-        SimilaritySearchService(
-            embedding_service=embedding,
-            vector_store=store,
-            default_top_k=settings.retrieval_top_k,
+        RagKnowledgeSearchService(
+            default_top_k=TOP_K,
+            persist_directory=CHROMA_DIR,
+            collection_name=COLLECTION_NAME,
+            translator=translator,
         )
     )
     generator = RecordingAnswerGenerator(
         configured_generator
     )
+    policy = load_policy(settings.advice_policy_path)
+    refusal_messages = policy_refusal_texts(policy)
     advisor = HealthAdvisorService(
-        structured_query_service=structured,  # type: ignore[arg-type]
+        structured_query_service=None,
         retrieval_service=retrieval,  # type: ignore[arg-type]
         answer_generator=generator,
+        policy_enforcer=PolicyEnforcer(policy, router=IntentRouter(policy)),
+        max_context_tokens=settings.max_context_tokens,
     )
 
     evaluated: list[dict[str, Any]] = []
     for index, question in enumerate(dataset.questions, start=1):
-        structured.last_result = None
         retrieval.last_results = ()
         retrieval.last_latency_ms = 0.0
         generator.called = False
@@ -217,7 +230,11 @@ def run_answer_evaluation(
         execution_error: str | None = None
         blocked_thinking = False
         try:
-            answer = advisor.answer(question.question, include_debug=True)
+            answer = advisor.answer(
+                question.question,
+                history=question.history,
+                include_debug=True,
+            )
         except (AdvisorProviderUnavailableError, AdvisorTimeoutError) as exc:
             if settings.llm_provider == "gemini":
                 raise RuntimeError(f"{type(exc).__name__}: {exc}") from None
@@ -228,18 +245,10 @@ def run_answer_evaluation(
             execution_error = f"{type(exc).__name__}: {exc}"
             blocked_thinking = isinstance(exc, MalformedAdvisorResponseError)
         latency_ms = (time.perf_counter() - started) * 1000
-        actual_route = (
-            answer.route
-            if answer is not None
-            else (
-                structured.last_result.route
-                if structured.last_result is not None
-                else QueryRoute.UNKNOWN
-            )
-        )
+        actual_route = answer.route if answer is not None else QueryRoute.UNKNOWN
         evidence = _recorded_evidence(
             actual_route,
-            structured.last_result,
+            None,
             retrieval.last_results,
         )
         sources = (
@@ -250,7 +259,12 @@ def run_answer_evaluation(
         revalidation_ms = None
         if answer is not None and generator.called and answer.sources:
             validation_started = time.perf_counter()
-            validate_rag_answer(answer.answer, evidence)
+            try:
+                validate_rag_answer(answer.answer, evidence)
+            except AdvisorError as exc:
+                # A final answer that no longer passes strict validation is a
+                # recorded failure, not a reason to abort the whole run.
+                execution_error = f"{type(exc).__name__}: {exc}"
             revalidation_ms = (time.perf_counter() - validation_started) * 1000
         judgment = evaluate_answer_case(
             question,
@@ -260,6 +274,7 @@ def run_answer_evaluation(
             evidence=[item.model_dump(mode="json") for item in evidence],
             latency_ms=latency_ms,
             llm_called=generator.called,
+            refusal_messages=refusal_messages,
         )
         if execution_error is not None:
             judgment["execution_error"] = execution_error
@@ -328,7 +343,10 @@ def run_answer_evaluation(
                 **judgment,
             }
         )
-        print(f"[{index:02d}/{len(dataset.questions)}] {question.id}")
+        print(f"[{index:02d}/{len(dataset.questions)}] {question.id}", flush=True)
+        # Optional pacing keeps provider rate limits from aborting a long run.
+        if pause_seconds > 0 and index < len(dataset.questions):
+            time.sleep(pause_seconds)
 
     artifact = {
         "schema_version": 1,
@@ -337,8 +355,8 @@ def run_answer_evaluation(
         "configuration": {
             **live_stack,
             "llm_provider": settings.llm_provider,
-            "vector_db": settings.vector_db,
-            "retrieval_top_k": settings.retrieval_top_k,
+            "vector_db": "chroma",
+            "retrieval_top_k": TOP_K,
             "chunk_size": settings.chunk_size,
             "chunk_overlap": settings.chunk_overlap,
             "llm_temperature": settings.llm_temperature,
@@ -380,6 +398,9 @@ def recalculate_answer_artifact(
     dataset = load_answer_evaluation_dataset(dataset_path)
     questions_by_id = {question.id: question for question in dataset.questions}
     artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+    refusal_messages = policy_refusal_texts(
+        load_policy(Settings().advice_policy_path)
+    )
     evaluated = artifact["questions"]
     if {item["id"] for item in evaluated} != set(questions_by_id):
         raise RuntimeError("Saved artifact question IDs do not match the dataset")
@@ -394,6 +415,7 @@ def recalculate_answer_artifact(
             evidence=item["evidence"],
             latency_ms=item["latency_ms"],
             llm_called=item["llm_called"],
+            refusal_messages=refusal_messages,
         )
         judgment["execution_error"] = execution_error
         if execution_error:
@@ -450,7 +472,10 @@ def _recorded_vector_counts() -> set[int]:
         try:
             artifact = json.loads(path.read_text(encoding="utf-8"))
             configuration = artifact["configuration"]
-            if configuration.get("collection_name") == "vlu_health_nutrition":
+            if configuration.get("collection_name") in {
+                "vlu_health_nutrition",
+                COLLECTION_NAME,
+            }:
                 counts.add(int(configuration["indexed_chunk_count"]))
         except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
             continue
@@ -505,6 +530,12 @@ def main() -> int:
         action="store_true",
         help="Recompute deterministic judgments from an existing output artifact.",
     )
+    parser.add_argument(
+        "--pause-seconds",
+        type=float,
+        default=0.0,
+        help="Sleep between live cases to stay under provider rate limits.",
+    )
     arguments = parser.parse_args()
     if arguments.recalculate_existing:
         artifact = recalculate_answer_artifact(arguments.dataset, arguments.output)
@@ -516,6 +547,7 @@ def main() -> int:
             arguments.dataset,
             arguments.manifest,
             arguments.output,
+            pause_seconds=max(0.0, arguments.pause_seconds),
         )
     except RuntimeError as exc:
         print(f"Live answer evaluation unavailable: {exc}", file=sys.stderr)

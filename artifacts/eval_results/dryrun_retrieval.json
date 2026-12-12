@@ -1,0 +1,488 @@
+{
+  "schema_version": 2,
+  "split": "dev",
+  "evaluation_name": "Retrieval calibration split (dev)",
+  "dataset_path": "eval/retrieval_questions_dev.json",
+  "generated_at_utc": "2026-12-10T12:50:21.829198+00:00",
+  "configuration": {
+    "pipeline": "app.rag (PyMuPDF -> E5 -> ChromaDB)",
+    "embedding_model": "intfloat/multilingual-e5-base",
+    "collection_name": "health_nutrition_kb",
+    "chroma_dir": "D:/ChatBotTuVanDinhDuongVaSucKhoe/artifacts/vector_store/chroma_db",
+    "retrieval_top_k": 5,
+    "indexed_chunk_count": 8275
+  },
+  "relevance_definition": {
+    "answerable": "Relevant when doc_id matches (or an accepted alternate document) and at least one expected evidence phrase appears in the chunk after Unicode/case/whitespace normalization.",
+    "unanswerable": "No chunk is ever marked relevant; refusals are scored separately.",
+    "metric_scope": "Recall@K, MRR and nDCG@K use answerable questions only."
+  },
+  "metrics": {
+    "evaluated_question_count": 5,
+    "answerable_question_count": 5,
+    "unanswerable_question_count": 0,
+    "category_distribution": {
+      "dinh_duong_chung": 5
+    },
+    "hit_at_1": 0.0,
+    "precision_at_1": 0.0,
+    "fact_recall_at_1": 0.0,
+    "hit_at_3": 0.0,
+    "precision_at_3": 0.0,
+    "fact_recall_at_3": 0.0,
+    "hit_at_5": 0.0,
+    "precision_at_5": 0.0,
+    "fact_recall_at_5": 0.0,
+    "recall_at_1": 0.0,
+    "ndcg_at_1": 0.0,
+    "recall_at_3": 0.0,
+    "ndcg_at_3": 0.0,
+    "recall_at_5": 0.0,
+    "ndcg_at_5": 0.0,
+    "mrr": 0.0,
+    "by_category": {
+      "dinh_duong_chung": {
+        "question_count": 5,
+        "hit_at_5": 0.0,
+        "mrr": 0.0,
+        "fact_recall_at_5": 0.0
+      }
+    },
+    "by_situation": {
+      "numeric": {
+        "question_count": 1,
+        "recall_at_5": 0.0,
+        "mrr": 0.0
+      },
+      "single": {
+        "question_count": 4,
+        "recall_at_5": 0.0,
+        "mrr": 0.0
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "dev-01",
+      "category": "dinh_duong_chung",
+      "question": "WHO khuyến nghị giới hạn lượng muối ăn mỗi ngày là bao nhiêu?",
+      "expected_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_keywords": [
+        "salt intake to less than 5 g/day"
+      ],
+      "answerable": true,
+      "situation": "single",
+      "history": [],
+      "alt_documents": [],
+      "expected_conflict": [],
+      "latency_ms": 149.329,
+      "results": [
+        {
+          "rank": 1,
+          "chunk_id": "5ee2e9ef2dcffde7::p5-5::c14",
+          "document": "5ee2e9ef2dcffde7",
+          "document_name": "BoYTe_2026_huong-dan-dinh-duong-doi-voi-bua-an-hoc-duong_vi.pdf",
+          "page": 5,
+          "relevance_score": 0.8536,
+          "text": "nên sử dụng dưới 4g muối/ngày. Học sinh trung học cơ sở và trung\nhọc phổ thông sử dụng dưới 5g muối/ngày.\nhunglm.pb_Le Mai Hung_25/12/2025 14:40:31\n- Hạn chế tiêu thụ đường để phòng ngừa thừa cân béo phì và sâu răng. Học sinh tiểu học nên sử dụng dưới 15g đường trong 01 ngày. Học sinh trung học cơ sở và trung học phổ\nthông nên sử dụng dưới 25g đường trong 01 ngày (bao gồm đường có trong các loại t",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5ee2e9ef2dcffde7::p4-5::c13",
+          "document": "5ee2e9ef2dcffde7",
+          "document_name": "BoYTe_2026_huong-dan-dinh-duong-doi-voi-bua-an-hoc-duong_vi.pdf",
+          "page": 4,
+          "relevance_score": 0.8522,
+          "text": "2 tuần.\n- Bảo đảm cung cấp đủ lượng rau từ 80-120g/học sinh tiểu học; 100-150g/học sinh trung học cơ sở/trung học phổ thông trong các bữa chính.\n\n- Phối hợp chất đạm có nguồn gốc động vật và thực vật, chất béo có nguồn gốc động vật và thực vật.\n3. Hạn chế thực phẩm nhiều chất béo bão hòa, chất béo chuyển hóa, đường và muối\n- Không nên sử dụng nhiều chất béo bão hòa, chất béo chuyển hóa để hạn chế ",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 3,
+          "chunk_id": "2d13f6ec898b95a4::p1-1::c2",
+          "document": "2d13f6ec898b95a4",
+          "document_name": "NLMMedlinePlus_2026_medlineplus-health-topic-sodium_en.pdf",
+          "page": 1,
+          "relevance_score": 0.8428,
+          "text": "can help you see how much sodium is in prepared foods.\nNIH: National Heart, Lung, and Blood Institute\nStart Here\nAbout Sodium and Health [https://www.cdc.gov/salt/about/] (Centers for Disease Control and Prevention) Eating Too Much Salt? Ways to Cut Back Gradually [https://www.fda.gov/consumers/consumerupdates/eating-too-much-salt-ways-cut-backgradually] (Food and Drug Administration) Find Out How",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 4,
+          "chunk_id": "45b9c68d0554d909::p30-30::c76",
+          "document": "45b9c68d0554d909",
+          "document_name": "BoYTe_2024_huong-dan-chan-doan-va-dieu-tri-benh-than-man-va-mot-so-benh-ly-than_vi.pdf",
+          "page": 30,
+          "relevance_score": 0.8391,
+          "text": "cáo tăng lượng thực phẩm nguồn thực vật hơn là từ nguồn động vật và\nhạn chế thực phẩm đã chế biến. Điều chỉnh chế độ ăn nên được sử dụng một cách\nthận trọng ở những người bị suy dinh dưỡng\n-\nNhững người có nguy cơ hoặc đang tiêu hao protein – năng lượng cần được bổ sung\ndinh dưỡng bằng ăn qua đường miệng và đánh giá lại sau ít nhất 3 tháng. Nếu tình\ntrạng dinh dưỡng không cải thiện hoặc không cân ",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e7aa55777c797fb4::p21-21::c49",
+          "document": "e7aa55777c797fb4",
+          "document_name": "FAOWHO_2019_sustainable-healthy-diets-guiding-principles_en.pdf",
+          "page": 21,
+          "relevance_score": 0.8383,
+          "text": "Geneva. 49pp.\n(also available at: https://apps.who.int/iris/\nbitstream/handle/10665/149782/97892415\n49028_eng.pdf;jsessionid=BDDB1F97184D-\nFA1C286809B28443589E?sequence=1)\n11. FAO,WHO, & UNU. 2007. Expert Consultation on Protein and Amino Acid Requirements in\nHuman Nutrition. Technical Report Series 935.\nGeneva. World Health Organization. 265 pp.\n(also available at: https://apps.who.int/iris/\nhand",
+          "relevant": false,
+          "document_match": true,
+          "page_match": false,
+          "matched_keywords": []
+        }
+      ]
+    },
+    {
+      "id": "dev-02",
+      "category": "dinh_duong_chung",
+      "question": "Mỗi ngày nên ăn bao nhiêu gam rau quả theo khuyến nghị toàn cầu?",
+      "expected_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_keywords": [
+        "400g of fruits and vegetables"
+      ],
+      "answerable": true,
+      "situation": "single",
+      "history": [],
+      "alt_documents": [],
+      "expected_conflict": [],
+      "latency_ms": 108.779,
+      "results": [
+        {
+          "rank": 1,
+          "chunk_id": "3cb60c5f62937c58::p27-27::c67",
+          "document": "3cb60c5f62937c58",
+          "document_name": "BoYTe_2026_huong-dan-chuyen-mon-cac-bien-phap-thuc-hien-dinh-duong-trong-phong-benh_vi.pdf",
+          "page": 27,
+          "relevance_score": 0.8728,
+          "text": "80g)\n3\nTrong 1 tuần bình thường, có bao nhiêu ngày bạn\năn rau?\nSố ngày (ghi rõ)……\nKhông biết/Không ăn\n1. Số phần (ghi rõ)…… 2.Không biết/không ăn\n4\nBao nhiều phần rau bạn ăn trong một những ngày\nđó\n(có ảnh minh họa các phần của các loại rau phổ\nbiến, mỗi phần tương đương 80g)\nSố phần ăn/ngày được tính theo công thức :\n[(số ngày ăn rau *phần rau) + (số ngày ăn trái cây *phần trái cây)]/7\nVới giá tr",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 2,
+          "chunk_id": "387a43e3b262ad30::p3-3::c5",
+          "document": "387a43e3b262ad30",
+          "document_name": "BoYTe_2022_ke-hoach-hanh-dong-thuc-hien-chien-luoc-quoc-gia-ve-dinh-duong-den-nam-2025_vi.pdf",
+          "page": 3,
+          "relevance_score": 0.8667,
+          "text": "lượng 1925 Kcal/ngày năm 2010. Cơ cấu năng lượng từ Protein, Lipid và\nGlucid là 15,8% : 20,2% : 64,0% (so với tổng năng lượng ăn vào), cơ cấu này\nđược coi là cân đối theo khuyến nghị cho người Việt Nam. Mức ăn rau quả của\nngười dân đã tăng bình quân đầu người từ 190,4 gam rau/người/ngày; 60,9 gam\nquả chín/người/ngày (năm 2010) lên mức 231 gam rau/người/ngày; 140,7 gam\nquả chín/người/ngày (năm 2020",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 3,
+          "chunk_id": "3cb60c5f62937c58::p26-27::c66",
+          "document": "3cb60c5f62937c58",
+          "document_name": "BoYTe_2026_huong-dan-chuyen-mon-cac-bien-phap-thuc-hien-dinh-duong-trong-phong-benh_vi.pdf",
+          "page": 26,
+          "relevance_score": 0.8636,
+          "text": "khoai lang, cà\nchua…các loại rau củ có màu vàng\nhoặc màu cam bên trong\nCác loại rau,\ncủ, trái cây\ngiàu vitamin\nA khác\n⬜1. Có\nXoài chín, đu đủ chín….\n\n⬜2. Không\nNhóm 9\n⬜1. Có\nCác loại rau\nkhác\nLiệt kê bất kỳ loại rau nào khác\n⬜2. Không\n⬜1. Có\nNhóm\n10\nTrái cây khác Liệt kê bất kỳ loại trái cây nào khác\n⬜2. Không\n+ Phụ nữ tuổi sinh đẻ đạt đa dạng thực phẩm khi tiêu thụ ít nhất 5 trong tổng số 10 nhóm",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5ee2e9ef2dcffde7::p4-5::c13",
+          "document": "5ee2e9ef2dcffde7",
+          "document_name": "BoYTe_2026_huong-dan-dinh-duong-doi-voi-bua-an-hoc-duong_vi.pdf",
+          "page": 4,
+          "relevance_score": 0.852,
+          "text": "2 tuần.\n- Bảo đảm cung cấp đủ lượng rau từ 80-120g/học sinh tiểu học; 100-150g/học sinh trung học cơ sở/trung học phổ thông trong các bữa chính.\n\n- Phối hợp chất đạm có nguồn gốc động vật và thực vật, chất béo có nguồn gốc động vật và thực vật.\n3. Hạn chế thực phẩm nhiều chất béo bão hòa, chất béo chuyển hóa, đường và muối\n- Không nên sử dụng nhiều chất béo bão hòa, chất béo chuyển hóa để hạn chế ",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 5,
+          "chunk_id": "3cb60c5f62937c58::p13-13::c33",
+          "document": "3cb60c5f62937c58",
+          "document_name": "BoYTe_2026_huong-dan-chuyen-mon-cac-bien-phap-thuc-hien-dinh-duong-trong-phong-benh_vi.pdf",
+          "page": 13,
+          "relevance_score": 0.8505,
+          "text": "liên quan đến\ndinh dưỡng\n- Cá thể hóa chế độ ăn theo tình trạng dinh dưỡng, mức độ bệnh lý, tuổi, giới, mức độ hoạt động thể lực và các bệnh mắc kèm.\n- Bảo đảm chế độ ăn đa dạng, cân đối theo Tháp dinh dưỡng hợp lý; đủ các nhóm thực phẩm và phù hợp với nhu cầu năng lượng cá thể, bảo đảm đủ vitamin và khoáng chất\ntheo nhu cầu khuyến nghị.\n- Sử dụng đa dạng các nguồn thực phẩm giàu đạm từ động vật v",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        }
+      ]
+    },
+    {
+      "id": "dev-03",
+      "category": "dinh_duong_chung",
+      "question": "Lượng đường tự do nên chiếm tối đa bao nhiêu phần trăm năng lượng khẩu phần?",
+      "expected_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_keywords": [
+        "Limit intake of free sugars to less than 10 percent"
+      ],
+      "answerable": true,
+      "situation": "single",
+      "history": [],
+      "alt_documents": [],
+      "expected_conflict": [],
+      "latency_ms": 90.25,
+      "results": [
+        {
+          "rank": 1,
+          "chunk_id": "5ee2e9ef2dcffde7::p3-3::c6",
+          "document": "5ee2e9ef2dcffde7",
+          "document_name": "BoYTe_2026_huong-dan-dinh-duong-doi-voi-bua-an-hoc-duong_vi.pdf",
+          "page": 3,
+          "relevance_score": 0.8541,
+          "text": "5-10% nhu cầu năng lượng cả ngày.\n+ Bữa tối: cung cấp năng lượng đạt từ 25-30% nhu cầu năng lượng cả ngày.\nhunglm.pb_Le Mai Hung_25/12/2025 14:40:31\n- Tỷ lệ các chất sinh năng lượng trong khẩu phần ăn đối với học sinh phổ thông như sau: (1) chất đạm (protein) cung cấp từ 13% - 20% tổng năng lượng; (2) chất béo (lipid) cung\ncấp từ 20% - 30% tổng năng lượng; (3) chất bột đường (glucid) cung cấp từ 5",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5ee2e9ef2dcffde7::p6-6::c17",
+          "document": "5ee2e9ef2dcffde7",
+          "document_name": "BoYTe_2026_huong-dan-dinh-duong-doi-voi-bua-an-hoc-duong_vi.pdf",
+          "page": 6,
+          "relevance_score": 0.8353,
+          "text": "thức ăn cho học sinh. (Xem Bảng Thành phần dinh dưỡng của một số thực phẩm thông dụng tại Phụ lục 7).\n8. Bảo đảm các điều kiện an toàn thực phẩm:\nBữa ăn học đường cho học sinh cần phải bảo đảm các quy định về an toàn thực phẩm\ntheo quy định pháp luật về an toàn thực phẩm.\nhunglm.pb_Le Mai Hung_25/12/2025 14:40:31\nV. CÁC BƯỚC XÂY DỰNG THỰC ĐƠN BỮA ĂN HỌC ĐƯỜNG\nBước 1: Xác định nhu cầu năng lượng và",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 3,
+          "chunk_id": "5ee2e9ef2dcffde7::p3-3::c7",
+          "document": "5ee2e9ef2dcffde7",
+          "document_name": "BoYTe_2026_huong-dan-dinh-duong-doi-voi-bua-an-hoc-duong_vi.pdf",
+          "page": 3,
+          "relevance_score": 0.8335,
+          "text": "năng lượng do glucid cung cấp x tổng năng lượng (kcal)] chia\n4.\n+ Lượng lipid (g) = [% năng lượng do lipid cung cấp x tổng năng lượng (kcal)] chia 9\n- Dựa trên nhu cầu cần thiết cho phát triển thể lực của học sinh và tính khả thi trong quá trình triển khai, khẩu phần ăn của học sinh cần bảo đảm nhu cầu đối với chất xơ, một số\nvitamin và chất khoáng thiết yếu như: canxi, sắt, kẽm, vitamin A2.\n(Chi ",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 4,
+          "chunk_id": "387a43e3b262ad30::p12-12::c30",
+          "document": "387a43e3b262ad30",
+          "document_name": "BoYTe_2022_ke-hoach-hanh-dong-thuc-hien-chien-luoc-quoc-gia-ve-dinh-duong-den-nam-2025_vi.pdf",
+          "page": 12,
+          "relevance_score": 0.83,
+          "text": "mại, tài trợ của các nhãn hàng đối với thực phẩm không có lợi cho sức khỏe, đặc biệt đối với trẻ em, áp\nthuế tiêu thụ đặc biệt với đồ uống có đường.\n- Xây dựng tiêu chuẩn kỹ thuật bữa ăn học đường, các quy định về dinh dưỡng hợp lý và hoạt động thể lực trong trường học, quy định về hoạt động của\ncăng tin trong trường học để bảo đảm cung cấp thực phẩm, đồ uống có lợi cho sức\nkhỏe của học sinh, sinh",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 5,
+          "chunk_id": "387a43e3b262ad30::p3-3::c5",
+          "document": "387a43e3b262ad30",
+          "document_name": "BoYTe_2022_ke-hoach-hanh-dong-thuc-hien-chien-luoc-quoc-gia-ve-dinh-duong-den-nam-2025_vi.pdf",
+          "page": 3,
+          "relevance_score": 0.8295,
+          "text": "lượng 1925 Kcal/ngày năm 2010. Cơ cấu năng lượng từ Protein, Lipid và\nGlucid là 15,8% : 20,2% : 64,0% (so với tổng năng lượng ăn vào), cơ cấu này\nđược coi là cân đối theo khuyến nghị cho người Việt Nam. Mức ăn rau quả của\nngười dân đã tăng bình quân đầu người từ 190,4 gam rau/người/ngày; 60,9 gam\nquả chín/người/ngày (năm 2010) lên mức 231 gam rau/người/ngày; 140,7 gam\nquả chín/người/ngày (năm 2020",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        }
+      ]
+    },
+    {
+      "id": "dev-04",
+      "category": "dinh_duong_chung",
+      "question": "Nhu cầu protein khuyến nghị cho người trưởng thành khỏe mạnh là bao nhiêu gam trên mỗi kg cân nặng?",
+      "expected_document": "45ca4e442c72df44",
+      "expected_page": 19,
+      "expected_keywords": [
+        "0.83 g high quality protein/kg"
+      ],
+      "answerable": true,
+      "situation": "single",
+      "history": [],
+      "alt_documents": [],
+      "expected_conflict": [],
+      "latency_ms": 97.211,
+      "results": [
+        {
+          "rank": 1,
+          "chunk_id": "bb764c5acadefc24::p10-11::c26",
+          "document": "bb764c5acadefc24",
+          "document_name": "BoYTe_2026_huong-dan-an-bo-sung-cho-tre-em-tu-6-den-23-thang-tuoi_vi.pdf",
+          "page": 10,
+          "relevance_score": 0.8649,
+          "text": "lượng từ sữa\nmẹ (kcal/ngày)7\n217\n413\n609\n157\n379\n601\n90\n346\n602\n426\n230\n34\n566\n344\n122\n773\n517\n261\nNăng lượng cần từ\nthức ăn bổ sung\n(kcal/ngày)\n\nNhư vậy nếu cân nặng theo tuổi của trẻ ở mức trung bình, ước tính lượng sữa mẹ ở\nmức trung bình thì nhu cầu năng lượng từ thức ăn bổ sung ở nhóm tuổi 6-8 tháng, 9-11\ntháng và 12-23 tháng tương ứng là 230, 344 và 517 kcal/ngày. Nếu nhu cầu năng lượng\ncủa ",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 2,
+          "chunk_id": "bb764c5acadefc24::p11-11::c27",
+          "document": "bb764c5acadefc24",
+          "document_name": "BoYTe_2026_huong-dan-an-bo-sung-cho-tre-em-tu-6-den-23-thang-tuoi_vi.pdf",
+          "page": 11,
+          "relevance_score": 0.8546,
+          "text": "và thể trọng của trẻ em Việt Nam theo Bảng 2.\nBảng 2. Nhu cầu protein khuyến nghị cho trẻ từ 6-23 tháng tuổi\nNhu cầu protein tổng số\nNhu cầu protein\ntừ thức ăn bổ\nNhóm tuổi\nsung\nTrẻ trai\nTrẻ gái\ng/kg/ngày\ng/ngày\ng/kg/ngày\ng/ngày\ng/ngày\n6 - 8 tháng\n-\n15*\n-\n15*\n5\n9 - 11 tháng\n-\n25*\n-\n25*\n15,5\n12 - 23 tháng\n1,63\n20**\n1,71\n20**\n11,5\n* Mức tiêu thụ đủ (AI); ** Nhu cầu khuyến nghị (RDA) Đối với Lipid, đ",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 3,
+          "chunk_id": "387a43e3b262ad30::p3-3::c5",
+          "document": "387a43e3b262ad30",
+          "document_name": "BoYTe_2022_ke-hoach-hanh-dong-thuc-hien-chien-luoc-quoc-gia-ve-dinh-duong-den-nam-2025_vi.pdf",
+          "page": 3,
+          "relevance_score": 0.8478,
+          "text": "lượng 1925 Kcal/ngày năm 2010. Cơ cấu năng lượng từ Protein, Lipid và\nGlucid là 15,8% : 20,2% : 64,0% (so với tổng năng lượng ăn vào), cơ cấu này\nđược coi là cân đối theo khuyến nghị cho người Việt Nam. Mức ăn rau quả của\nngười dân đã tăng bình quân đầu người từ 190,4 gam rau/người/ngày; 60,9 gam\nquả chín/người/ngày (năm 2010) lên mức 231 gam rau/người/ngày; 140,7 gam\nquả chín/người/ngày (năm 2020",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5ee2e9ef2dcffde7::p3-3::c6",
+          "document": "5ee2e9ef2dcffde7",
+          "document_name": "BoYTe_2026_huong-dan-dinh-duong-doi-voi-bua-an-hoc-duong_vi.pdf",
+          "page": 3,
+          "relevance_score": 0.8445,
+          "text": "5-10% nhu cầu năng lượng cả ngày.\n+ Bữa tối: cung cấp năng lượng đạt từ 25-30% nhu cầu năng lượng cả ngày.\nhunglm.pb_Le Mai Hung_25/12/2025 14:40:31\n- Tỷ lệ các chất sinh năng lượng trong khẩu phần ăn đối với học sinh phổ thông như sau: (1) chất đạm (protein) cung cấp từ 13% - 20% tổng năng lượng; (2) chất béo (lipid) cung\ncấp từ 20% - 30% tổng năng lượng; (3) chất bột đường (glucid) cung cấp từ 5",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 5,
+          "chunk_id": "bb764c5acadefc24::p12-13::c32",
+          "document": "bb764c5acadefc24",
+          "document_name": "BoYTe_2026_huong-dan-an-bo-sung-cho-tre-em-tu-6-den-23-thang-tuoi_vi.pdf",
+          "page": 12,
+          "relevance_score": 0.8432,
+          "text": "là giai đoạn dễ xuất hiện thiếu đồng thời nhiều vi chất dinh dưỡng, đặc biệt là sắt và\nkẽm, ảnh hưởng đến tăng trưởng nếu khẩu phần ăn không đầy đủ.\n\n- Độ tuổi 12-23 tháng tuổi: Tăng cân trung bình khoảng 200-300g/tháng. Tăng chiều dài trung bình khoảng 1,0-1,2 cm/tháng. Tốc độ tăng trưởng chậm lại nhưng nhu cầu về vi\nchất dinh dưỡng vẫn cao do não bộ và hệ miễn dịch phát triển nhanh. Trẻ thường x",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        }
+      ]
+    },
+    {
+      "id": "dev-05",
+      "category": "dinh_duong_chung",
+      "question": "Chất béo bão hòa nên chiếm tối đa bao nhiêu phần trăm năng lượng?",
+      "expected_document": "45ca4e442c72df44",
+      "expected_page": 15,
+      "expected_keywords": [
+        "saturated fatty acids"
+      ],
+      "answerable": true,
+      "situation": "numeric",
+      "history": [],
+      "alt_documents": [
+        "29341e61051cb020",
+        "2ab430dd3acd973f",
+        "552785e37025add7",
+        "6e97c8ec6bc026a0",
+        "e2c6dbac9a6affa8",
+        "e7aa55777c797fb4"
+      ],
+      "expected_conflict": [],
+      "latency_ms": 87.193,
+      "results": [
+        {
+          "rank": 1,
+          "chunk_id": "bdd9aeb71562b3b5::p130-130::c353",
+          "document": "bdd9aeb71562b3b5",
+          "document_name": "FAO_2007_bang-thanh-phan-thuc-pham-viet-nam_vi.pdf",
+          "page": 130,
+          "relevance_score": 0.8215,
+          "text": "Năng lượng (Energy )\nKCal\n11\nDaidzein\nKJ\n47\nGenistein\nProtein\ng\n0.8\n1\nGlycetin\nLipid (Fat)\ng\nTổng số acid béo no\ng\nGlucid (Carbohydrate)\ng\n2.0\n1\n(Total saturated fatty acid)\nCelluloza (Fiber)\ng\n0.7\n1\nPalmitic (C16:0)\ng\nTro (Ash)\ng\n0.3\n1\nMargaric (C17:0)\ng\nĐường tổng số (Sugar)\ng\nStearic (C18:0)\ng\nGalactoza (Galactose)\ng\nArachidic (C20:0)\ng\nMaltoza (Maltose)\ng\nBehenic (22:0)\ng\nLactoza (Lactose)\ng\nL",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 2,
+          "chunk_id": "bdd9aeb71562b3b5::p199-199::c552",
+          "document": "bdd9aeb71562b3b5",
+          "document_name": "FAO_2007_bang-thanh-phan-thuc-pham-viet-nam_vi.pdf",
+          "page": 199,
+          "relevance_score": 0.8213,
+          "text": "(Energy )\nKCal\n261\nDaidzein\nKJ\n1092\nGenistein\nProtein\ng\n20.0\n1\nGlycetin\nLipid (Fat)\ng\n1.4\n1\nTổng số acid béo no\ng\nGlucid (Carbohydrate)\ng\n42.1\n1\n(Total saturated fatty acid)\nCelluloza (Fiber)\ng\n12.5\n1\nPalmitic (C16:0)\ng\nTro (Ash)\ng\n9.0\n1\nMargaric (C17:0)\ng\nĐường tổng số (Sugar)\ng\nStearic (C18:0)\ng\nGalactoza (Galactose)\ng\nArachidic (C20:0)\ng\nMaltoza (Maltose)\ng\nBehenic (22:0)\ng\nLactoza (Lactose)\ng\n",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 3,
+          "chunk_id": "bdd9aeb71562b3b5::p467-467::c1319",
+          "document": "bdd9aeb71562b3b5",
+          "document_name": "FAO_2007_bang-thanh-phan-thuc-pham-viet-nam_vi.pdf",
+          "page": 467,
+          "relevance_score": 0.8212,
+          "text": "0\n3\nNăng lượng (Energy )\nKCal\n103\nDaidzein\n0\n3\nKJ\n432\nGenistein\n0\n3\nProtein\ng\n3.5\n1\nGlycetin\n0\n3\nLipid (Fat)\ng\n0.0\n1\nTổng số acid béo no\ng\n0.000\n3\nGlucid (Carbohydrate)\ng\n22.3\n1\n(Total saturated fatty acid)\nCelluloza (Fiber)\ng\n1.2\n1\nPalmitic (C16:0)\ng\n0.000\n3\nTro (Ash)\ng\n1.4\n1\nMargaric (C17:0)\ng\n0.000\n3\nĐường tổng số (Sugar)\ng\n14.97\n3\nStearic (C18:0)\ng\n0.000\n3\nGalactoza (Galactose)\ng\nArachidic (C2",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 4,
+          "chunk_id": "bdd9aeb71562b3b5::p175-175::c485",
+          "document": "bdd9aeb71562b3b5",
+          "document_name": "FAO_2007_bang-thanh-phan-thuc-pham-viet-nam_vi.pdf",
+          "page": 175,
+          "relevance_score": 0.8209,
+          "text": "lượng (Energy )\nKCal\n41\nDaidzein\nKJ\n170\nGenistein\nProtein\ng\n3.3\n1\nGlycetin\nLipid (Fat)\ng\n0.3\n1\nTổng số acid béo no\ng\nGlucid (Carbohydrate)\ng\n6.2\n1\n(Total saturated fatty acid)\nCelluloza (Fiber)\ng\n1.6\n1\nPalmitic (C16:0)\ng\nTro (Ash)\ng\n2.4\n1\nMargaric (C17:0)\ng\nĐường tổng số (Sugar)\ng\nStearic (C18:0)\ng\nGalactoza (Galactose)\ng\nArachidic (C20:0)\ng\nMaltoza (Maltose)\ng\nBehenic (22:0)\ng\nLactoza (Lactose)\ng",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        },
+        {
+          "rank": 5,
+          "chunk_id": "bdd9aeb71562b3b5::p466-466::c1316",
+          "document": "bdd9aeb71562b3b5",
+          "document_name": "FAO_2007_bang-thanh-phan-thuc-pham-viet-nam_vi.pdf",
+          "page": 466,
+          "relevance_score": 0.8203,
+          "text": "isoflavone)\n0\n3\nNăng lượng (Energy )\nKCal\n61\nDaidzein\n0\n3\nKJ\n255\nGenistein\n0\n3\nProtein\ng\n3.3\n1\nGlycetin\n0\n3\nLipid (Fat)\ng\n3.7\n1\nTổng số acid béo no\ng\n2.100\n3\nGlucid (Carbohydrate)\ng\n3.6\n1\n(Total saturated fatty acid)\nCelluloza (Fiber)\ng\n0.0\n1\nPalmitic (C16:0)\ng\n0.890\n3\nTro (Ash)\ng\n0.7\n1\nMargaric (C17:0)\ng\n0.000\n3\nĐường tổng số (Sugar)\ng\n4.66\n3\nStearic (C18:0)\ng\n0.320\n3\nGalactoza (Galactose)\ng\nArac",
+          "relevant": false,
+          "document_match": false,
+          "page_match": false,
+          "matched_keywords": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "linkly-ai": {
+      "command": "linkly",
+      "args": [
+        "mcp",
+        "--client",
+        "claude-desktop"
+      ]
+    }
+  }
+}

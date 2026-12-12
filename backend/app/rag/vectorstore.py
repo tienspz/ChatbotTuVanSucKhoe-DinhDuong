@@ -17,6 +17,7 @@ import torch
 from chromadb.config import Settings as ChromaSettings
 from chromadb.errors import ChromaError, NotFoundError
 
+from app.rag.runtime_lock import RAG_NATIVE_LOCK
 from app.rag.config import (
     CHROMA_DIR,
     COLLECTION_NAME,
@@ -112,31 +113,33 @@ def _load_embedding_model() -> tuple[Any, str]:
 
 
 def encode_passages(texts: Sequence[str]) -> list[list[float]]:
-    model, name = get_embedding_model()
-    prefix = "passage: " if is_e5(name) else ""
-    inputs = [prefix + text for text in texts]
-    with torch.no_grad():
-        vectors = model.encode(
-            inputs,
-            batch_size=EMBED_BATCH_SIZE,
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-            show_progress_bar=False,
-        )
+    with RAG_NATIVE_LOCK:
+        model, name = get_embedding_model()
+        prefix = "passage: " if is_e5(name) else ""
+        inputs = [prefix + text for text in texts]
+        with torch.no_grad():
+            vectors = model.encode(
+                inputs,
+                batch_size=EMBED_BATCH_SIZE,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+            )
     return np.asarray(vectors, dtype=np.float32).tolist()
 
 
 def encode_query(text: str) -> list[float]:
-    model, name = get_embedding_model()
-    prefix = "query: " if is_e5(name) else ""
-    with torch.no_grad():
-        vector = model.encode(
-            [prefix + text],
-            batch_size=1,
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-            show_progress_bar=False,
-        )
+    with RAG_NATIVE_LOCK:
+        model, name = get_embedding_model()
+        prefix = "query: " if is_e5(name) else ""
+        with torch.no_grad():
+            vector = model.encode(
+                [prefix + text],
+                batch_size=1,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+            )
     return np.asarray(vector, dtype=np.float32)[0].tolist()
 
 
@@ -147,7 +150,7 @@ def get_chroma_collection(
 ):
     """Open/create the cosine collection and refuse mixed embedding spaces."""
     key = (str(persist_directory.resolve()), collection_name)
-    with _COLLECTION_LOCK:
+    with RAG_NATIVE_LOCK, _COLLECTION_LOCK:
         if key in _COLLECTIONS:
             return _COLLECTIONS[key]
         _, model_name = get_embedding_model()
@@ -185,12 +188,13 @@ def collection_count(
     persist_directory: Path = CHROMA_DIR,
     collection_name: str = COLLECTION_NAME,
 ) -> int:
-    return int(
-        get_chroma_collection(
-            persist_directory=persist_directory,
-            collection_name=collection_name,
-        ).count()
-    )
+    with RAG_NATIVE_LOCK:
+        return int(
+            get_chroma_collection(
+                persist_directory=persist_directory,
+                collection_name=collection_name,
+            ).count()
+        )
 
 
 def collection_model() -> str | None:

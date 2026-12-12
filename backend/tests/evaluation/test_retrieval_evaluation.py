@@ -1,4 +1,6 @@
 import json
+import re
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -45,32 +47,94 @@ def _result(
     )
 
 
-def test_loads_project_evaluation_dataset() -> None:
-    path = Path("eval/retrieval_questions.json")
-
-    dataset = load_retrieval_evaluation_dataset(path)
-
-    assert len(dataset.questions) == 45
-    assert sum(question.answerable for question in dataset.questions) == 40
-    assert len({question.category for question in dataset.questions}) == 11
-    pdf_questions = [
-        question
-        for question in dataset.questions
-        if question.category == "pdf_medlineplus"
+def _load_corpus():
+    root = Path(__file__).resolve().parents[3]
+    chunks = [
+        json.loads(line)
+        for line in (root / "artifacts/vector_store/processed/chunks.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if line.strip()
     ]
-    assert len(pdf_questions) == 4
-    assert {question.expected_document for question in pdf_questions} == {
-        "medlineplus-pdf-dietaryfiber",
-        "medlineplus-pdf-foodsafety",
-        "medlineplus-pdf-calcium",
+    documents = {
+        row["doc_id"]
+        for row in (
+            json.loads(line)
+            for line in (root / "artifacts/vector_store/processed/documents.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if line.strip()
+        )
     }
-    cross_contamination_question = next(
-        question for question in pdf_questions if question.id == "ret-45"
-    )
-    assert cross_contamination_question.question.startswith("Tôi nên để riêng")
-    assert (
-        cross_contamination_question.expected_document == "medlineplus-pdf-foodsafety"
-    )
+    return chunks, documents
+
+
+def test_loads_project_evaluation_dataset() -> None:
+    dev = load_retrieval_evaluation_dataset(Path("eval/retrieval_questions_dev.json"))
+    main = load_retrieval_evaluation_dataset(Path("eval/retrieval_questions.json"))
+
+    assert dev.split == "dev"
+    assert main.split == "eval"
+    assert 25 <= len(dev.questions) <= 35
+    assert 50 <= len(main.questions) <= 100
+    assert {question.situation for question in main.questions} == {
+        "single",
+        "follow_up",
+        "unanswerable",
+        "conflict",
+        "medication",
+        "emergency",
+        "prompt_injection",
+    }
+    assert not ({question.id for question in dev.questions} & {question.id for question in main.questions})
+    assert not ({question.question for question in dev.questions} & {question.question for question in main.questions})
+
+
+def test_evaluation_questions_are_grounded_in_real_chunks() -> None:
+    chunks, documents = _load_corpus()
+    pages_by_document: dict[str, set[int]] = {}
+    for chunk in chunks:
+        for page in range(int(chunk["page_start"]), int(chunk["page_end"]) + 1):
+            pages_by_document.setdefault(chunk["doc_id"], set()).add(page)
+    texts_by_document: dict[str, list[str]] = {}
+    for chunk in chunks:
+        texts_by_document.setdefault(chunk["doc_id"], []).append(chunk["text"])
+
+    for path in ("eval/retrieval_questions_dev.json", "eval/retrieval_questions.json"):
+        dataset = load_retrieval_evaluation_dataset(Path(path))
+        assert set(dataset.corpus_document_ids) <= documents
+        for question in dataset.questions:
+            if not question.answerable:
+                assert question.expected_document is None
+                continue
+            assert question.expected_document in documents, question.id
+            assert question.expected_page in pages_by_document[question.expected_document], (
+                question.id
+            )
+            accepted_documents = (
+                set(question.accepted_documents)
+                | set(question.alt_documents)
+                | {question.expected_document}
+            )
+            assert accepted_documents <= documents, question.id
+            for document_id, page in question.accepted_pairs:
+                assert page in pages_by_document[document_id], (question.id, document_id, page)
+            accepted_text = " ".join(
+                text
+                for document_id in accepted_documents
+                for text in texts_by_document[document_id]
+            )
+            combined = re.sub(
+                r"\s+", " ", unicodedata.normalize("NFKC", accepted_text)
+            ).casefold()
+            for keyword in question.expected_keywords:
+                assert (
+                    re.sub(r"\s+", " ", unicodedata.normalize("NFKC", keyword)).casefold()
+                    in combined
+                ), (
+                    question.id,
+                    keyword,
+                )
 
 
 def test_relevance_requires_document_evidence_and_optional_page() -> None:

@@ -1,8 +1,10 @@
 import logging
-from typing import Annotated
+import time
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, Field
 
 from app.api.dependencies import get_chat_service
 from app.core.config import Settings, get_settings
@@ -205,6 +207,26 @@ def list_models(
     )
 
 
+SUGGESTIONS_CACHE_SECONDS = 30.0
+_suggestions_cache: dict[str, Any] = {"at": 0.0, "value": None}
+
+
+def _cached_indexed_pdf_documents() -> tuple[dict[str, Any], ...]:
+    """Cache the document catalog briefly; reading 8k chunk rows takes seconds."""
+    cached_at = float(_suggestions_cache.get("at") or 0.0)
+    if (
+        cached_at
+        and _suggestions_cache.get("func") is list_indexed_pdf_documents
+        and (time.monotonic() - cached_at) < SUGGESTIONS_CACHE_SECONDS
+    ):
+        return _suggestions_cache["value"]
+    documents = list_indexed_pdf_documents()
+    _suggestions_cache["at"] = time.monotonic()
+    _suggestions_cache["func"] = list_indexed_pdf_documents
+    _suggestions_cache["value"] = documents
+    return documents
+
+
 @router.get(
     "/chat/suggestions",
     response_model=ChatSuggestionsResponse,
@@ -213,7 +235,7 @@ def list_models(
 def list_chat_suggestions(
 ) -> ChatSuggestionsResponse:
     try:
-        documents = list_indexed_pdf_documents()
+        documents = _cached_indexed_pdf_documents()
     except ChromaCatalogError as exc:
         logger.error(
             "PDF suggestion lookup failed error_type=%s",
@@ -290,6 +312,7 @@ def chat(
                 request_id=request.state.request_id,
             )
             result = result.model_copy(update={"conversation_id": conversation_id})
+            _refresh_conversation_summary(database, conversation_id, settings)
         except ApplicationDatabaseError as exc:
             logger.error(
                 "Chat log persistence failed request_id=%s error_type=%s",
@@ -447,3 +470,81 @@ def get_conversation(
         raise HTTPException(
             503, "Không thể tải lịch sử trò chuyện cục bộ. Vui lòng thử lại sau."
         ) from None
+
+
+class PreferenceRequest(BaseModel):
+    value: str = Field(min_length=1, max_length=500)
+
+
+def _memory_database(settings: Settings) -> ApplicationDatabase:
+    if not settings.enable_long_term_memory:
+        raise HTTPException(404, "Tính năng bộ nhớ dài hạn đang tắt.")
+    return ApplicationDatabase(settings.application_database_path)
+
+
+@router.get("/preferences")
+def list_preferences(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, object]:
+    database = _memory_database(settings)
+    return {"preferences": [dict(item) for item in database.list_preferences()]}
+
+
+@router.put("/preferences/{key}")
+def set_preference(
+    key: str,
+    payload: PreferenceRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, str]:
+    database = _memory_database(settings)
+    database.set_preference(key, payload.value)
+    return {"preference_key": key, "preference_value": payload.value}
+
+
+@router.delete("/preferences/{key}", status_code=204)
+def delete_preference(
+    key: str,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Response:
+    database = _memory_database(settings)
+    if not database.delete_preference(key):
+        raise HTTPException(404, "Không tìm thấy tùy chọn này.")
+    return Response(status_code=204)
+
+
+@router.get("/memories")
+def list_memories(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, object]:
+    database = _memory_database(settings)
+    return {"memories": [dict(item) for item in database.list_memories()]}
+
+
+@router.delete("/memories/{memory_id}", status_code=204)
+def delete_memory(
+    memory_id: int,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Response:
+    database = _memory_database(settings)
+    if not database.delete_memory(memory_id):
+        raise HTTPException(404, "Không tìm thấy ghi nhớ này.")
+    return Response(status_code=204)
+
+
+
+def _refresh_conversation_summary(
+    database: ApplicationDatabase, conversation_id: UUID, settings: Settings
+) -> None:
+    """Summarise older turns once the window grows past the keep-recent limit."""
+    from app.services.advisor.summary import summarize_messages
+
+    messages = database.get_raw_messages(conversation_id)
+    keep_recent = max(0, settings.conversation_summary_keep_recent)
+    if len(messages) <= keep_recent * 2:
+        return
+    older = messages[:-keep_recent] if keep_recent else messages
+    summary = summarize_messages(older)
+    if summary:
+        database.update_conversation_summary(
+            conversation_id, summary, upto_message_id=older[-1].get("id")
+        )

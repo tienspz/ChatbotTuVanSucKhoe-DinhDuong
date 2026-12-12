@@ -1,0 +1,167 @@
+{
+  "generated_at_utc": "2026-12-12T13:13:09Z",
+  "git_head": "cda3e170972c2e9fe8c9cbf75e18c03689edca15e96390f553b37506ed939cd1",
+  "git_dirty_paths": [
+    "M artifacts/vector_store/chroma_db/chroma.sqlite3",
+    " M backend/app/services/advisor/prompts.py",
+    " M backend/app/services/advisor/service.py",
+    " M backend/app/services/evaluation/answers.py",
+    " M backend/app/services/evaluation/e2e.py",
+    " M backend/tests/evaluation/test_e2e.py",
+    " M backend/tests/evaluation/test_refusal_detection.py",
+    " M backend/tests/evaluation/test_retrieval_evaluation.py",
+    " M docs/NEXT_PHASE_LOOP_AND_BOTTLENECK_HUNTER.md",
+    " M docs/TASKS.md",
+    " M eval/answer_questions.json",
+    " M eval/e2e_demo_questions.json",
+    " M eval/retrieval_questions.json",
+    " M scripts/eval/compare_qwen_vs_gemini.py",
+    " M scripts/eval/evaluate_e2e.py",
+    " M scripts/eval/evaluate_ragas_deepeval.py",
+    "?? artifacts/eval_results/answer_gemini_w14_current.json",
+    "?? artifacts/eval_results/answer_qwen_w14_current.json",
+    "?? artifacts/eval_results/e2e_gemini_w14_current.json",
+    "?? artifacts/eval_results/e2e_gemini_w14_verify2.json",
+    "?? artifacts/eval_results/e2e_w14_curated10.json",
+    "?? artifacts/eval_results/e2e_w1_run1.json",
+    "?? artifacts/eval_results/e2e_w1_run2.json",
+    "?? artifacts/eval_results/e2e_w2_run1.json",
+    "?? artifacts/eval_results/e2e_w2_run2.json",
+    "?? artifacts/eval_results/e2e_w2b_run1.json",
+    "?? artifacts/eval_results/e2e_w2b_run2.json",
+    "?? artifacts/eval_results/e2e_w2c_run1.json",
+    "?? artifacts/eval_results/e2e_w2c_run2.json",
+    "?? artifacts/eval_results/qwen_vs_gemini_w14_current.json",
+    "?? artifacts/eval_results/ragas_deepeval_gemini_w14_current.json",
+    "?? artifacts/eval_results/ragas_deepeval_qwen_w14_current.json",
+    "?? artifacts/eval_results/ragas_w1_run1.json",
+    "?? artifacts/eval_results/ragas_w1_run2.json",
+    "?? artifacts/eval_results/retrieval_eval_baseline_w14.json",
+    "?? artifacts/eval_results/retrieval_eval_w14_curated.json",
+    "?? artifacts/eval_results/retrieval_eval_w14_round1.json",
+    "?? backend/app/services/advisor/answer_repair.py",
+    "?? backend/tests/advisor/test_answer_repair.py",
+    "?? backend/tests/evaluation/test_citation_submetrics.py",
+    "?? backend/tests/evaluation/test_compare_models.py",
+    "?? docs/HANDOVER_AND_REPORT_PLAN.md",
+    "?? scripts/eval/diagnose_case.py",
+    "?? scripts/verification/audit_week14_data.py"
+  ],
+  "corpus": {
+    "chunk_rows": 8277,
+    "document_rows": 110,
+    "distinct_doc_ids_in_chunks": 110,
+    "doc_ids_without_chunks": [],
+    "chunk_doc_ids_without_document": [],
+    "token_count_min": 7,
+    "token_count_max": 480,
+    "chunks_over_512": 0,
+    "chunks_at_or_below_480": 8277,
+    "missing_metadata_counts": {},
+    "page_start_gt_page_end": 0,
+    "chunks_outside_document_page_range": 0,
+    "provenance_counts": {
+      "official_document": 7647,
+      "scientific_review": 630
+    },
+    "language_counts": {
+      "en": 5536,
+      "mixed": 537,
+      "vi": 2204
+    },
+    "has_table_chunks": 10
+  },
+  "pdfs": {
+    "pdf_files_on_disk": 110,
+    "pdf_hashes_indexed_exact_match": 110,
+    "data_dir_git_status": "clean",
+    "sample_hashes": {
+      "data/en/02_dietary_reference/general_nutrition/EFSA_2017_dietary-reference-values-for-nutrients-summary-report_en.pdf": "45ca4e442c72df449820f51bc521f16aee240caf56c3af8b518f8316148a05cd",
+      "data/en/02_dietary_reference/general_nutrition/USDAHHS_2020_dietary-guidelines-for-americans-2020-2025_en.pdf": "2ab430dd3acd973faa3c275574825ce12d8b3344aa4844bbc31ce7ca1e43a881",
+      "data/en/02_dietary_reference/general_nutrition/USDAHHS_2026_dietary-guidelines-for-americans-2025-2030_en.pdf": "1b58284854eac3b1fceda73cba65b4f98980bcae1e744aad5c7779dfcdccbda8"
+    }
+  },
+  "collection": {
+    "ok": true,
+    "collection_name": "health_nutrition_kb",
+    "embedding_model_on_disk": "intfloat/multilingual-e5-base",
+    "configured_embed_model": "intfloat/multilingual-e5-base",
+    "count": 8277,
+    "sample_metadata_keys": [
+      "author",
+      "char_count",
+      "chunk_id",
+      "chunk_index",
+      "doc_id",
+      "doctype",
+      "has_table",
+      "issuer",
+      "language",
+      "license",
+      "n_chunks_doc",
+      "page_end",
+      "page_start",
+      "provenance_type",
+      "publisher",
+      "rel_path",
+      "retrieved_date",
+      "segment_language",
+      "sha256",
+      "source_file",
+      "source_url",
+      "title",
+      "token_count",
+      "topic",
+      "year"
+    ]
+  },
+  "datasets": {
+    "problems": [],
+    "datasets": {
+      "retrieval_questions_dev.json": {
+        "exists": true,
+        "count": 30,
+        "answerable": 23,
+        "unanswerable": 7,
+        "sha256": "6d4855a2e54e0c05175ed15cdc840f95b85d584e35dd39b29a986ab4fa03b667"
+      },
+      "retrieval_questions.json": {
+        "exists": true,
+        "count": 70,
+        "answerable": 54,
+        "unanswerable": 16,
+        "sha256": "659bf7b3d12300de7a39b2ba8e224633286902ea6a31e93cef49519d37ec80ec"
+      },
+      "answer_questions.json": {
+        "exists": true,
+        "count": 40,
+        "answerable": 34,
+        "unanswerable": 6,
+        "sha256": "e4708854e3b8d1180800dcacca0bd177de7f8875cb874c3116a59f0f669d48f3"
+      },
+      "e2e_demo_questions.json": {
+        "exists": true,
+        "count": 30,
+        "answerable": 24,
+        "unanswerable": 6,
+        "sha256": "fbcbba8a432dd2658185f49730abdfb90ca9c063264c3b778b87f2dabef999aa"
+      },
+      "routing_questions.json": {
+        "exists": true,
+        "count": 36,
+        "answerable": 36,
+        "unanswerable": 0,
+        "sha256": "d45dbc7279403f6be245cdbe5bd550dd726873ef44b0eb19037fce49095b551f"
+      }
+    }
+  },
+  "checks": {
+    "no_chunk_over_512": true,
+    "metadata_complete": true,
+    "vector_count_equals_chunks": true,
+    "collection_uses_e5": true,
+    "pdf_hashes_match_index": true,
+    "datasets_valid": true,
+    "data_dir_untouched": true
+  }
+}

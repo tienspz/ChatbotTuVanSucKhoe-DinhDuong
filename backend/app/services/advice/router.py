@@ -134,6 +134,15 @@ HEALTH_HINTS = (
     "thieu mau",
     "thieu sat",
     "loang xuong",
+    "thai nhi",
+    "mien dich",
+    "axit folic",
+    "folate",
+    "kem",
+    "canxi",
+    "iot",
+    "cholesterol",
+    "duong huyet",
 )
 
 

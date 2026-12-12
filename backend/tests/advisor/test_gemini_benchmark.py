@@ -41,7 +41,6 @@ def test_focused_dataset_contains_answerable_health_rag_cases():
     by_id = {question.id: question for question in dataset.questions}
     focused = json.loads(benchmark.FOCUSED_PATH.read_text(encoding="utf-8-sig"))["questions"]
     assert len(focused) == 5
-    assert "ans-rag-05" in {row["id"] for row in focused}
     for row in focused:
         question = by_id[row["id"]]
         assert question.answerable

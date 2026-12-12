@@ -109,6 +109,12 @@ def _reflow_paragraphs(text: str) -> str:
             flush()
             output.append("")
             continue
+        if line.startswith("|"):
+            # Markdown table rows must stay on their own line so column
+            # header/value/unit links survive cleaning.
+            flush()
+            output.append(line)
+            continue
         if BULLET_START.match(line):
             flush()
             paragraph.append(line)

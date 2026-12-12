@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass
 
 from app.services.advisor.models import EvidenceItem
@@ -32,6 +33,17 @@ SPECIFICITY_MARKERS = (
 MIN_SEMANTIC_SUPPORT_SCORE = 0.72
 
 
+def reranker_threshold() -> float | None:
+    """Return the calibrated abstention threshold.
+
+    ``None`` disables the gate. Any real value is honoured, including a
+    negative raw cross-encoder logit, so calibration can pick the best cut.
+    """
+    from app.rag.config import RERANKER_SCORE_THRESHOLD
+
+    return RERANKER_SCORE_THRESHOLD
+
+
 @dataclass(frozen=True)
 class SufficiencyDecision:
     sufficient: bool
@@ -50,6 +62,12 @@ class BaselineEvidenceSufficiencyPolicy:
     ) -> SufficiencyDecision:
         if not evidence:
             return SufficiencyDecision(False, "no_retrieved_evidence")
+        threshold = reranker_threshold()
+        if threshold is not None and not any(
+            item.rerank_score is not None and item.rerank_score >= threshold
+            for item in evidence
+        ):
+            return SufficiencyDecision(False, "below_reranker_threshold")
         support_query = " ".join(
             part for part in (question, translated_question) if part
         )

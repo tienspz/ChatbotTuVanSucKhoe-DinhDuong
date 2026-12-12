@@ -38,6 +38,12 @@ class EmptyFinalContentError(MalformedAdvisorResponseError):
     failure_code = "empty_final_content"
 
 
+class SelfVerificationFailedError(MalformedAdvisorResponseError):
+    """Raised when the draft answer stays unsupported after one repair."""
+
+    failure_code = "self_verification_failed"
+
+
 class BlockedAdvisorResponseError(MalformedAdvisorResponseError):
     """Provider safety blocking produced no usable final answer."""
 

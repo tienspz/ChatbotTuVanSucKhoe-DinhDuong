@@ -1,0 +1,944 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-12T13:33:48.087220+00:00",
+  "backend": "ollama_judge",
+  "dataset": "eval/answer_questions.json",
+  "answers": "artifacts/eval_results/answer_gemini_w14_current.json",
+  "method": {
+    "faithfulness": "per-sentence entailment by the local qwen3:4b-instruct judge over the chunks the answer actually cites (resolved from chunks.jsonl); local numeric checks as fallback",
+    "faithfulness_denominator": "answerable cases with a real answer; refusal and recovery messages are counted separately, not scored",
+    "answer_relevance": "0.5 * gold-fact coverage + 0.5 * query-term overlap"
+  },
+  "summary": {
+    "faithfulness": 0.629825,
+    "answer_relevance": 0.395037,
+    "answer_relevance_including_refusals": 0.224841,
+    "sample_count": 34,
+    "evaluated_cases": 19,
+    "excluded_refusal_or_recovery": 15,
+    "evidence_scope_counts": {
+      "cited_chunks": 17,
+      "none": 2
+    },
+    "backend": "ollama_judge"
+  },
+  "cases": [
+    {
+      "id": "ans-036",
+      "question": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.055556
+    },
+    {
+      "id": "ans-037",
+      "question": "Còn đường tự do thì sao?",
+      "faithfulness": 0.666667,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Về đường tự do, bạn nên hạn chế lượng dung nạp dưới 10 phần trăm (hoặc thậm chí dưới 5 phần trăm) tổng năng lượng nạp vào mỗi ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake' – tương đương với 'hạn chế lượng đường tự do dưới 10 phần trăm (hoặc thậm ",
+          "supported": true
+        },
+        {
+          "sentence": "Ngoài ra, chế độ ăn lành mạnh cũng nhấn mạnh việc giới hạn năng lượng từ các loại đường tự do này .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ việc giới hạn lượng đường tự do dưới 10% (hoặc thậm chí dưới 5%) tổng năng lượng, tương ứng với việc 'giới hạn năng lượng từ các loại đường tự do'. Câu trả lời đúng về mặt ngữ nghĩa ",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không được hỗ trợ bởi bất kỳ thông tin nào trong bằng chứng. Câu chỉ là một tuyên bố về tính chất của thông tin, không liên quan đến nội dung cụ thể của bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.125
+    },
+    {
+      "id": "ans-038",
+      "question": "Loại nào cần hạn chế?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-039",
+      "question": "Món đó thì sao?",
+      "faithfulness": 0.5,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "45ca4e442c72df44",
+        "bb764c5acadefc24"
+      ],
+      "sentences": [
+        {
+          "sentence": "Không có thông tin cụ thể về món ăn nào được đề cập trong ngữ cảnh hiện tại.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không đề cập đến bất kỳ món ăn cụ thể nào, chỉ nói chung về loại thực phẩm nên được sử dụng. Câu trả lời chỉ khẳng định việc không có thông tin cụ thể về món ăn nào được đề cập, điều này ph",
+          "supported": true
+        },
+        {
+          "sentence": "Tuy nhiên, về các thực phẩm và đồ uống chứa nhiều đường, các tài liệu lưu ý rằng đồ uống có đường, kẹo, khoai tây chiên, bánh quy, bánh ngọt và nước trái cây công nghiệp thường có giá trị dinh dưỡng t",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng các thực phẩm có nhiều đường, muối và chất béo chuyển hóa được nhắc đến như những thực phẩm có giá trị dinh dưỡng thấp, và cụ thể liệt kê đồ uống có đường, kẹo, khoai tây chiên,",
+          "supported": true
+        },
+        {
+          "sentence": "Việc tiêu thụ đồ uống có đường có liên quan đến việc tăng cân và nguy cơ thừa cân béo phì ở trẻ nhỏ , đồng thời bằng chứng cũng cho thấy việc tiêu thụ nhiều đường dưới dạng đồ uống có đường có thể góp",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc tiêu thụ đồ uống có đường hay liên quan đến tăng cân hoặc béo phì ở trẻ nhỏ.",
+          "supported": false
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không được hỗ trợ bởi bất kỳ bằng chứng nào trong văn bản; đây là một tuyên bố chung về tính tham khảo và không liên quan đến nội dung dinh dưỡng cụ thể.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.166667
+    },
+    {
+      "id": "ans-040",
+      "question": "Vậy người lớn cần bao nhiêu gam protein mỗi kg cân nặng?",
+      "faithfulness": 0.75,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "45ca4e442c72df44"
+      ],
+      "sentences": [
+        {
+          "sentence": "Đối với người lớn khỏe mạnh, nhu cầu protein trung bình (Average Requirement - AR) là 0.66 g protein chất lượng cao mỗi kg thể trọng mỗi ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'the value of 0.66 g/kg body weight per day can be accepted as the Average Requirement (AR)' cho người lớn khỏe mạnh, với protein chất lượng cao.",
+          "supported": true
+        },
+        {
+          "sentence": "Bên cạnh đó, mức tiêu thụ tham khảo cho dân số (Population Reference Intake - PRI) được ước tính là 0.83 g protein chất lượng cao mỗi kg thể trọng mỗi ngày đối với protein có giá trị PD-CAAS bằng 1.0 ",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng giá trị 0.83 g high quality protein/kg body weight per day là giá trị PRI cho protein có PD-CAAS bằng 1.0, phù hợp với câu hỏi.",
+          "supported": true
+        },
+        {
+          "sentence": "Đối với người lớn tuổi, nhu cầu protein được xem là tương đương với người lớn .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'For older adults, the protein requirement is considered to be equal to that for adults.'",
+          "supported": true
+        },
+        {
+          "sentence": "Giảm/tăng cân an toàn cần kế hoạch cá nhân từ chuyên gia; không áp dụng chế độ cực đoan.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc giảm hoặc tăng cân, cũng không có thông tin về kế hoạch cá nhân, chuyên gia hay chế độ cực đoan.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.772727
+    },
+    {
+      "id": "ans-001",
+      "question": "WHO khuyến nghị giới hạn muối ở mức nào để phòng bệnh không lây nhiễm?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-002",
+      "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+      "faithfulness": 0.666667,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "6b88f226151221cb",
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Lượng đường tự do (free sugars) nên được hạn chế ở mức dưới 10% tổng năng lượng nạp vào hằng ngày  .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy' – tương ứng với câu hỏi về việc hạn chế đường tự do dưới 10% tổng năng lượng nạp ",
+          "supported": true
+        },
+        {
+          "sentence": "Ngoài ra, việc tiếp tục giảm lượng đường này xuống dưới 5% tổng năng lượng có thể đem lại các lợi ích sức khỏe bổ sung  .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ việc giới hạn lượng đường tự do dưới 10% (hoặc thậm chí dưới 5%) tổng năng lượng là một phần của khuyến nghị dinh dưỡng của WHO, do đó việc giảm xuống dưới 5% tổng năng lượng được hỗ",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không được hỗ trợ bởi bất kỳ thông tin nào trong bằng chứng. Câu chỉ là một tuyên bố về tính chất của thông tin, không liên quan đến nội dung cụ thể của bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.181818
+    },
+    {
+      "id": "ans-003",
+      "question": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "40bbd759242f8408",
+        "5479a3f3b77b6827",
+        "6b88f226151221cb",
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Mỗi ngày, những người trên 10 tuổi nên ăn tối thiểu 400 gram trái cây và rau quả  .",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến lượng cụ thể của trái cây và rau quả hàng ngày cho người trên 10 tuổi. Không có thông tin về lượng 400 gram hoặc các chỉ tiêu dinh dưỡng cụ thể cho nhóm tuổi này.",
+          "supported": false
+        },
+        {
+          "sentence": "Ngoài ra, các hướng dẫn cũng khuyến cáo nên ăn ít nhất 5 phần trái cây và rau củ đa dạng mỗi ngày  .",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc khuyến cáo ăn ít nhất 5 phần trái cây và rau củ mỗi ngày.",
+          "supported": false
+        },
+        {
+          "sentence": "Rau và trái cây có thể ở dạng tươi, đông lạnh, đóng hộp, sấy khô hoặc ép nước  .",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến bất kỳ hình thức nào của rau củ hoặc trái cây (tươi, đông lạnh, đóng hộp, sấy khô, ép nước).",
+          "supported": false
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không được hỗ trợ bởi bất kỳ thông tin nào trong bằng chứng. Câu chỉ là một tuyên bố về tính chất của thông tin, không liên quan đến nội dung cụ thể của bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.85
+    },
+    {
+      "id": "ans-004",
+      "question": "Chất đạm khuyến nghị cho người lớn khỏe mạnh là bao nhiêu gam trên mỗi kg cân nặng mỗi ngày?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-005",
+      "question": "Nhu cầu năng lượng của trẻ em được ước tính bằng phương trình nào?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-007",
+      "question": "Chế độ ăn lành mạnh theo WHO bao gồm bao nhiêu phần trăm năng lượng từ carbohydrate?",
+      "faithfulness": 0.666667,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "6b88f226151221cb"
+      ],
+      "sentences": [
+        {
+          "sentence": "Theo hướng dẫn của Tổ chức Y tế Thế giới (WHO) về chế độ ăn lành mạnh, đối với phần lớn mọi người, lượng carbohydrate nên chiếm khoảng 45–75% tổng năng lượng hằng ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'for most people a variety of unrefined carbohydrates should represent a significant portion of the diet, approximately 45–75% of total daily energy' và đây là phần nói về lượng",
+          "supported": true
+        },
+        {
+          "sentence": "Lượng carbohydrate này nên ưu tiên đến từ các nguồn chưa tinh chế như ngũ cốc nguyên hạt, rau củ, trái cây và các loại đậu .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng carbohydrate nên đến từ whole grains, vegetables, fruits và pulses (đậu), trong đó whole grains bao gồm ngũ cốc nguyên hạt như maize, millet, oats, wheat, brown rice, và pulses ",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến bất kỳ thông tin nào trong bằng chứng, chỉ là một tuyên bố chung về tính tham khảo và không được hỗ trợ bởi nội dung y khoa trong bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.230769
+    },
+    {
+      "id": "ans-008",
+      "question": "Tiền đái tháo đường là gì và bao nhiêu phần trăm tiến triển thành đái tháo đường?",
+      "faithfulness": 0.75,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "45b9c68d0554d909",
+        "dde6f4fba8cd013e"
+      ],
+      "sentences": [
+        {
+          "sentence": "Tiền đái tháo đường là tình trạng bệnh lý khi nồng độ glucose máu cao hơn bình thường nhưng chưa đạt tiêu chuẩn chẩn đoán đái tháo đường  .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng tiền đái tháo đường là tình trạng khi nồng độ glucose máu cao hơn bình thường nhưng chưa đạt tiêu chí chẩn đoán đái tháo đường, bao gồm IFG hoặc RLDNG hoặc tăng HbA1c.",
+          "supported": true
+        },
+        {
+          "sentence": "Tình trạng này bao gồm rối loạn glucose máu lúc đói, rối loạn dung nạp glucose hoặc tăng HbA1c, và là giai đoạn trung gian giữa người bình thường với đái tháo đường típ 2  .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng tiền đái tháo đường bao gồm những người có rối loạn glucose máu lúc đói, rối loạn dung nạp glucose hoặc tăng HbA1c, và là giai đoạn trung gian giữa người bình thường và đái tháo",
+          "supported": true
+        },
+        {
+          "sentence": "Về tỷ lệ tiến triển, có khoảng 5-10% người mắc tiền đái tháo đường sẽ trở thành đái tháo đường hàng năm và tổng cộng 70% người tiền đái tháo đường sẽ chuyển thành đái tháo đường thực sự .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'Khoảng 5-10% người tiền ĐTĐ sẽ trở thành ĐTĐ hàng năm và tổng cộng 70% người tiền ĐTĐ sẽ thành ĐTĐ thực sự'.",
+          "supported": true
+        },
+        {
+          "sentence": "Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc thay đổi chế độ ăn cho người có bệnh mạn tính hoặc cần tham vấn bác sĩ/chuyên gia dinh dưỡng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.291667
+    },
+    {
+      "id": "ans-009",
+      "question": "Tăng huyết áp được chẩn đoán khi huyết áp ở mức nào?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "1fab5e1c7a702384",
+        "45b9c68d0554d909"
+      ],
+      "sentences": [
+        {
+          "sentence": "Tăng huyết áp được chẩn đoán khi huyết áp tâm thu từ 140 mmHg trở lên và/hoặc huyết áp tâm trương từ 90 mmHg trở lên  .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Tăng huyết áp là khi huyết áp tâm thu ≥ 140mmHg và/hoặc huyết áp tâm trương ≥ 90mmHg'.",
+          "supported": true
+        },
+        {
+          "sentence": "Ngưỡng chẩn đoán này có thể thay đổi tùy theo cách đo huyết áp (ví dụ như khi đo bằng máy đo huyết áp tự động 24 giờ) .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bảng 1 trong Bằng chứng nêu rõ rằng ngưỡng chẩn đoán tăng huyết áp thay đổi tùy theo từng cách đo huyết áp, bao gồm đo bằng máy đo huyết áp tự động 24 giờ (ví dụ: huyết áp tâm thu ≥ 130 mmHg).",
+          "supported": true
+        },
+        {
+          "sentence": "Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng không đề cập trực tiếp đến việc thay đổi chế độ ăn cho người có bệnh mạn tính. Câu trả lời không được hỗ trợ bởi nội dung trong hướng dẫn.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.375
+    },
+    {
+      "id": "ans-010",
+      "question": "Chế độ ăn cho người bệnh thận cần lưu ý gì về protein?",
+      "faithfulness": 0.777778,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "45b9c68d0554d909"
+      ],
+      "sentences": [
+        {
+          "sentence": "Đối với người bệnh thận, việc lưu ý về protein phụ thuộc vào tình trạng chức năng thận cụ thể:",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng người bệnh có suy thận cần giảm lượng protein theo chức năng thận, và người chưa bị suy thận có thể ăn 0,8-1g protein/kg/ngày cộng thêm 1g cho mỗi g protein mất qua nước tiểu. Đ",
+          "supported": true
+        },
+        {
+          "sentence": "- **Bệnh nhân chưa bị giảm chức năng thận:** Có thể ăn 0,8-1g protein/kg/ngày (cân khô) cộng thêm 1g protein cho mỗi g protein mất qua nước tiểu (tối đa 5g/ngày), trong đó ưu tiên nguồn protein từ thự",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng bệnh nhân chưa bị giảm chức năng thận có thể ăn 0,8-1g protein/kg/ngày (cân khô) cộng thêm 1g protein cho mỗi g protein mất qua nước tiểu (tối đa 5g/ngày) và ưu tiên nguồn prote",
+          "supported": true
+        },
+        {
+          "sentence": "- **Bệnh nhân có suy thận:** Cần giảm lượng protein cung cấp hàng ngày theo chức năng thận .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'BN có suy thận cần giảm lượng protein cung cấp hàng ngày theo chức năng thận.'",
+          "supported": true
+        },
+        {
+          "sentence": "Lượng protein đưa vào có thể giảm dần theo mức độ giảm dần chức năng thận .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'BN có suy thận cần giảm lượng protein cung cấp hàng ngày theo chức năng thận' – điều này ngụ ý rằng lượng protein cần thiết sẽ giảm khi chức năng thận giảm, phù hợp với câu hỏi.",
+          "supported": true
+        },
+        {
+          "sentence": "- **Bệnh nhân bệnh thận mạn (BTM) giai đoạn 3–5 chưa lọc máu có tình trạng chuyển hóa ổn định:** Có thể được chỉ định chế độ ăn giảm protein (low-protein diet, LPD) cung cấp 0,55 – 0,60 g protein/kg c",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Việc hạn chế protein đưa vào cần được giám sát .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng bệnh nhân có suy thận cần giảm lượng protein theo chức năng thận, và bệnh nhân thiểu niệu hoặc vô niệu cần hạn chế kali vì nguy cơ tăng kali máu. Việc hạn chế protein cần được đ",
+          "supported": true
+        },
+        {
+          "sentence": "- **Bệnh nhân mắc bệnh thận mạn kèm đái tháo đường (chưa lọc máu):** Nên giảm lượng protein ăn vào xuống khoảng 0,8 g/kg/ngày .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "- **Bệnh nhân thận nhân tạo (TNT) chu kỳ:** Cần được đánh giá định kỳ tình trạng dinh dưỡng; nếu ăn kém ngon miệng, không đảm bảo đưa vào đủ lượng protein và năng lượng, có các chỉ số dinh dưỡng xấu d",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến bệnh nhân thận nhân tạo (TNT) hoặc chế độ dinh dưỡng cụ thể cho nhóm này. Các chỉ dẫn về dinh dưỡng trong bằng chứng áp dụng cho bệnh nhân chưa bị suy thận hoặc có chức năn",
+          "supported": false
+        },
+        {
+          "sentence": "Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc cần tham vấn bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn. Nội dung chỉ nói về hạn chế natri, lượng protein, kali và cung cấp dinh dưỡng, nhưng không",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.9375
+    },
+    {
+      "id": "ans-011",
+      "question": "Natri tối đa mỗi ngày cho người trưởng thành theo WHO là bao nhiêu?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "29341e61051cb020",
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Theo Tổ chức Y tế Thế giới (WHO), mức natri tối đa mỗi ngày dành cho người trưởng thành là dưới 2000 mg/ngày (tương đương với ít hơn 5 g muối mỗi ngày) .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'For adults, WHO recommends less than 2000 mg/day of sodium (equivalent to less than 5 g/day salt)'.",
+          "supported": true
+        },
+        {
+          "sentence": "Lượng muối tiêu thụ chung cũng được khuyến nghị giữ ở mức dưới 5 g/ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'For adults, WHO recommends less than 2000 mg/day of sodium (equivalent to less than 5 g/day salt)'.",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.375
+    },
+    {
+      "id": "ans-014",
+      "question": "Chất xơ và ngũ cốc nguyên hạt giúp kiểm soát đường huyết như thế nào ở người đái tháo đường?",
+      "faithfulness": 0.75,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "47501bad9fff5079"
+      ],
+      "sentences": [
+        {
+          "sentence": "Không có thông tin chi tiết về cơ chế cụ thể của chất xơ và ngũ cốc nguyên hạt trong việc kiểm soát đường huyết trong dữ liệu hiện có.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng cho thấy rằng nghiên cứu không tìm thấy ảnh hưởng của nguồn gốc hoặc loại chất xơ đến cải thiện kiểm soát đường huyết hoặc các yếu tố nguy cơ tim mạch. Do đó, không có thông tin chi tiết về",
+          "supported": true
+        },
+        {
+          "sentence": "Các tài liệu chỉ cho thấy chất xơ được khuyến nghị trong quản lý bệnh đái tháo đường , và việc tăng lượng chất xơ qua các thực phẩm giàu carbohydrate như ngũ cốc nguyên hạt, rau củ, các loại đậu và qu",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Bạn nên trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được tư vấn chế độ ăn uống phù hợp nhất với tình trạng sức khỏe của mình.",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc người bệnh mạn tính cần tham khảo bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.382353
+    },
+    {
+      "id": "ans-015",
+      "question": "Giảm natri trong khẩu phần có tác dụng gì lên huyết áp?",
+      "faithfulness": 0.75,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "dbabba676656042b"
+      ],
+      "sentences": [
+        {
+          "sentence": "Giảm lượng natri trong khẩu phần ăn đem lại các tác động tích cực sau đối với huyết áp:",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng cho thấy sodium reduction leads to a significant reduction in systolic and diastolic blood pressure, với sự liên hệ rõ ràng giữa việc giảm natri và giảm huyết áp, bao gồm cả ở người lớn, cả",
+          "supported": true
+        },
+        {
+          "sentence": "* Giúp giảm đáng kể huyết áp tâm thu (systolic blood pressure) ở người trưởng thành, bao gồm cả nam và nữ, mọi nhóm dân tộc, cũng như ở cả người có huyết áp bình thường và người bị cao huyết áp .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng sodium reduction leads to a significant reduction in systolic blood pressure in adults, both female and male, all ethnic groups, and in both hypertensive and normotensive popula",
+          "supported": true
+        },
+        {
+          "sentence": "* Huyết áp tâm trương (diastolic blood pressure) cũng giảm đáng kể ở phần lớn các phân nhóm người tham gia .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Diastolic blood pressure also decreased significantly in most participant subgroups.'",
+          "supported": true
+        },
+        {
+          "sentence": "* Mức độ giảm huyết áp có mối quan hệ phụ thuộc vào liều lượng (dose-response), nghĩa là giảm lượng natri nhiều hơn sẽ mang lại mức giảm huyết áp lớn hơn .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'There was a dose-response relation with a greater reduction in sodium intake producing a greater fall in blood pressure.'",
+          "supported": true
+        },
+        {
+          "sentence": "* Việc giảm natri tạo ra mức giảm huyết áp lớn hơn ở những người có mức huyết áp ban đầu cao hơn, và cũng làm giảm đáng kể huyết áp ngay cả ở những người có huyết áp tâm thu ban đầu ở mức thấp là 120 ",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'populations with older age and higher baseline blood pressure achieved greater blood pressure lowering' và 'diastolic blood pressure also decreased significantly in most partic",
+          "supported": true
+        },
+        {
+          "sentence": "* Các nhóm dân số lớn tuổi, có huyết áp nền cao hơn, hoặc thuộc nhóm dân số không phải da trắng (non-white) đạt được mức giảm huyết áp lớn hơn từ cùng một lượng giảm natri .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'populations with older age and higher baseline blood pressure achieved greater blood pressure lowering from the same amount of sodium reduction and so did non-white compared wi",
+          "supported": true
+        },
+        {
+          "sentence": "Ở những người có huyết áp bình thường, việc giảm natri còn có tiềm năng giúp ngăn ngừa hoặc làm chậm sự phát triển của bệnh cao huyết áp theo tuổi tác .",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến người có huyết áp bình thường hoặc tiềm năng ngăn ngừa/làm chậm phát triển bệnh cao huyết áp theo tuổi tác. Chỉ nói đến giảm huyết áp sau khi giảm natri, không có thông tin",
+          "supported": false
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến nội dung bằng chứng, chỉ là thông báo chung về việc tham khảo và không được hỗ trợ bởi bất kỳ dữ kiện y khoa nào trong bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.35
+    },
+    {
+      "id": "ans-016",
+      "question": "Vitamin A có vai trò gì trong cơ thể?",
+      "faithfulness": 0.888889,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "15c4da7e8a5e60ca",
+        "45ca4e442c72df44",
+        "e2c6dbac9a6affa8"
+      ],
+      "sentences": [
+        {
+          "sentence": "Vitamin A là một chất dinh dưỡng thiết yếu đóng vai trò quan trọng trong các quá trình chuyển hóa của cơ thể .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng vitamin A là một chất dinh dưỡng thiết yếu cần thiết lượng nhỏ cho hoạt động bình thường của hệ thống thị giác, phát triển và duy trì tính toàn vẹn của tế bào biểu mô, chức năng",
+          "supported": true
+        },
+        {
+          "sentence": "Các vai trò cụ thể của vitamin A bao gồm:",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ các vai trò cụ thể của vitamin A như: chức năng trong hệ thống thị giác (qua retinal), duy trì sự phát triển và tính toàn vẹn của tế bào, chức năng miễn dịch và sinh sản. Các nội dun",
+          "supported": true
+        },
+        {
+          "sentence": "* **Thị giác:** Cần thiết cho hoạt động bình thường của hệ thống thị giác , tham gia vào cơ chế chuyển tín hiệu ánh sáng (phototransduction) dưới dạng retinal , và hỗ trợ chức năng nhìn .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ vitamin A (retinol) đóng vai trò trung tâm trong cơ chế chuyển tín hiệu ánh sáng (phototransduction) dưới dạng retinal, và hỗ trợ chức năng thị giác.",
+          "supported": true
+        },
+        {
+          "sentence": "* **Tăng trưởng và phát triển:** Cần thiết cho sự tăng trưởng và phát triển của cơ thể , sự phát triển của xương , cũng như duy trì sự phát triển và tính toàn vẹn của tế bào trong các mô cơ thể thông ",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng vitamin A là yếu tố cần thiết cho sự phát triển và duy trì tính toàn vẹn của tế bào thông qua tác dụng của retinoic acid như một điều hòa biểu hiện gen, và cũng đề cập đến vai t",
+          "supported": true
+        },
+        {
+          "sentence": "* **Chức năng tế bào và mô:** Duy trì tính toàn vẹn của tế bào biểu mô  và các chức năng tế bào .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng vitamin A đóng vai trò trong việc duy trì tính toàn vẹn của tế bào biểu mô và chức năng tế bào, cụ thể: 'maintenance of epithelial cellular integrity, immune function, and repro",
+          "supported": true
+        },
+        {
+          "sentence": "* **Hệ miễn dịch:** Tham gia duy trì chức năng miễn dịch của cơ thể  .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng vitamin A 'maintains epithelial cellular integrity, immune function' nên việc tham gia duy trì chức năng miễn dịch là được hỗ trợ ngữ nghĩa.",
+          "supported": true
+        },
+        {
+          "sentence": "* **Sinh sản:** Đóng vai trò trong quá trình sinh sản  .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "* **Chất chống oxy hóa:** Vitamin A cũng đóng vai trò là chất chống oxy hóa trong cơ thể .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến bất kỳ thông tin nào trong bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.4
+    },
+    {
+      "id": "ans-017",
+      "question": "Thiếu máu do thiếu sắt thường gặp ở nhóm đối tượng nào?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-018",
+      "question": "Axit folic có vai trò gì với thai nhi?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-019",
+      "question": "Kẽm có vai trò gì trong miễn dịch?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.083333
+    },
+    {
+      "id": "ans-025",
+      "question": "Protein từ đậu nành có chất lượng như thế nào so với protein động vật?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-027",
+      "question": "Thiếu vitamin D ở trẻ em gây bệnh gì?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-031",
+      "question": "Bảng thành phần thực phẩm Việt Nam cho biết gì về hàm lượng năng lượng của gạo tẻ?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-033",
+      "question": "Sữa và chế phẩm từ sữa cung cấp chất gì?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "no_evidence",
+      "evidence_scope": "none",
+      "cited_document_ids": [],
+      "sentences": [],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-035",
+      "question": "Người bệnh tiểu đường nên kiểm soát khẩu phần ăn như thế nào?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-047",
+      "question": "Các hướng dẫn khác nhau khuyến nghị lượng đạm bao nhiêu cho người cao tuổi?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-048",
+      "question": "Các nguồn có quan điểm khác nhau về lượng muối tối đa mỗi ngày như thế nào?",
+      "faithfulness": 0.5,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "1b58284854eac3b1",
+        "29341e61051cb020",
+        "6b88f226151221cb",
+        "6e97c8ec6bc026a0",
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Tài liệu hiện có không đề cập đến việc các nguồn có quan điểm khác nhau như thế nào, mà chỉ cung cấp các khuyến nghị cụ thể từ từng tổ chức:",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc các nguồn có quan điểm khác nhau hay không, chỉ nêu các khuyến nghị cụ thể từ các tổ chức, nhưng không phân tích hoặc so sánh sự khác biệt giữa các nguồn.",
+          "supported": false
+        },
+        {
+          "sentence": "- Theo Tổ chức Y tế Thế giới (WHO), người lớn nên hạn chế lượng muối tiêu thụ ở mức dưới 5 g/ngày (tương đương với ít hơn 2000 mg/ngày natri)  , hoặc giữ lượng muối dưới 5 g/ngày .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "- Theo Báo cáo Khoa học của Ủy ban Tư vấn Hướng dẫn Chế độ ăn uống và Hướng dẫn Chế độ ăn uống cho người Mỹ, dân số nói chung từ 14 tuổi trở lên nên tiêu thụ ít hơn 2.300 mg mỗi ngày đối với natri (dự",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến bất kỳ thông tin nào trong bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.928571
+    },
+    {
+      "id": "ans-060",
+      "question": "Tỷ lệ chất béo trong khẩu phần nên là bao nhiêu?",
+      "faithfulness": 0.8,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "552785e37025add7",
+        "5ee2e9ef2dcffde7",
+        "6b88f226151221cb",
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Tỷ lệ chất béo (lipid) trong khẩu phần ăn được khuyến nghị như sau:",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ tỷ lệ chất béo (fat) được khuyến nghị: ít nhất 15% năng lượng hàng ngày cho người lớn, tối đa 30% năng lượng hàng ngày, với lưu ý chất béo không bão hòa (unsaturated) ưu tiên hơn chấ",
+          "supported": true
+        },
+        {
+          "sentence": "* **Đối với người trưởng thành:** Lượng chất béo nên duy trì tối thiểu từ 15% năng lượng tiêu thụ mỗi ngày  hoặc từ 20% đến 35% tổng năng lượng , và nên hạn chế tổng lượng chất béo ở mức dưới 30% tổng",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng ở người trưởng thành, lượng chất béo tối thiểu là 15% năng lượng hằng ngày, có thể lên đến 30% hoặc hơn, và việc hạn chế tổng lượng chất béo dưới 30% có thể giúp phòng ngừa tăng",
+          "supported": true
+        },
+        {
+          "sentence": "Trong đó, nên chuyển dịch tiêu thụ từ chất béo bão hòa sang chất béo không bão hòa và loại bỏ chất béo chuyển hóa công nghiệp .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'saturated and trans fat can be replaced with polyunsaturated fat or monounsaturated fat from plant sources' và 'industrially-produced trans fats are not part of a healthy diet ",
+          "supported": true
+        },
+        {
+          "sentence": "* **Đối với học sinh phổ thông:** Tỷ lệ chất béo (lipid) cung cấp từ 20% - 30% tổng năng lượng .",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến bất kỳ thông tin nào trong bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.375
+    },
+    {
+      "id": "ans-063",
+      "question": "Chế độ ăn cho người suy thận giai đoạn cuối cần hạn chế gì?",
+      "faithfulness": 0.666667,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "45b9c68d0554d909"
+      ],
+      "sentences": [
+        {
+          "sentence": "Theo hướng dẫn điều trị, người bệnh suy thận cần lưu ý các điểm về chế độ ăn uống như sau:",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng người bệnh suy thận cần giảm lượng protein cung cấp hàng ngày theo chức năng thận, và có nhắc đến việc hạn chế kali trong thức ăn do nguy cơ tăng kali máu. Các điểm này phù hợp ",
+          "supported": true
+        },
+        {
+          "sentence": "* **Hạn chế muối (natri):** Cần hạn chế natri/muối với mức không quá 2g natri/ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Hạn chế natri/muối (không quá 2g natri/ngày)' – khớp hoàn toàn với câu trả lời về việc hạn chế natri không quá 2g/ngày.",
+          "supported": true
+        },
+        {
+          "sentence": "* **Giảm lượng protein:** Bệnh nhân có suy thận cần giảm lượng protein cung cấp hàng ngày theo chức năng thận .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'BN có suy thận cần giảm lượng protein cung cấp hàng ngày theo chức năng thận.' Câu trả lời đúng với nội dung này và không sai về ngữ nghĩa hoặc số liệu.",
+          "supported": true
+        },
+        {
+          "sentence": "* **Hạn chế kali:** Trường hợp bị thiểu niệu hoặc vô niệu cần hạn chế kali trong thức ăn do có nguy cơ tăng kali .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'BN thiểu niệu hoặc vô niệu cần hạn chế kali trong thức ăn vì có nguy cơ tăng kali máu.' Câu trả lời đúng về mặt ngữ nghĩa và khớp với nội dung bằng chứng.",
+          "supported": true
+        },
+        {
+          "sentence": "Đối với bệnh nhân ở giai đoạn nặng (G4-5) hoặc giai đoạn nặng, cũng có khuyến cáo chế độ ăn giảm kali .",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc giảm kali cho bệnh nhân giai đoạn nặng (G4-5) của bệnh thận. Chỉ có nhắc đến hạn chế kali cho bệnh nhân thiểu niệu hoặc vô niệu do nguy cơ tăng kali máu, không liên qu",
+          "supported": false
+        },
+        {
+          "sentence": "Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Bằng chứng không đề cập đến việc cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn. Nội dung chỉ nói về hạn chế natri, lượng protein và bổ sung vitamin, nhưng không có thông tin v",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.363636
+    },
+    {
+      "id": "ans-064",
+      "question": "Vitamin C có trong thực phẩm nào?",
+      "faithfulness": 0.833333,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "cited_document_ids": [
+        "3387ac33646ebbe6",
+        "6ec6e6813f7f5914",
+        "e2c6dbac9a6affa8"
+      ],
+      "sentences": [
+        {
+          "sentence": "Vitamin C có nhiều trong các loại rau củ và trái cây   .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'fruits and vegetables are the best sources of vitamin C' và liệt kê nhiều loại rau củ, trái cây chứa vitamin C như cam, ổi, dưa hấu, chuối, cà rốt, bắp cải, bắp cải, bắp cải, r",
+          "supported": true
+        },
+        {
+          "sentence": "Các nguồn thực phẩm dồi dào vitamin C bao gồm:",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "* **Trái cây:** Trái cây có múi (như cam, quýt và bưởi) và nước ép của chúng, quả kiwi, dưa lưới (cantaloupe, honeydew melon), dâu tây, ổi, xoài, đu Đủ, anh đào (cherries), quả nam việt quất (cranberr",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng cam, quýt, bưởi (citrus fruits), kiwi, cantaloupe, honeydew melon, strawberries, mangoes, papaya, cherries, watermelon và tangelo đều chứa vitamin C. Câu trả lời liệt kê đầy đủ ",
+          "supported": true
+        },
+        {
+          "sentence": "* **Rau củ:** Ớt chuông đỏ và xanh, bông cải xanh (broccoli), cà chua, khoai tây (bao gồm khoai tây nướng), bắp cải, cải Brussels, giá đỗ, súp lơ trắng, cải xoăn (kale), cải xanh (mustard greens), đậu",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng các loại rau như ớt chuông đỏ và xanh, bông cải xanh, cà chua, khoai tây, bắp cải, cải Brussels, giá đỗ, súp lơ trắng, cải xoăn, cải xanh, đậu Hà Lan, rau chân vịt và măng tây đ",
+          "supported": true
+        },
+        {
+          "sentence": "* **Thực phẩm tăng cường:** Một số loại thực phẩm và đồ uống, nước ép, ngũ cốc được bổ sung thêm vitamin C (có thể kiểm tra thông tin trên nhãn sản phẩm)  .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'Some foods and beverages that are fortified with vitamin C. To find out if vitamin C has been added to a food product, check the product labels.' và đề cập đến nước ép, ngũ cốc",
+          "supported": true
+        },
+        {
+          "sentence": "Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "local_supported": true,
+          "judge_supported": false,
+          "judge_reason": "Câu không liên quan đến bất kỳ thông tin nào trong bằng chứng, chỉ là một tuyên bố chung về tính tham khảo và không có nội dung được hỗ trợ bởi dữ liệu hoặc thông tin y khoa trong bằng chứng.",
+          "supported": false
+        }
+      ],
+      "answer_relevance": 0.4
+    },
+    {
+      "id": "ans-065",
+      "question": "Magiê có vai trò gì với huyết áp?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-068",
+      "question": "Đường fructose có ảnh hưởng gì tới gan?",
+      "faithfulness": 0.0,
+      "faithfulness_backend": "no_evidence",
+      "evidence_scope": "none",
+      "cited_document_ids": [],
+      "sentences": [],
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-069",
+      "question": "Protein whey có phù hợp cho người tập gym không?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "answer_relevance": 0.0
+    }
+  ]
+}

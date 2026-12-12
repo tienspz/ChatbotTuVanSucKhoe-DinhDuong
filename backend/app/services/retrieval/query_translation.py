@@ -61,6 +61,7 @@ class QueryTranslationService:
                 base_url=settings.ollama_base_url,
                 temperature=0,
                 num_predict=256,
+                num_ctx=settings.ollama_num_ctx,
                 reasoning=False,
                 validate_model_on_init=False,
                 keep_alive=settings.ollama_keep_alive,
@@ -134,7 +135,14 @@ class QueryTranslationService:
             raise MalformedAdvisorResponseError(
                 "Provider dịch câu hỏi trả về nội dung không hợp lệ."
             )
-        translated = response.content.strip() if isinstance(response.content, str) else ""
+        from app.services.advisor.gemini import _extract_final_content
+
+        # Gemini may return a list of content blocks; reuse the provider's
+        # block parser so the translation path reads the same final text.
+        try:
+            translated, _ = _extract_final_content(response.content)
+        except MalformedAdvisorResponseError:
+            translated = ""
         translated = translated.strip("\"'“”‘’").strip()
         if not translated or len(translated) > 4000:
             raise MalformedAdvisorResponseError(

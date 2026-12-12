@@ -25,8 +25,8 @@ import httpx
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REPORT = PROJECT_ROOT / "artifacts/reports/benchmark_chat.json"
 
-STRUCTURED_QUESTION = "100 g gạo tẻ cung cấp bao nhiêu năng lượng?"
-BMI_QUESTION = "BMI 24 của người cao 1m70 nặng 69kg là gì?"
+STRUCTURED_QUESTION = "Người bị tiểu đường nên ăn bao nhiêu chất xơ mỗi ngày?"
+BMI_QUESTION = "Người bị tăng huyết áp nên hạn chế muối như thế nào?"
 RAG_QUESTION = "Chất xơ có vai trò gì đối với sức khỏe?"
 REFUSAL_QUESTION = "Tôi bị đau ngực dữ dội và khó thở"
 
@@ -112,7 +112,7 @@ def run(
 
     measurements.append(_measure("GET /api/models", samples, lambda: _timed_get(client, "/api/models")))
     measurements.append(
-        _measure("GET /api/demo/questions", samples, lambda: _timed_get(client, "/api/demo/questions"))
+        _measure("GET /api/chat/suggestions", samples, lambda: _timed_get(client, "/api/chat/suggestions"))
     )
 
     cache: dict[str, object] = {}
@@ -121,7 +121,7 @@ def run(
         time.sleep(max(cache_ttl, 0) + 1)
         catalog_miss, _ = _timed_get(client, "/api/models")
         catalog_hit, _ = _timed_get(client, "/api/models")
-        demo_hit, _ = _timed_get(client, "/api/demo/questions")
+        demo_hit, _ = _timed_get(client, "/api/chat/suggestions")
         cache = {
             "ttl_seconds": cache_ttl,
             "models_miss_ms": round(catalog_miss, 1),
@@ -133,13 +133,13 @@ def run(
 
     measurements.append(
         _measure(
-            "POST /api/chat structured",
+            "POST /api/chat rag-numeric",
             samples,
             lambda: _timed_chat(client, STRUCTURED_QUESTION),
         )
     )
     measurements.append(
-        _measure("POST /api/chat bmi", samples, lambda: _timed_chat(client, BMI_QUESTION))
+        _measure("POST /api/chat rag-guideline", samples, lambda: _timed_chat(client, BMI_QUESTION))
     )
     measurements.append(
         _measure("POST /api/chat refusal", samples, lambda: _timed_chat(client, REFUSAL_QUESTION))

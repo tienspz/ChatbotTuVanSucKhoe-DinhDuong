@@ -137,6 +137,6 @@ Local application/chat history is intentionally not transferred.
 
 ## Agent entry point
 
-Read `AGENTS.md` in this folder, then the
-`../agent_skills/health-nutrition-chatbot/SKILL.md` skill before changing the
-RAG or routing code.
+Read `AGENTS.md` in this folder, then `.agents/skills/` and the planning/design
+docs under `docs/` (`docs/AUDIT.md`, `docs/REQ.md`, `docs/SPEC.md`,
+`docs/TASKS.md`) before changing the RAG, routing, or agent workflow code.

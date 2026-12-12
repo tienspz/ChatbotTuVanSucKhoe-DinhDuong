@@ -443,3 +443,20 @@ def test_meal_follow_up_retrieval_query_preserves_the_user_stated_health_chain()
     assert "Nếu đổi sang bánh mì thì sao?" in result.query
     assert "Còn ăn kèm với gì thì hợp?" in result.query
     assert result.query.endswith("Một phần như vậy có nhiều quá không?")
+
+
+def test_generic_follow_up_chains_the_previous_user_question_only() -> None:
+    history = [
+        {"role": "user", "content": "WHO khuyến nghị gì về muối trong chế độ ăn lành mạnh?"},
+        {"role": "assistant", "content": "Câu trả lời trước không được dùng."},
+    ]
+
+    result = build_retrieval_query(
+        "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?", history
+    )
+
+    assert result.rewritten
+    assert result.reason == "generic_follow_up_context"
+    assert "WHO khuyến nghị gì về muối" in result.query
+    assert "giới hạn cụ thể" in result.query.casefold()
+    assert "Câu trả lời trước" not in result.query

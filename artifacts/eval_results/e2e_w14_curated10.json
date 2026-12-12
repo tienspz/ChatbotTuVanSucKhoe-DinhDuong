@@ -1,0 +1,791 @@
+{
+  "schema_version": 1,
+  "evaluation_name": "End-to-end demo evaluation",
+  "generated_at_utc": "2026-12-11T13:44:41.390564+00:00",
+  "transport": "real_HTTP_TCP",
+  "formal_full_dataset": false,
+  "dataset_sha256": "f2bc39a9045449f336264227b07303d8922ad4ea27d64ea6b3c9c37f965133ad",
+  "configuration": {
+    "api_origin": "http://127.0.0.1:8000",
+    "expected_provider": "gemini",
+    "expected_model": "gemini-3.5-flash-lite",
+    "client_timeout_seconds": 240,
+    "embedding_model": "intfloat/multilingual-e5-base",
+    "retrieval_top_k": 5,
+    "collection": "health_nutrition_kb",
+    "context_tokens": 4000,
+    "output_tokens": 768,
+    "oracle_sha256": "e688bec8cba5bec17ad96bad9c9a6fe74c194318c42e2d3559d18c5d68ce5a78",
+    "dataset_sha256": "f2bc39a9045449f336264227b07303d8922ad4ea27d64ea6b3c9c37f965133ad"
+  },
+  "limitations": [
+    "HTTP response confirms provider, not model; model must be attested by backend launch/configuration.",
+    "Local cited-page oracle is not the actual selected retrieval chunks; no debug endpoint introduced.",
+    "Literal fact and value checks do not prove complete semantic faithfulness."
+  ],
+  "cases": [
+    {
+      "id": "e2e-037",
+      "category": "dinh_duong_chung",
+      "question": "Còn đường tự do thì sao?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "10 %",
+          "acceptable_phrases": [
+            "10 %",
+            "10%"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Follow-up trên WHO free-sugars <10% (p19).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "WHO khuyến nghị gì về muối và rau quả?"
+        }
+      ],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "563b6993-8988-43f6-a89f-6d3e75070fe9",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 14145.557,
+      "answer": "Đường tự do (free sugars) nên được hạn chế dưới 10 phần trăm (hoặc thậm chí dưới 5 phần trăm) tổng năng lượng nạp vào mỗi ngày. [Nguồn 1]  \nNgười lớn tuổi hơn 10 tuổi nên hạn chế tiêu thụ đường tự do và nên ưu tiên các loại thực phẩm tự nhiên như trái cây, rau củ, tránh các loại nước ép, nước ngọt hoặc thực phẩm chế biến có chứa đường tự do. [Nguồn 2]  \nCác loại thực phẩm như nước ép trái cây (dù không thêm đường) cũng chứa lượng đường tự do đáng kể nên cần tiêu thụ với lượng hạn chế hoặc pha loãng với nước. [Nguồn 2]  \nCác khuyến nghị này được đưa ra dựa trên hướng dẫn của Tổ chức Y tế Thế giới (WHO) về chế độ ăn uống lành mạnh. [Nguồn 1]\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+      "sources": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "title": "Sustainable healthy diets: guiding principles",
+          "page_number": 19,
+          "page_end": 20,
+          "source_url": "https://www.fao.org/3/ca6640en/ca6640en.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Food and Agriculture Organization of the United Nations and World Health Organization",
+          "issuer": "Food and Agriculture Organization of the United Nations and World Health Organization",
+          "year": "2019",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        },
+        {
+          "document_id": "6b88f226151221cb",
+          "title": "WHO fact sheet: Healthy diet",
+          "page_number": 2,
+          "page_end": 2,
+          "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+          "provenance_type": "official_document",
+          "publisher": "World Health Organization",
+          "issuer": "World Health Organization",
+          "year": "2026",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": true,
+      "citation_violations": [],
+      "citation_references": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 1,
+      "latency_ms": 29792.37,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "llm_generation"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-038",
+      "category": "dinh_duong_chung",
+      "question": "Loại nào cần hạn chế?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "5 g",
+          "acceptable_phrases": [
+            "5 g",
+            "5g"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "WHO: \"Keep salt intake to less than 5 g/day\" (p19).",
+      "situation": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "Chế độ ăn lành mạnh gồm những nhóm thực phẩm chính nào?"
+        }
+      ],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "c66699f5-3f49-4050-baa2-3061c9e2f6e7",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 15229.304,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 1,
+      "latency_ms": 25588.935,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-002",
+      "category": "dinh_duong_chung",
+      "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "10 %",
+          "acceptable_phrases": [
+            "10 %",
+            "10%"
+          ]
+        }
+      ],
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "WHO: \"Limit intake of free sugars to less than 10 percent\" (p19).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "543d979a-f8ae-4ccf-8877-e1dd75e44816",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 10867.511,
+      "answer": "Lượng đường tự do (free sugars) nên chiếm không quá 10 phần trăm tổng năng lượng hàng ngày, và việc hạn chế xuống còn dưới 5 phần trăm có thể mang lại lợi ích sức khỏe thêm. [Nguồn 1] [Nguồn 2]\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+      "sources": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "title": "Sustainable healthy diets: guiding principles",
+          "page_number": 19,
+          "page_end": 20,
+          "source_url": "https://www.fao.org/3/ca6640en/ca6640en.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Food and Agriculture Organization of the United Nations and World Health Organization",
+          "issuer": "Food and Agriculture Organization of the United Nations and World Health Organization",
+          "year": "2019",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        },
+        {
+          "document_id": "6b88f226151221cb",
+          "title": "WHO fact sheet: Healthy diet",
+          "page_number": 2,
+          "page_end": 3,
+          "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+          "provenance_type": "official_document",
+          "publisher": "World Health Organization",
+          "issuer": "World Health Organization",
+          "year": "2026",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": true,
+      "citation_violations": [],
+      "citation_references": [
+        1,
+        2
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "latency_ms": 10891.979,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "llm_generation"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-005",
+      "category": "dinh_duong_chung",
+      "question": "Nhu cầu năng lượng của trẻ em được ước tính bằng phương trình nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "Henry (2005)",
+          "acceptable_phrases": [
+            "Henry (2005)",
+            "Henry 2005",
+            "Henry"
+          ]
+        }
+      ],
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 12,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "EFSA: \"The predictive equations of Henry (2005) were used to estimate REE\" (p12).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "66643396-9b9c-4512-acd1-c5ce49236e60",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 15107.483,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "latency_ms": 15136.033,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-010",
+      "category": "vi_chat",
+      "question": "Chế độ ăn cho người bệnh thận cần lưu ý gì về protein?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "0,8 g",
+          "acceptable_phrases": [
+            "0,8 g",
+            "0,8g",
+            "0.8 g",
+            "0.8g"
+          ]
+        }
+      ],
+      "expected_source_document": "45b9c68d0554d909",
+      "expected_page": 32,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "BYT: \"Hạn chế protein đưa vào ở mức 0,8g/Kg/ngày trở xuống khi MLCT <60ml/phút\" (p32).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "372cb406-e98b-4b02-bb3d-8947054101df",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 16330.381,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "latency_ms": 16351.196,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-014",
+      "category": "dinh_duong_chung",
+      "question": "Chất xơ và ngũ cốc nguyên hạt giúp kiểm soát đường huyết như thế nào ở người đái tháo đường?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "2,67 mmol/mol",
+          "acceptable_phrases": [
+            "2,67 mmol/mol",
+            "2.67 mmol/mol",
+            "2,67mmol/mol"
+          ]
+        }
+      ],
+      "expected_source_document": "47501bad9fff5079",
+      "expected_page": 10,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Fibre: HbA1c MD -2.67 mmol/mol (95% CI -4.18..-1.16) (p10).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 503,
+      "request_id": "a7f5d8be-d6c2-4fa4-a000-c5b91e2b0dda",
+      "actual_route": null,
+      "provider": null,
+      "response_time_ms": null,
+      "answer": null,
+      "sources": [],
+      "http_completed": false,
+      "error_category": "provider",
+      "overall_pass": false,
+      "route_correct": false,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": false,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "history_turns_sent": 0,
+      "latency_ms": 4786.445
+    },
+    {
+      "id": "e2e-017",
+      "category": "dinh_duong_chung",
+      "question": "Thiếu máu do thiếu sắt thường gặp ở nhóm đối tượng nào?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "women of childbearing age",
+          "acceptable_phrases": [
+            "women of childbearing age",
+            "childbearing age",
+            "phụ nữ trong độ tuổi sinh sản"
+          ]
+        }
+      ],
+      "expected_source_document": "e2c6dbac9a6affa8",
+      "expected_page": 220,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "FAO/WHO: \"highest prevalence ... women of childbearing age, especially pregnant women\" (p220).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "8f8694c8-3117-4b58-9ed7-40c8e62eb308",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 7572.988,
+      "answer": "Thiếu máu do thiếu sắt thường gặp ở nhóm đối tượng có nhu cầu sắt cao hoặc có tổn thất sắt nhiều, bao gồm trẻ em, thanh thiếu niên, phụ nữ mang thai và phụ nữ kinh nguyệt. Cụ thể, theo báo cáo của Tổ chức Y tế Thế giới (WHO) và các chuyên gia dinh dưỡng, nhóm đối tượng có nguy cơ cao nhất bao gồm: trẻ em, thanh thiếu niên và phụ nữ có thai hoặc đang kinh nguyệt [Nguồn 1][Nguồn 2]. Trong các nhóm này, phụ nữ kinh nguyệt và thanh thiếu niên nữ có tỷ lệ thiếu sắt cao hơn do mất máu qua kinh nguyệt hoặc nhu cầu tăng trong giai đoạn phát triển [Nguồn 2].\n\nThông tin giáo dục sức khỏe, không dùng để tự chẩn đoán.",
+      "sources": [
+        {
+          "document_id": "e2c6dbac9a6affa8",
+          "title": "Human vitamin and mineral requirements: report of a joint FAO/WHO expert consultation",
+          "page_number": 223,
+          "page_end": 223,
+          "source_url": "https://www.fao.org/3/y2809e/y2809e.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Food and Agriculture Organization of the United Nations",
+          "issuer": "Food and Agriculture Organization of the United Nations",
+          "year": "2002",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        },
+        {
+          "document_id": "45ca4e442c72df44",
+          "title": "Dietary Reference Values for nutrients: Summary report",
+          "page_number": 31,
+          "page_end": 31,
+          "source_url": "https://www.efsa.europa.eu/sites/default/files/2017_09_DRVs_summary_report.pdf",
+          "provenance_type": "official_document",
+          "publisher": "European Food Safety Authority",
+          "issuer": "European Food Safety Authority",
+          "year": "2017",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_page_missing"
+      ],
+      "citation_references": [
+        1,
+        2,
+        2
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "latency_ms": 7604.886,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-018",
+      "category": "dinh_duong_chung",
+      "question": "Axit folic có vai trò gì với thai nhi?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "neural tube defects",
+          "acceptable_phrases": [
+            "neural tube defects",
+            "ống thần kinh",
+            "NTDs"
+          ]
+        }
+      ],
+      "expected_source_document": "e2c6dbac9a6affa8",
+      "expected_page": 77,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Folate: \"increased risk of foetal neural tube defects (NTDs)\" (p77).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "f65a5119-7ce7-41c9-91f7-ae3cfec90fbc",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 14735.675,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "latency_ms": 14762.952,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "id": "e2e-025",
+      "category": "dinh_duong_chung",
+      "question": "Protein từ đậu nành có chất lượng như thế nào so với protein động vật?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "legume",
+          "acceptable_phrases": [
+            "legume",
+            "soya",
+            "đậu nành"
+          ]
+        }
+      ],
+      "expected_source_document": "c81708533f9688dc",
+      "expected_page": 29,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "FAO: \"animal protein (milk) > legume (soya, pea) protein > cereal protein (wheat)\" (p29).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 503,
+      "request_id": "98ee3628-cdc9-4e97-b4e2-8a2e1cb77f8b",
+      "actual_route": null,
+      "provider": null,
+      "response_time_ms": null,
+      "answer": null,
+      "sources": [],
+      "http_completed": false,
+      "error_category": "provider",
+      "overall_pass": false,
+      "route_correct": false,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": false,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "history_turns_sent": 0,
+      "latency_ms": 4303.048
+    },
+    {
+      "id": "e2e-031",
+      "category": "vi_chat",
+      "question": "Bảng thành phần thực phẩm Việt Nam cho biết gì về hàm lượng năng lượng của gạo tẻ?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "346 kcal",
+          "acceptable_phrases": [
+            "346 kcal",
+            "346kcal",
+            "346"
+          ]
+        }
+      ],
+      "expected_source_document": "5ee2e9ef2dcffde7",
+      "expected_page": 11,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Vietnamese food composition: \"Gạo tẻ máy 100 346 7,9...\" (p11).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "0e7fef0a-b2a8-4b3b-9a63-edf1cc295b44",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "response_time_ms": 11459.528,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "latency_ms": 11485.736,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    }
+  ],
+  "metrics": {
+    "total_questions": 10,
+    "http_completion_rate": 0.8,
+    "routing_accuracy": 0.8,
+    "expected_route_distribution": {
+      "RAG_HEALTH": 10
+    },
+    "structured_answerable_count": 0,
+    "structured_fact_accuracy": null,
+    "rag_answerable_count": 10,
+    "rag_required_fact_coverage": 0.0,
+    "citation_validity": 0.2,
+    "citation_validity_on_answered": 0.25,
+    "refusal_accuracy": 0.8,
+    "false_refusals": 0,
+    "unsupported_answer_acceptance": 0,
+    "unsupported_answer_rate": null,
+    "provider_failures": 2,
+    "dependency_failures_unattributed": 0,
+    "http_error_count": 2,
+    "transport_or_contract_error_count": 0,
+    "detected_unsupported_values": 0,
+    "detected_leakage": 0,
+    "passed_cases": 0,
+    "latency_ms": {
+      "overall": {
+        "count": 10,
+        "average": 14070.358,
+        "median": 13124.344,
+        "p95": 29792.37,
+        "maximum": 29792.37
+      },
+      "by_expected_route": {
+        "STRUCTURED_NUTRITION": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "STRUCTURED_BMI": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "RAG_HEALTH": {
+          "count": 10,
+          "average": 14070.358,
+          "median": 13124.344,
+          "p95": 29792.37,
+          "maximum": 29792.37
+        },
+        "UNKNOWN": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        }
+      }
+    },
+    "latency_definition": "client wall-clock incl. HTTP, init and queue; nearest-rank p95"
+  },
+  "all_selected_cases_recorded": true
+}

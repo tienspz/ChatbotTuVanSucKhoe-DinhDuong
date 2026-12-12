@@ -121,7 +121,7 @@ def _print_samples(
         print()
 
 
-def run_ingest(*, embed: bool = True) -> dict[str, Any]:
+def run_ingest(*, embed: bool = True, force: bool = False) -> dict[str, Any]:
     ensure_directories()
     existing_chunks = _chunk_ids_by_doc(_read_jsonl(CHUNKS_PATH))
     existing_registry = {row["rel_path"]: row for row in _read_jsonl(DOCUMENTS_PATH)}
@@ -167,7 +167,8 @@ def run_ingest(*, embed: bool = True) -> dict[str, Any]:
 
         previous = existing_registry.get(doc.rel_path)
         reusable = (
-            previous is not None
+            not force
+            and previous is not None
             and previous.get("doc_id") == doc.doc_id
             and previous.get("sha256") == doc.sha256
             and previous.get("status") == "ok"
@@ -307,9 +308,14 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Only write chunks.jsonl/documents.jsonl/extract_report.csv",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Re-extract and re-chunk every PDF instead of reusing cached chunks",
+    )
     args = parser.parse_args(argv)
     try:
-        run_ingest(embed=not args.no_embed)
+        run_ingest(embed=not args.no_embed, force=args.force)
     except Exception as exc:
         print(f"INGEST FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-11T15:19:27.713866+00:00",
+  "retrieval": {
+    "recall_at_1": 0.537037,
+    "recall_at_3": 0.759259,
+    "recall_at_5": 0.87037,
+    "mrr": 0.665741,
+    "ndcg_at_5": 0.723149
+  },
+  "models": {
+    "qwen": {
+      "model": "qwen3:4b-instruct",
+      "provider": "ollama",
+      "faithfulness": 0.560469,
+      "answer_relevance": 0.083554,
+      "quality_backend": "ollama_judge",
+      "citation_accuracy": null,
+      "refusal_accuracy": 0.7,
+      "rag_required_fact_coverage": 0.088235,
+      "hallucination_rate": 0.0,
+      "average_latency_ms": 12057.964,
+      "p95_latency_ms": 34943.267
+    },
+    "gemini": {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "gemini",
+      "faithfulness": 0.531781,
+      "answer_relevance": 0.224841,
+      "quality_backend": "ollama_judge",
+      "citation_accuracy": null,
+      "refusal_accuracy": 0.7,
+      "rag_required_fact_coverage": 0.205882,
+      "hallucination_rate": 0.0,
+      "average_latency_ms": 11094.145,
+      "p95_latency_ms": 43994.003
+    }
+  },
+  "manual_checks_required": [
+    "Thuật ngữ tiếng Anh trong ngoặc ở lần xuất hiện đầu tiên",
+    "Số liệu và đơn vị đo (mg/mcg/IU/kcal) phải khớp nguồn",
+    "Độ trôi chảy tiếng Việt trên 5 câu trả lời mẫu mỗi model"
+  ],
+  "warning": "Chỉ số chỉ hợp lệ khi mỗi provider được đánh giá trên cùng tập eval và cùng snapshot Chroma; không so sánh artifact của các lần index khác nhau."
+}

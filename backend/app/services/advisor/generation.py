@@ -69,6 +69,7 @@ class LangChainOllamaAnswerGenerator:
             base_url=settings.ollama_base_url,
             temperature=settings.llm_temperature,
             num_predict=settings.llm_max_output_tokens,
+            num_ctx=settings.ollama_num_ctx,
             # ``reasoning`` maps to Ollama's request-level ``think`` field.
             # The production default preserves the Phase 4.7 separation; an
             # explicit override is used only by controlled model benchmarks.

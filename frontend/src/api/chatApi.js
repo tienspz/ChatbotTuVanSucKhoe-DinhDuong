@@ -83,10 +83,40 @@ export function safeSourceUrl(value) {
   } catch { return null; }
 }
 
+// The catalog changes slowly and the backend caches it for 30 s. Remembering it
+// in the tab avoids a second GET when React StrictMode mounts the page twice.
+const MODEL_CATALOG_TTL_MS = 30_000;
+let modelCatalogCache = null;
+let modelCatalogInFlight = null;
+
+export function resetChatModelsCache() {
+  modelCatalogCache = null;
+  modelCatalogInFlight = null;
+}
+
 export async function fetchChatModels({
   signal, fetchImpl = globalThis.fetch,
   baseUrl = import.meta.env?.VITE_API_BASE_URL || 'http://127.0.0.1:8000',
 } = {}) {
+  const useCache = fetchImpl === globalThis.fetch;
+  if (useCache && modelCatalogCache && modelCatalogCache.baseUrl === baseUrl
+    && Date.now() - modelCatalogCache.at < MODEL_CATALOG_TTL_MS) {
+    return modelCatalogCache.value;
+  }
+  if (useCache && modelCatalogInFlight && modelCatalogInFlight.baseUrl === baseUrl) {
+    return modelCatalogInFlight.promise;
+  }
+  const pending = loadChatModels({ signal, fetchImpl, baseUrl, useCache });
+  if (useCache) {
+    modelCatalogInFlight = { baseUrl, promise: pending };
+    pending.catch(() => {
+      if (modelCatalogInFlight?.promise === pending) modelCatalogInFlight = null;
+    });
+  }
+  return pending;
+}
+
+async function loadChatModels({ signal, fetchImpl, baseUrl, useCache }) {
   let response;
   try {
     response = await fetchImpl(`${baseUrl.replace(/\/+$/, '')}/api/models`, {
@@ -125,7 +155,12 @@ export async function fetchChatModels({
   if (!models.length || !models.some(item => item.id === data.default_model_id)) {
     throw new ChatApiError('Danh sách mô hình từ máy chủ không hợp lệ.');
   }
-  return { models, defaultModelId: data.default_model_id };
+  const catalog = { models, defaultModelId: data.default_model_id };
+  if (useCache) {
+    modelCatalogCache = { baseUrl, at: Date.now(), value: catalog };
+    modelCatalogInFlight = null;
+  }
+  return catalog;
 }
 
 export async function sendMessage(message, {
@@ -176,11 +211,13 @@ export async function sendMessage(message, {
       !Number.isFinite(data.response_time_ms) || data.response_time_ms < 0 || !Array.isArray(data.sources)) {
     throw new ChatApiError('Phản hồi máy chủ không hợp lệ. Vui lòng thử lại.', { requestId });
   }
-  const fields = ['document_id', 'title', 'source_url', 'provenance_type', 'publisher', 'audience', 'region', 'version', 'effective_date'];
+  const fields = ['document_id', 'title', 'source_url', 'provenance_type', 'publisher', 'issuer', 'year', 'audience', 'region', 'version', 'effective_date'];
   const sources = data.sources.map(source => {
     if (!source || typeof source !== 'object') return {};
     const clean = Object.fromEntries(fields.map(field => [field, typeof source[field] === 'string' ? source[field] : null]));
     clean.page_number = Number.isInteger(source.page_number) && source.page_number > 0 ? source.page_number : null;
+    clean.page_end = Number.isInteger(source.page_end) && source.page_end >= (clean.page_number || 0)
+      ? source.page_end : null;
     return clean;
   });
   const policyGroup = typeof data.policy_group === 'string' && data.policy_group.trim()

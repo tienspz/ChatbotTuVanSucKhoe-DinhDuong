@@ -1,0 +1,113 @@
+{
+  "ok": true,
+  "checked_at_utc": "2026-12-12T13:15:45Z",
+  "frontend_url": "http://127.0.0.1:5173",
+  "api_url": "http://127.0.0.1:8001",
+  "metrics": {
+    "first_render_ms": 5075.9,
+    "navigation": {
+      "domContentLoaded": 242,
+      "loadEvent": 244,
+      "firstContentfulPaint": 324
+    },
+    "model_label": "Gemini · gemini-3.5-flash-lite",
+    "pdf_answer_ms": 27816.3,
+    "pdf_source_count": 1,
+    "provenance_badges": [
+      "Văn bản chính thức"
+    ],
+    "follow_up_ms": 9101.6,
+    "messages_after_reload": 2,
+    "emergency_ms": 225.6,
+    "api_calls": [
+      "GET /api/conversations",
+      "GET /api/models",
+      "GET /api/chat/suggestions",
+      "GET /api/conversations",
+      "GET /api/chat/suggestions",
+      "POST /api/chat",
+      "GET /api/conversations/2511cffd-1535-4bf3-b747-1f6d9a15aac1",
+      "GET /api/conversations",
+      "POST /api/chat",
+      "GET /api/conversations",
+      "GET /api/conversations/2511cffd-1535-4bf3-b747-1f6d9a15aac1",
+      "GET /api/conversations",
+      "GET /api/models",
+      "GET /api/chat/suggestions",
+      "GET /api/conversations/2511cffd-1535-4bf3-b747-1f6d9a15aac1",
+      "GET /api/conversations",
+      "GET /api/chat/suggestions",
+      "POST /api/chat",
+      "GET /api/conversations",
+      "POST /api/chat"
+    ]
+  },
+  "checks": [
+    {
+      "name": "model catalog loaded",
+      "passed": true,
+      "detail": "Gemini · gemini-3.5-flash-lite"
+    },
+    {
+      "name": "PDF request shows immediate feedback",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "PDF answer is not empty",
+      "passed": true,
+      "detail": "Người bị tiền đái tháo đường, đái tháo đường tuýp 1 hoặc đái tháo đường tuýp 2 nên tăng lượng chất xơ nạp vào thêm 15 g "
+    },
+    {
+      "name": "PDF answer cites at least one source",
+      "passed": true,
+      "detail": "mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn."
+    },
+    {
+      "name": "PDF answer renders a source card",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "source card shows a page or page range",
+      "passed": true,
+      "detail": "1 Dietary fibre and whole grains in diabetes management: systematic review and meta-analyses ↗ (mở tab mới)  Trang 3–4 ·"
+    },
+    {
+      "name": "source card shows an official provenance badge",
+      "passed": true,
+      "detail": "['Văn bản chính thức']"
+    },
+    {
+      "name": "follow-up answer is not empty",
+      "passed": true,
+      "detail": "Người bị tiền đái tháo đường, đái tháo đường tuýp 1 hoặc tuýp 2 nên tăng lượng chất xơ nạp vào thêm 15 g mỗi ngày hoặc đ"
+    },
+    {
+      "name": "reload restores the saved conversation from SQLite",
+      "passed": true,
+      "detail": "2 -> 2"
+    },
+    {
+      "name": "emergency answer directs the user to 115",
+      "passed": true,
+      "detail": "Đây có thể là tình huống cấp cứu. Hãy gọi ngay 115 hoặc đến cơ sở y tế gần nhất; không chờ phản hồi từ chatbot.\n\nĐây là hướng dẫn khẩn cấp, không thay thế đánh "
+    },
+    {
+      "name": "emergency answer has no citation card",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "cancel stops the pending request",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no duplicate model catalog calls",
+      "passed": true,
+      "detail": "['GET /api/models', 'GET /api/models']"
+    }
+  ],
+  "console_errors": []
+}

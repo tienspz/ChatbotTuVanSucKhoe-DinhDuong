@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "linkly-ai": {
+      "type": "stdio",
+      "command": "linkly",
+      "args": [
+        "mcp",
+        "--client",
+        "vscode"
+      ]
+    }
+  }
+}

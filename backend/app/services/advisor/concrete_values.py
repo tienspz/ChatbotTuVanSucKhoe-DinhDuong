@@ -34,6 +34,47 @@ SPELLED_NUMBERS = {
 }
 COUNT_UNITS = "ngay|days?|tuan|weeks?|phut|minutes?|gio|hours?"
 
+# (value, unit) pairs keep nutrition units from being silently converted.
+VALUE_UNIT_PATTERN = re.compile(
+    r"(?<![\w.,])(\d+(?:[.,]\d+)?)\s*"
+    r"(mmol\s*/\s*l|mg\s*/\s*dl|mcg|µg|ug|mg|kg|kcal|kj|iu|g|l|ml|%|mmhg)(?![\w])",
+    re.IGNORECASE,
+)
+UNIT_ALIASES = {
+    "microgram": "mcg",
+    "µg": "mcg",
+    "ug": "mcg",
+    "mcg": "mcg",
+    "milligram": "mg",
+    "mg": "mg",
+    "gram": "g",
+    "g": "g",
+    "kilogram": "kg",
+    "kg": "kg",
+    "kilocalorie": "kcal",
+    "kcal": "kcal",
+    "kj": "kj",
+    "iu": "iu",
+    "ml": "ml",
+    "l": "l",
+    "%": "%",
+    "mmol/l": "mmol/l",
+    "mg/dl": "mg/dl",
+    "mmhg": "mmhg",
+}
+
+
+def extract_value_unit_pairs(text: str) -> set[tuple[str, str]]:
+    """Extract ``(normalized value, normalized unit)`` pairs from text."""
+    pairs: set[tuple[str, str]] = set()
+    for match in VALUE_UNIT_PATTERN.finditer(text or ""):
+        value = normalize_concrete_value(match.group(1))
+        unit_key = re.sub(r"\s+", "", match.group(2)).casefold()
+        unit = UNIT_ALIASES.get(unit_key)
+        if unit:
+            pairs.add((value, unit))
+    return pairs
+
 
 def extract_concrete_values(text: str) -> set[str]:
     values = {

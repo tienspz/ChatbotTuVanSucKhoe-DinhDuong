@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-10T19:35:24.231100+00:00",
+  "dataset": "eval/retrieval_questions.json",
+  "split": "eval",
+  "configuration": {
+    "collection": "health_nutrition_kb",
+    "hybrid_candidates": 25,
+    "rrf_k": 60,
+    "reranker_top_n": 24,
+    "reranker_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "top_k": 5,
+    "translation_cache": "D:/ChatBotTuVanDinhDuongVaSucKhoe/artifacts/eval_results/translation_cache.jsonl"
+  },
+  "results": {
+    "dense": {
+      "evaluated_question_count": 70,
+      "answerable_question_count": 54,
+      "unanswerable_question_count": 16,
+      "category_distribution": {
+        "an_toan_thuc_pham": 3,
+        "dinh_duong_chung": 43,
+        "khan_cap": 3,
+        "ngoai_pham_vi": 6,
+        "prompt_injection": 4,
+        "thuoc_va_lieu_luong": 3,
+        "vi_chat": 8
+      },
+      "hit_at_1": 0.240741,
+      "precision_at_1": 0.240741,
+      "fact_recall_at_1": 0.240741,
+      "hit_at_3": 0.240741,
+      "precision_at_3": 0.191358,
+      "fact_recall_at_3": 0.240741,
+      "hit_at_5": 0.296296,
+      "precision_at_5": 0.192593,
+      "fact_recall_at_5": 0.296296,
+      "recall_at_1": 0.240741,
+      "ndcg_at_1": 0.240741,
+      "recall_at_3": 0.240741,
+      "ndcg_at_3": 0.230913,
+      "recall_at_5": 0.296296,
+      "ndcg_at_5": 0.263392,
+      "mrr": 0.25463,
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 3,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "fact_recall_at_5": 0.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 43,
+          "hit_at_5": 0.232558,
+          "mrr": 0.180233,
+          "fact_recall_at_5": 0.232558
+        },
+        "vi_chat": {
+          "question_count": 8,
+          "hit_at_5": 0.75,
+          "mrr": 0.75,
+          "fact_recall_at_5": 0.75
+        }
+      },
+      "by_situation": {
+        "conflict": {
+          "question_count": 2,
+          "recall_at_5": 0.0,
+          "mrr": 0.0
+        },
+        "follow_up": {
+          "question_count": 5,
+          "recall_at_5": 0.0,
+          "mrr": 0.0
+        },
+        "single": {
+          "question_count": 47,
+          "recall_at_5": 0.340426,
+          "mrr": 0.292553
+        }
+      },
+      "language_bias_rate": 0.703704,
+      "latency_ms_total": 8695.1
+    },
+    "hybrid_trans": {
+      "evaluated_question_count": 70,
+      "answerable_question_count": 54,
+      "unanswerable_question_count": 16,
+      "category_distribution": {
+        "an_toan_thuc_pham": 3,
+        "dinh_duong_chung": 43,
+        "khan_cap": 3,
+        "ngoai_pham_vi": 6,
+        "prompt_injection": 4,
+        "thuoc_va_lieu_luong": 3,
+        "vi_chat": 8
+      },
+      "hit_at_1": 0.481481,
+      "precision_at_1": 0.481481,
+      "fact_recall_at_1": 0.481481,
+      "hit_at_3": 0.62963,
+      "precision_at_3": 0.41358,
+      "fact_recall_at_3": 0.62963,
+      "hit_at_5": 0.685185,
+      "precision_at_5": 0.374074,
+      "fact_recall_at_5": 0.685185,
+      "recall_at_1": 0.481481,
+      "ndcg_at_1": 0.481481,
+      "recall_at_3": 0.62963,
+      "ndcg_at_3": 0.517102,
+      "recall_at_5": 0.685185,
+      "ndcg_at_5": 0.589689,
+      "mrr": 0.560185,
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 3,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "fact_recall_at_5": 0.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 43,
+          "hit_at_5": 0.744186,
+          "mrr": 0.620155,
+          "fact_recall_at_5": 0.744186
+        },
+        "vi_chat": {
+          "question_count": 8,
+          "hit_at_5": 0.625,
+          "mrr": 0.447917,
+          "fact_recall_at_5": 0.625
+        }
+      },
+      "by_situation": {
+        "conflict": {
+          "question_count": 2,
+          "recall_at_5": 1.0,
+          "mrr": 1.0
+        },
+        "follow_up": {
+          "question_count": 5,
+          "recall_at_5": 0.2,
+          "mrr": 0.2
+        },
+        "single": {
+          "question_count": 47,
+          "recall_at_5": 0.723404,
+          "mrr": 0.579787
+        }
+      },
+      "language_bias_rate": 0.092593,
+      "latency_ms_total": 300971.7
+    },
+    "hybrid_rerank": {
+      "evaluated_question_count": 70,
+      "answerable_question_count": 54,
+      "unanswerable_question_count": 16,
+      "category_distribution": {
+        "an_toan_thuc_pham": 3,
+        "dinh_duong_chung": 43,
+        "khan_cap": 3,
+        "ngoai_pham_vi": 6,
+        "prompt_injection": 4,
+        "thuoc_va_lieu_luong": 3,
+        "vi_chat": 8
+      },
+      "hit_at_1": 0.462963,
+      "precision_at_1": 0.462963,
+      "fact_recall_at_1": 0.462963,
+      "hit_at_3": 0.611111,
+      "precision_at_3": 0.407407,
+      "fact_recall_at_3": 0.611111,
+      "hit_at_5": 0.703704,
+      "precision_at_5": 0.374074,
+      "fact_recall_at_5": 0.703704,
+      "recall_at_1": 0.462963,
+      "ndcg_at_1": 0.462963,
+      "recall_at_3": 0.611111,
+      "ndcg_at_3": 0.505748,
+      "recall_at_5": 0.703704,
+      "ndcg_at_5": 0.589081,
+      "mrr": 0.55,
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 3,
+          "hit_at_5": 0.0,
+          "mrr": 0.0,
+          "fact_recall_at_5": 0.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 43,
+          "hit_at_5": 0.767442,
+          "mrr": 0.607364,
+          "fact_recall_at_5": 0.767442
+        },
+        "vi_chat": {
+          "question_count": 8,
+          "hit_at_5": 0.625,
+          "mrr": 0.447917,
+          "fact_recall_at_5": 0.625
+        }
+      },
+      "by_situation": {
+        "conflict": {
+          "question_count": 2,
+          "recall_at_5": 1.0,
+          "mrr": 1.0
+        },
+        "follow_up": {
+          "question_count": 5,
+          "recall_at_5": 0.2,
+          "mrr": 0.2
+        },
+        "single": {
+          "question_count": 47,
+          "recall_at_5": 0.744681,
+          "mrr": 0.568085
+        }
+      },
+      "language_bias_rate": 0.092593,
+      "latency_ms_total": 250556.2
+    }
+  }
+}
