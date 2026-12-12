@@ -1,5 +1,7 @@
 """Post-generation repair: a refusal lead that is followed by a real answer."""
 
+import pytest
+
 from app.services.advisor.answer_repair import (
     extract_canonical_answer,
     repair_answer_citations,
@@ -100,6 +102,92 @@ def test_canonical_salt_answer_requires_matching_evidence() -> None:
     )
 
     assert extract_canonical_answer("Muối thì nên ăn bao nhiêu?", evidence) is None
+
+
+def test_canonical_citation_number_uses_source_groups_not_chunk_positions() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Unrelated evidence from the same source, first chunk.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="source-a",
+            title="Source A",
+            page_number=1,
+        ),
+        EvidenceItem(
+            content="Unrelated evidence from the same source, second chunk.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="source-a",
+            title="Source A",
+            page_number=1,
+        ),
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="source-b",
+            title="Source B",
+            page_number=2,
+        ),
+    )
+
+    answer = extract_canonical_answer(
+        "Giới hạn cụ thể về muối mỗi ngày là bao nhiêu?",
+        evidence,
+    )
+
+    assert answer is not None
+    assert answer.endswith("[Nguồn 2].")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Có nên giảm muối khi bị cao huyết áp?",
+        "So sánh lượng muối và natri trong chế độ ăn",
+        "Natri tối đa bao nhiêu mỗi ngày?",
+    ],
+)
+def test_canonical_salt_and_vegetable_templates_require_quantity_intent(
+    question: str,
+) -> None:
+    evidence = (
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day. Eat at least 400 g of fruits and vegetables.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="source-a",
+            title="Source A",
+            page_number=1,
+        ),
+    )
+
+    assert extract_canonical_answer(question, evidence) is None
+
+
+def test_canonical_400g_value_does_not_match_1400g() -> None:
+    evidence = (
+        EvidenceItem(
+            content="The report discusses 1400 g of vegetables.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="source-a",
+            title="Source A",
+            page_number=1,
+        ),
+    )
+
+    assert extract_canonical_answer("Nên ăn bao nhiêu g rau?", evidence) is None
+
+
+def test_canonical_salt_template_does_not_match_sodium_only_question() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="source-a",
+            title="Source A",
+            page_number=1,
+        ),
+    )
+
+    assert extract_canonical_answer("Natri có trong những thực phẩm nào?", evidence) is None
 
 
 def test_repair_answer_citations_applies_the_repair() -> None:

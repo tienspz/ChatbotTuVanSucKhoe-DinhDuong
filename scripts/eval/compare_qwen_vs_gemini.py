@@ -59,6 +59,16 @@ def summarize(answers: dict[str, Any], quality: dict[str, Any]) -> dict[str, Any
     }
 
 
+def summarize_retrieval(path: Path | None) -> dict[str, Any]:
+    if path is None or not path.is_file():
+        return {}
+    metrics = _load(path).get("metrics", {})
+    return {
+        key: metrics.get(key)
+        for key in ("recall_at_1", "recall_at_3", "recall_at_5", "mrr", "ndcg_at_5")
+    }
+
+
 def compare(
     qwen_answers: Path,
     gemini_answers: Path,
@@ -66,20 +76,23 @@ def compare(
     gemini_quality: Path,
     retrieval: Path | None,
     output: Path,
+    gemini_retrieval: Path | None = None,
 ) -> dict[str, Any]:
     qwen = summarize(_load(qwen_answers), _load(qwen_quality))
     gemini = summarize(_load(gemini_answers), _load(gemini_quality))
-    retrieval_metrics = {}
-    if retrieval is not None and retrieval.is_file():
-        metrics = _load(retrieval).get("metrics", {})
-        retrieval_metrics = {
-            key: metrics.get(key)
-            for key in ("recall_at_1", "recall_at_3", "recall_at_5", "mrr", "ndcg_at_5")
-        }
+    retrieval_by_provider = {
+        provider: metrics
+        for provider, metrics in (
+            ("qwen", summarize_retrieval(retrieval)),
+            ("gemini", summarize_retrieval(gemini_retrieval)),
+        )
+        if metrics
+    }
     artifact = {
         "schema_version": 1,
         "generated_at_utc": datetime.now(UTC).isoformat(),
-        "retrieval": retrieval_metrics,
+        "retrieval": retrieval_by_provider.get("qwen", {}),
+        "retrieval_by_provider": retrieval_by_provider,
         "models": {"qwen": qwen, "gemini": gemini},
         "manual_checks_required": [
             "Thuật ngữ tiếng Anh trong ngoặc ở lần xuất hiện đầu tiên",
@@ -123,6 +136,7 @@ def main() -> int:
         type=Path,
         default=PROJECT_ROOT / "artifacts/eval_results/retrieval_eval.json",
     )
+    parser.add_argument("--gemini-retrieval", type=Path)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     artifact = compare(
@@ -132,6 +146,7 @@ def main() -> int:
         args.gemini_quality,
         args.retrieval,
         args.output,
+        gemini_retrieval=args.gemini_retrieval,
     )
     print(json.dumps(artifact["models"], ensure_ascii=False, indent=2))
     print(f"Saved: {args.output}")

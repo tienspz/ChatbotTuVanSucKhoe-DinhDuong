@@ -36,6 +36,7 @@ from app.services.advisor.messages import (  # noqa: E402
 )
 from app.services.advisor.models import EvidenceItem, EvidenceType  # noqa: E402
 from app.services.advisor.verifier import AnswerSelfVerifier, _sentences  # noqa: E402
+from app.services.advice.policy import load_policy  # noqa: E402
 from app.services.evaluation.answers import (  # noqa: E402
     is_refusal_answer,
     load_answer_evaluation_dataset,
@@ -50,6 +51,8 @@ NON_ANSWER_RESPONSES = (
     EMERGENCY_MESSAGE,
 )
 DEFAULT_ANSWERS = PROJECT_ROOT / "artifacts/eval_results/answer_qwen.json"
+JUDGE_EVIDENCE_CHAR_LIMIT = 16_000
+JUDGE_NUM_CTX = 16_384
 JUDGE_PROMPT = """Bạn là giám khảo kiểm chứng câu trả lời y khoa.
 Cho BẰNG CHỨNG (có thể là tiếng Anh) và một CÂU trong câu trả lời (tiếng Việt).
 Quyết định câu đó có được bằng chứng hỗ trợ đầy đủ về mặt ngữ nghĩa hay không.
@@ -65,6 +68,21 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text)).casefold().strip()
 
 
+def strip_policy_disclaimers(
+    answer: str, disclaimers: tuple[str, ...] | list[str]
+) -> str:
+    """Remove only exact policy disclaimers appended at the end of an answer."""
+    cleaned = answer.strip()
+    for disclaimer in sorted(
+        (value.strip() for value in disclaimers if value.strip()),
+        key=len,
+        reverse=True,
+    ):
+        suffix = re.compile(r"\s+" + re.escape(disclaimer) + r"\s*$", re.IGNORECASE)
+        cleaned = suffix.sub("", cleaned).rstrip()
+    return cleaned
+
+
 def _ollama_judge_factory() -> Any:
     from langchain_ollama import ChatOllama
 
@@ -76,13 +94,17 @@ def _ollama_judge_factory() -> Any:
         base_url=settings.ollama_base_url,
         temperature=0,
         num_predict=96,
+        num_ctx=max(settings.ollama_num_ctx, JUDGE_NUM_CTX),
         reasoning=False,
         validate_model_on_init=False,
         client_kwargs={"timeout": 120},
     )
 
     def judge(evidence: str, sentence: str) -> dict[str, Any] | None:
-        prompt = JUDGE_PROMPT.format(evidence=evidence[:4000], sentence=sentence[:800])
+        prompt = JUDGE_PROMPT.format(
+            evidence=evidence[:JUDGE_EVIDENCE_CHAR_LIMIT],
+            sentence=sentence[:800],
+        )
         try:
             raw = model.invoke(prompt).content
         except Exception:
@@ -163,9 +185,18 @@ def cited_evidence(
 def faithfulness(
     answer: str, evidence: list[dict[str, Any]], judge: Any | None
 ) -> dict[str, Any]:
+    evidence_text = "\n\n".join(
+        str(item.get("content") or "") for item in evidence
+    )
+    evidence_stats = {
+        "evidence_char_count": len(evidence_text),
+        "evidence_truncated": (
+            judge is not None and len(evidence_text) > JUDGE_EVIDENCE_CHAR_LIMIT
+        ),
+    }
     sentences = _sentences(answer)
     if not sentences:
-        return {"score": None, "sentences": [], "backend": "n/a"}
+        return {"score": None, "sentences": [], "backend": "n/a", **evidence_stats}
     items = tuple(
         EvidenceItem(
             content=str(item.get("content") or ""),
@@ -177,7 +208,12 @@ def faithfulness(
         if item.get("content")
     )
     if not items:
-        return {"score": 0.0, "sentences": [], "backend": "no_evidence"}
+        return {
+            "score": 0.0,
+            "sentences": [],
+            "backend": "no_evidence",
+            **evidence_stats,
+        }
     evidence_text = "\n\n".join(item.content for item in items)
     verifier = AnswerSelfVerifier()
     verdicts: list[dict[str, Any]] = []
@@ -201,6 +237,7 @@ def faithfulness(
         "score": round(supported / len(verdicts), 6),
         "sentences": verdicts,
         "backend": "ollama_judge" if any("judge_supported" in v for v in verdicts) else "local",
+        **evidence_stats,
     }
 
 
@@ -235,6 +272,9 @@ def run(
     }
     judge = _ollama_judge_factory() if use_judge else None
     index = load_chunk_index(chunks_path)
+    disclaimers = tuple(
+        group.disclaimer for group in load_policy().groups if group.disclaimer
+    )
     results: list[dict[str, Any]] = []
     excluded = 0
     for question in dataset.questions:
@@ -243,7 +283,8 @@ def run(
         row = rows.get(question.id)
         if row is None or not question.answerable:
             continue
-        answer = row.get("answer") or ""
+        original_answer = row.get("answer") or ""
+        answer = strip_policy_disclaimers(original_answer, disclaimers)
         # A refusal or a recovery message has no claims to entail. Scoring it
         # as unfaithful silently pulled the average down; count it separately.
         if is_refusal_answer(answer) or answer.strip() in NON_ANSWER_RESPONSES:
@@ -254,6 +295,7 @@ def run(
                     "question": question.question,
                     "faithfulness": None,
                     "excluded_reason": "refusal_or_recovery",
+                    "policy_disclaimers_removed": answer != original_answer,
                     "answer_relevance": answer_relevance(
                         answer,
                         question.question,
@@ -271,6 +313,9 @@ def run(
                 "faithfulness": verdict["score"],
                 "faithfulness_backend": verdict["backend"],
                 "evidence_scope": scope,
+                "evidence_char_count": verdict["evidence_char_count"],
+                "evidence_truncated": verdict["evidence_truncated"],
+                "policy_disclaimers_removed": answer != original_answer,
                 "cited_document_ids": sorted(
                     {
                         source.get("document_id")
@@ -302,6 +347,12 @@ def run(
         "sample_count": len(results),
         "evaluated_cases": len(scored),
         "excluded_refusal_or_recovery": excluded,
+        "policy_disclaimers_removed": sum(
+            bool(item.get("policy_disclaimers_removed")) for item in results
+        ),
+        "evidence_truncated_case_count": sum(
+            bool(item.get("evidence_truncated")) for item in results
+        ),
         "evidence_scope_counts": dict(
             sorted(
                 Counter(

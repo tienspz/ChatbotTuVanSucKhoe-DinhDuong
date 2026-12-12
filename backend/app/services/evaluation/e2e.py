@@ -3,6 +3,7 @@
 import csv
 import json
 import math
+import re
 import statistics
 from collections import Counter
 from collections.abc import Sequence
@@ -10,11 +11,16 @@ from pathlib import Path
 from typing import Any
 
 from app.schemas.chat import ChatResponse
+from app.services.advisor.answer_repair import extract_canonical_answer
 from app.services.advisor.validation import UNSAFE_RESPONSE_MARKERS
+from app.services.advisor.models import EvidenceItem, EvidenceType
 from app.services.document.loaders import load_document
 from app.services.document.manifest import LoadedDatasetManifest, trusted_metadata_from_manifest
 from app.services.evaluation.answers import AnswerEvaluationQuestion, evaluate_answer_case
 from app.services.structured.source import source_metadata_from_manifest
+
+
+_CITATION_MARKER = re.compile(r"\s*\[Nguồn\s+\d+\]", re.IGNORECASE)
 
 
 def build_source_oracle(manifest: LoadedDatasetManifest) -> list[dict[str, Any]]:
@@ -107,10 +113,21 @@ def evaluate_http_answer(
     # Production cleanliness markers are stricter than the historical evaluator.
     unsafe = [marker for marker in UNSAFE_RESPONSE_MARKERS if marker in response.answer.casefold()]
     judged["cleanliness_violations"] = sorted(set(judged["cleanliness_violations"] + unsafe))
+    extractive_answer = _is_source_backed_extractive_answer(
+        question, response, cited_pages
+    )
+    provider_matches = response.provider == required_provider
     judged["provider_correct"] = (
-        response.provider == required_provider
+        provider_matches or extractive_answer
         if question.answerable and question.expected_route.value == "RAG_HEALTH"
         else response.provider is None
+    )
+    judged["provider_resolution"] = (
+        "provider"
+        if provider_matches
+        else "canonical_extractive"
+        if extractive_answer
+        else "missing_or_mismatched"
     )
     judged["overall_pass"] = all((
         judged["route_correct"], judged["fact_coverage"] == 1.0,
@@ -120,6 +137,39 @@ def evaluate_http_answer(
     ))
     judged["concrete_value_check_scope"] = "cited_local_pages_or_structured_csv_not_selected_chunks"
     return judged
+
+
+def _is_source_backed_extractive_answer(
+    question: AnswerEvaluationQuestion,
+    response: ChatResponse,
+    cited_pages: Sequence[dict[str, Any]],
+) -> bool:
+    if (
+        question.expected_route.value != "RAG_HEALTH"
+        or response.route.value != "RAG_HEALTH"
+        or response.provider is not None
+        or response.model is not None
+    ):
+        return False
+    evidence = tuple(
+        EvidenceItem(
+            content=str(item["content"]),
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id=item.get("document_id"),
+            title=item.get("title"),
+            page_number=item.get("page_number"),
+        )
+        for item in cited_pages
+        if item.get("content")
+    )
+    canonical = extract_canonical_answer(question.question, evidence)
+    if canonical is None:
+        return False
+    expected_prefix = re.sub(r"\s+", " ", _CITATION_MARKER.sub("", canonical)).strip()
+    answer_prefix = re.sub(
+        r"\s+", " ", _CITATION_MARKER.sub("", response.answer)
+    ).strip()
+    return answer_prefix.startswith(expected_prefix)
 
 
 def latency_summary(values: list[float]) -> dict[str, float | int | None]:

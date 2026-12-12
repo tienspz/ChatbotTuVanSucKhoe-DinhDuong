@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-12T17:32:28.184225+00:00",
+  "retrieval": {
+    "recall_at_1": 0.537037,
+    "recall_at_3": 0.740741,
+    "recall_at_5": 0.851852,
+    "mrr": 0.656481,
+    "ndcg_at_5": 0.711465
+  },
+  "retrieval_by_provider": {
+    "qwen": {
+      "recall_at_1": 0.537037,
+      "recall_at_3": 0.740741,
+      "recall_at_5": 0.851852,
+      "mrr": 0.656481,
+      "ndcg_at_5": 0.711465
+    },
+    "gemini": {
+      "recall_at_1": 0.277778,
+      "recall_at_3": 0.425926,
+      "recall_at_5": 0.537037,
+      "mrr": 0.373765,
+      "ndcg_at_5": 0.415392
+    }
+  },
+  "models": {
+    "qwen": {
+      "model": "qwen3:4b-instruct",
+      "provider": "ollama",
+      "faithfulness": 0.747619,
+      "answer_relevance": 0.25636,
+      "quality_backend": "ollama_judge",
+      "citation_accuracy": 0.444444,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.666667,
+      "citation_page_match_rate": 0.666667,
+      "citation_contract_valid_rate": null,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.4,
+      "rag_required_fact_coverage": 0.088235,
+      "hallucination_rate": 0.0,
+      "average_latency_ms": 7509.547,
+      "p95_latency_ms": 23490.264
+    },
+    "gemini": {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "gemini",
+      "faithfulness": 0.85,
+      "answer_relevance": 0.364625,
+      "quality_backend": "ollama_judge",
+      "citation_accuracy": 0.583333,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.75,
+      "citation_page_match_rate": 0.777778,
+      "citation_contract_valid_rate": null,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.6,
+      "rag_required_fact_coverage": 0.235294,
+      "hallucination_rate": 0.0,
+      "average_latency_ms": 4716.959,
+      "p95_latency_ms": 8208.633
+    }
+  },
+  "manual_checks_required": [
+    "Thuật ngữ tiếng Anh trong ngoặc ở lần xuất hiện đầu tiên",
+    "Số liệu và đơn vị đo (mg/mcg/IU/kcal) phải khớp nguồn",
+    "Độ trôi chảy tiếng Việt trên 5 câu trả lời mẫu mỗi model"
+  ],
+  "warning": "Chỉ số chỉ hợp lệ khi mỗi provider được đánh giá trên cùng tập eval và cùng snapshot Chroma; không so sánh artifact của các lần index khác nhau."
+}

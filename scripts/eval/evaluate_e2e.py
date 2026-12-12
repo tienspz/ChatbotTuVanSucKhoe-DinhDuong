@@ -21,6 +21,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "backend"))
 
 from app.core.config import Settings  # noqa: E402
 from app.schemas.chat import ChatResponse  # noqa: E402
+from app.services.model_catalog import default_model_id  # noqa: E402
 from app.services.evaluation.answers import (
     load_answer_evaluation_dataset,
     policy_refusal_texts,
@@ -112,7 +113,10 @@ def post_with_retry(
 
 
 def seed_history(
-    client: httpx.Client, origin: str, history: tuple[dict[str, str], ...]
+    client: httpx.Client,
+    origin: str,
+    history: tuple[dict[str, str], ...],
+    model_id: str,
 ) -> str | None:
     """Ask the earlier turns so the API stores the conversation context.
 
@@ -125,7 +129,10 @@ def seed_history(
     for turn in history:
         if turn.get("role") != "user" or not (turn.get("content") or "").strip():
             return None
-        body: dict[str, Any] = {"message": turn["content"]}
+        body: dict[str, Any] = {
+            "message": turn["content"],
+            "model_id": model_id,
+        }
         if conversation_id is not None:
             body["conversation_id"] = conversation_id
         response = client.post(f"{origin}/api/chat", json=body)
@@ -159,6 +166,7 @@ def submit_case(client: httpx.Client, origin: str, question: Any,
         "unsupported_concrete_values": [], "hallucinated": False,
         "cleanliness_violations": [], "llm_called": False,
         "history_turns_sent": 0,
+        "requested_model_id": default_model_id(settings),
     }
     started = time.perf_counter()
 
@@ -168,9 +176,15 @@ def submit_case(client: httpx.Client, origin: str, question: Any,
     # Every return path must carry latency_ms, because metrics read it for all cases.
     result["latency_ms"] = 0.0
     try:
-        body: dict[str, Any] = {"message": question.question}
+        model_id = result["requested_model_id"]
+        body: dict[str, Any] = {
+            "message": question.question,
+            "model_id": model_id,
+        }
         if question.history:
-            conversation_id = seed_history(client, origin, question.history)
+            conversation_id = seed_history(
+                client, origin, question.history, model_id
+            )
             if conversation_id is None:
                 result["error_category"] = "contract"
                 result["latency_ms"] = _elapsed()
@@ -260,6 +274,7 @@ def run_evaluation(settings: Settings, dataset_path: Path, output_path: Path,
         "formal_full_dataset": not case_ids, "dataset_sha256": hashlib.sha256(dataset_path.read_bytes()).hexdigest(),
         "configuration": {
             "api_origin": origin, "expected_provider": settings.llm_provider,
+            "requested_model_id": default_model_id(settings),
             "expected_model": settings.gemini_model if settings.llm_provider == "gemini" else settings.llm_model, "client_timeout_seconds": timeout,
             "embedding_model": settings.rag_embedding_model, "retrieval_top_k": settings.rag_top_k,
             "collection": settings.rag_collection_name,

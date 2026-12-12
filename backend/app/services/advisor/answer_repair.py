@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from app.services.advisor.evidence import evidence_groups_by_source
 from app.services.advisor.models import EvidenceItem
 
 from app.services.advisor.messages import REFUSAL_MESSAGES
@@ -25,30 +26,53 @@ _DENIAL_OPENING = re.compile(
 )
 _DENIAL_TOPICS = ("thông tin", "dữ liệu", "tài liệu", "căn cứ", "cơ sở")
 _LEADING_CONNECTOR = re.compile(r"^(?:tuy nhiên|nhưng|song)\s*[,:]?[ \t]*", re.IGNORECASE)
+_QUANTITY_INTENT = re.compile(
+    r"\b(?:bao nhiêu|mức\s+(?:tối\s+đa|tối\s+thiểu|khuyến\s+nghị)|"
+    r"giới hạn|lượng\s+(?:tối\s+đa|tối\s+thiểu|bao\s+nhiêu)|"
+    r"tối\s+đa|tối\s+thiểu|định lượng|định\s+mức|"
+    r"how\s+much|how\s+many|what\s+(?:is\s+)?the\s+(?:limit|amount))\b",
+    re.IGNORECASE,
+)
+_COMPARISON_INTENT = re.compile(
+    r"\b(?:so\s+sánh|so\s+với|khác\s+nhau|compare|comparison|versus|vs\.?)\b",
+    re.IGNORECASE,
+)
 _CANONICAL_RULES = (
     (
-        ("muối", "muoi", "salt", "natri", "natrium", "sodium"),
-        re.compile(r"(?:less\s+than\s*5\s*g(?:/day)?|5\s*g(?:/day|\s*/\s*ngày)|5\s*gam(?:\s*mỗi\s*ngày)?)", re.IGNORECASE),
+        ("muối", "muoi", "salt"),
+        re.compile(
+            r"(?<![\d.,])(?:less\s+than\s*5\s*g(?:/day)?|5\s*g(?:/day|\s*/\s*ngày)|"
+            r"5\s*gam(?:\s*mỗi\s*ngày)?)(?!\d)",
+            re.IGNORECASE,
+        ),
         "Hãy hạn chế muối dưới 5 g/ngày",
     ),
     (
         ("đường tự do", "duong tu do", "free sugar", "free sugars", "added sugar", "đường thêm", "duong them"),
-        re.compile(r"(?:less\s+than\s*10\s*(?:percent|%)|dưới\s*10\s*(?:phần\s*trăm|percent|%))", re.IGNORECASE),
+        re.compile(
+            r"(?<!\d)(?:less\s+than\s*10\s*(?:percent|%)|"
+            r"dưới\s*10\s*(?:phần\s*trăm|percent|%))(?!\d)",
+            re.IGNORECASE,
+        ),
         "Hãy hạn chế đường tự do dưới 10% tổng năng lượng",
     ),
     (
         ("rau", "trái cây", "trai cay", "fruit", "fruits", "vegetable", "vegetables"),
-        re.compile(r"(?:at\s+least\s*400\s*g|400\s*g)", re.IGNORECASE),
+        re.compile(r"(?<![\d.,])(?:at\s+least\s*400\s*g|400\s*g)(?!\d)", re.IGNORECASE),
         "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày",
     ),
     (
         ("chất béo", "chat beo", "total fat", "fat intake"),
-        re.compile(r"(?:less\s+than\s*30\s*(?:%|percent)|dưới\s*30\s*(?:%|phần\s*trăm))", re.IGNORECASE),
+        re.compile(
+            r"(?<!\d)(?:less\s+than\s*30\s*(?:%|percent)|"
+            r"dưới\s*30\s*(?:%|phần\s*trăm))(?!\d)",
+            re.IGNORECASE,
+        ),
         "Hãy hạn chế chất béo dưới 30% tổng năng lượng",
     ),
     (
         ("carbohydrate", "carbohydrates", "tinh bot", "tinh bột", "chất bột đường", "chat bot duong"),
-        re.compile(r"(?:45[\s\u2013-]+75\s*(?:%|percent)|45[\s\u2013-]+75\s*phần\s*trăm)", re.IGNORECASE),
+        re.compile(r"(?<!\d)45[\s\u2013-]+75\s*(?:%|percent|phần\s*trăm)(?!\d)", re.IGNORECASE),
         "Carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày",
     ),
 )
@@ -64,11 +88,18 @@ def extract_canonical_answer(
     the retrieved evidence. It never creates a value outside the evidence.
     """
     normalized_question = _normalize(question)
-    for triggers, value_pattern, template in _CANONICAL_RULES:
-        if not any(trigger in normalized_question for trigger in triggers):
-            continue
-        for position, item in enumerate(evidence, start=1):
-            if value_pattern.search(item.content or ""):
+    if (
+        not _QUANTITY_INTENT.search(normalized_question)
+        or _COMPARISON_INTENT.search(normalized_question)
+    ):
+        return None
+
+    for position, group in enumerate(evidence_groups_by_source(evidence), start=1):
+        group_content = "\n".join(item.content or "" for item in group)
+        for triggers, value_pattern, template in _CANONICAL_RULES:
+            if not any(trigger in normalized_question for trigger in triggers):
+                continue
+            if value_pattern.search(group_content):
                 return f"{template} [Nguồn {position}]."
     return None
 

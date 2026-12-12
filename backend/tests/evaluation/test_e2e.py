@@ -2,6 +2,7 @@
 
 import sys
 from collections import Counter
+import json
 from pathlib import Path
 
 import httpx
@@ -13,6 +14,7 @@ from scripts.eval import evaluate_e2e
 from app.core.config import Settings
 from app.schemas.chat import ChatResponse
 from app.services.advisor.messages import INSUFFICIENT_EVIDENCE_MESSAGE
+from app.services.advisor.models import EvidenceItem, EvidenceType
 from app.services.evaluation.answers import AnswerEvaluationQuestion, load_answer_evaluation_dataset
 from app.services.evaluation.e2e import calculate_e2e_metrics, evaluate_http_answer, latency_summary
 
@@ -124,6 +126,46 @@ def test_rag_answer_requires_configured_provider():
     assert not result["overall_pass"]
 
 
+def test_exact_source_backed_extractive_rag_answer_accepts_null_provider():
+    rag_question = question(
+        id="extractive-salt",
+        category="dinh_duong_co_ban",
+        question="Giới hạn cụ thể về muối mỗi ngày là bao nhiêu?",
+        expected_route="RAG_HEALTH",
+        expected_facts=[dict(fact="5 g/ngày", acceptable_phrases=["5 g/ngày"])],
+        expected_source_document="nutrition-basics",
+        expected_provenance="derived_from_official_web",
+        notes="Canonical source-backed answer",
+    )
+    extractive_source = {
+        **RAG_SOURCE,
+        "document_id": "nutrition-basics",
+        "page_number": 1,
+    }
+    parsed = ChatResponse.model_validate(
+        response(
+            answer="Hãy hạn chế muối dưới 5 g/ngày [Nguồn 1].",
+            route="RAG_HEALTH",
+            sources=[extractive_source],
+            provider=None,
+            model=None,
+        )
+    )
+    oracle = [
+        {
+            **extractive_source,
+            "content": "Keep salt intake to less than 5 g/day.",
+        }
+    ]
+
+    result = evaluate_http_answer(
+        rag_question, parsed, oracle, latency_ms=1, required_provider="gemini"
+    )
+
+    assert result["provider_correct"]
+    assert result["overall_pass"]
+
+
 def test_refusal_is_not_faked_by_http_errors():
     q = question(expected_route="RAG_HEALTH", answerable=False, expected_refusal=True,
                  expected_facts=[], expected_source_document=None,
@@ -162,7 +204,7 @@ def test_http_submit_attests_observed_provider_and_model():
     assert result["model"] == "qwen3:4b-instruct"
 
 
-def test_tcp_client_submits_only_message_and_preserves_header():
+def test_tcp_client_sends_explicit_model_id_and_preserves_header():
     observed = []
     def handler(request):
         observed.append(request)
@@ -170,9 +212,47 @@ def test_tcp_client_submits_only_message_and_preserves_header():
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         result = evaluate_e2e.submit_case(client, "http://127.0.0.1:8000", question(), ORACLE, settings())
     assert observed[0].url.path == "/api/chat"
-    assert observed[0].content.decode() == '{"message":"100 g gạo tẻ cung cấp bao nhiêu năng lượng?"}'
+    assert json.loads(observed[0].content) == {
+        "message": "100 g gạo tẻ cung cấp bao nhiêu năng lượng?",
+        "model_id": "gemini:gemini-3.1-flash-lite",
+    }
     assert result["request_id"] == "3812a519-0131-40ec-a822-a41c908f922f"
     assert result["overall_pass"]
+
+
+def test_e2e_sends_same_explicit_model_id_to_history_and_final_question():
+    observed = []
+    conversation_id = "8eeab8a6-373c-4c12-8d37-2fd6ff7c909c"
+
+    def handler(request):
+        observed.append(json.loads(request.content))
+        payload = response(conversation_id=conversation_id)
+        return httpx.Response(
+            200,
+            json=payload,
+            headers={"X-Request-ID": "3812a519-0131-40ec-a822-a41c908f922f"},
+        )
+
+    rag_question = question(
+        expected_route="RAG_HEALTH",
+        expected_source_document="nutrition-basics",
+        expected_provenance="derived_from_official_web",
+        history=({"role": "user", "content": "Tôi muốn biết về chất đạm."},),
+    )
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        evaluate_e2e.submit_case(
+            client,
+            "http://127.0.0.1:8000",
+            rag_question,
+            RAG_ORACLE,
+            settings(llm_provider="ollama", llm_model="qwen3:4b-instruct"),
+        )
+
+    assert len(observed) == 2
+    assert [payload["model_id"] for payload in observed] == [
+        "ollama:qwen3:4b-instruct",
+        "ollama:qwen3:4b-instruct",
+    ]
 
 
 @pytest.mark.parametrize("payload", [response(answer="test-secret-not-real"),
