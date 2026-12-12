@@ -1,5 +1,15 @@
 # Kế hoạch Đóng mốc Tuần 14 (Rework Loop & Bottleneck Hunter)
 
+## Bổ sung xác nhận P1 và chẩn đoán P2 — 2026-12-13
+
+- Môi trường đo: Python 3.12.13; Ollama 0.40.21 / `qwen3:4b-instruct`; Gemini `gemini-3.5-flash-lite`. TASKS trước đây ghi Gemini 3.1; đã đồng bộ tài liệu, không đổi runtime model.
+- Artifact retrieval P1 cho thấy Qwen `46/54 = 85,19%`, Gemini `29/54 = 53,70%`. Có **19** câu Gemini miss/Qwen hit và **2** câu theo chiều ngược lại; mức chênh tổng là 17 câu. Vì vậy “17 câu Gemini miss/Qwen hit” là sai nếu hiểu là số ca bất đồng thô.
+- Faithfulness P1 chấm 12/34 câu trả lời Qwen (**độ phủ 35,29%**) và 20/34 Gemini (**độ phủ 58,82%**); điểm lần lượt 74,76% và 85,00%. Refusal Accuracy lần lượt 16/40 (40%) và 24/40 (60%).
+- `task16_retrieval_*_p1.json` lưu truy vấn trước dịch (sau rewrite), kết quả top-5 và cấu hình model embedding/collection, nhưng **không lưu bản dịch truy vấn, nhánh expansion thực tế hoặc cờ reranker theo từng run**. Không thể quy nguyên nhân 19 ca cho dịch/BM25/E5 hay cấu hình chỉ từ artifact hiện có.
+- `diagnose_case.py` chạy đủ 22 ca Qwen. Trong lần tái hiện P2, 21 ca vượt sufficiency bằng hỗ trợ từ vựng/ngữ nghĩa; `ans-025` vẫn bị `insufficient_evidence_support` dù trang gold có trong top-5. Đây là tái hiện hiện tại, không thay thế kết quả P1. Gemini bị HTTP 429 ngay ca đầu; per-case diagnostic Gemini **CHƯA ĐO**.
+- Đo lại riêng `e2e-019`, `e2e-025`, `e2e-027` lưu tại `artifacts/eval_results/task17_e2e_gemini_retry3_p2.json`: `e2e-019` vẫn 429 sau 2 retry/120 giây; `e2e-025` và `e2e-027` HTTP 200 nhưng đều false refusal; chỉ `e2e-027` attested provider/model. Không gộp vào artifact 30 ca P1.
+- Gold review đề xuất 40 answer + 30 E2E nằm ở `gold_review.md`; chưa sửa `eval/`. Đề xuất loại/sửa chỉ được áp dụng sau khi người dùng duyệt.
+
 ## Checkpoint 2026-12-12 sau TASK-016/TASK-017 implementation
 
 ### TASK-016 — trí triển khai và số đo cuối hiện trạng

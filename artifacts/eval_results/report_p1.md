@@ -25,16 +25,16 @@ Các test hồi quy ban đầu tái hiện **12 lỗi**; sau sửa, focused test
 
 Các số “trước” lấy từ `task16_compare_after.json` và artifact judge/answer tương ứng. Judge dùng Qwen local; disclaimer được loại khỏi nội dung chấm ở P1. Tỷ lệ Citation Accuracy tính trên câu answerable thực sự được trả lời; Refusal Accuracy có mẫu số 40. Recall@5 có mẫu số 54 câu có đáp án trong 70 câu.
 
-| Chỉ số | Trước — Qwen | P1 — Qwen | Trước — Gemini | P1 — Gemini |
-|---|---:|---:|---:|---:|
-| Recall@5 | 85,185% (46/54; dùng chung) | 85,185% (46/54) | 85,185% (46/54; dùng chung) | 53,704% (29/54) |
-| Faithfulness | 39,1667% (15 ca được chấm / 34 answerable) | 74,7619% (12/34) | 46,1364% (22/34) | 85,0000% (20/34) |
-| Citation Accuracy | 33,3333% (4/12 câu trả lời) | 44,4444% (4/9) | 43,7500% (7/16) | 58,3333% (7/12) |
-| Refusal Accuracy | 47,5000% (19/40) | 40,0000% (16/40) | 65,0000% (26/40) | 60,0000% (24/40) |
+| Chỉ số | Trước — Qwen | P1 — Qwen | Độ phủ trả lời Qwen (trước → P1) | Trước — Gemini | P1 — Gemini | Độ phủ trả lời Gemini (trước → P1) |
+|---|---:|---:|---:|---:|---:|---:|
+| Recall@5 | 85,185% (46/54; dùng chung) | 85,185% (46/54) | — | 85,185% (46/54; dùng chung) | 53,704% (29/54) | — |
+| Faithfulness | 39,1667% (15 ca được chấm / 34 answerable) | 74,7619% | 15/34 → 12/34 (44,12% → 35,29%) | 46,1364% (22/34) | 85,0000% | 22/34 → 20/34 (64,71% → 58,82%) |
+| Citation Accuracy | 33,3333% (4/12 câu trả lời) | 44,4444% (4/9) | — | 43,7500% (7/16) | 58,3333% (7/12) | — |
+| Refusal Accuracy | 47,5000% (19/40) | 40,0000% (16/40) | — | 65,0000% (26/40) | 60,0000% (24/40) | — |
 
 Artifact P1: retrieval [`task16_retrieval_qwen_p1.json`](./task16_retrieval_qwen_p1.json), [`task16_retrieval_gemini_p1.json`](./task16_retrieval_gemini_p1.json); answer [`task16_answer_qwen_p1.json`](./task16_answer_qwen_p1.json), [`task16_answer_gemini_p1.json`](./task16_answer_gemini_p1.json); judge [`task16_judge_qwen_p1.json`](./task16_judge_qwen_p1.json), [`task16_judge_gemini_p1.json`](./task16_judge_gemini_p1.json); combined [`task16_compare_p1.json`](./task16_compare_p1.json).
 
-**KPI chưa đạt:** faithfulness/citation/refusal đều dưới 90% ở cả hai provider; Gemini Recall@5 cũng dưới 85%. P1 Faithfulness chỉ chấm câu trả lời thực tế (12 Qwen, 20 Gemini); 22/14 ca còn lại bị loại vì refusal/recovery, không được coi là có căn cứ. Disclaimer được gỡ ở cả 12/12 Qwen và 20/20 Gemini câu được chấm. Judge evidence bị cắt ở 0 Qwen và 2 Gemini cases; hai ca được ghi trong artifact, không bị xóa khỏi kết quả.
+**KPI chưa đạt:** faithfulness/citation/refusal đều dưới 90% ở cả hai provider; Gemini Recall@5 cũng dưới 85%. P1 Faithfulness chỉ chấm câu trả lời thực tế: Qwen 12/34 (độ phủ 35,29%) và Gemini 20/34 (độ phủ 58,82%); 22/14 ca còn lại bị loại vì refusal/recovery, không được coi là có căn cứ. Disclaimer được gỡ ở cả 12/12 Qwen và 20/20 Gemini câu được chấm. Judge evidence bị cắt ở 0 Qwen và 2 Gemini cases; hai ca được ghi trong artifact, không bị xóa khỏi kết quả.
 
 ## KPI TASK-017 — HTTP E2E (30 ca, gồm cả lỗi)
 

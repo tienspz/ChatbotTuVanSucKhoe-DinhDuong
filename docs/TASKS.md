@@ -5,6 +5,7 @@ Tài liệu này chia nhỏ lộ trình nâng cấp từ hiện trạng ([AUDIT.
 > **Phạm vi bàn giao cho Agent AI implement (đạt đến hết Tuần 14):**
 > - **Mục tiêu bắt buộc:** Hoàn thành tuần tự **`TASK-001` → `TASK-017`** (Giai đoạn 1 đến Giai đoạn 4), đạt toàn bộ kiểm thử tự động (`pytest` + `frontend` + Playwright E2E) và xuất số liệu thực đo lưu trong `artifacts/eval_results/` (đối chiếu 4 chỉ tiêu Tuần 13–14).
 > - **Ngoài phạm vi Tuần 14 (để sang Tuần 15):** **`TASK-018`** (Giai đoạn 5 — tài liệu cài đặt `INSTALL_AND_RUN.md`, kịch bản demo `DEMO_SCRIPT.md`, báo cáo tổng kết cuối kỳ `EVALUATION_REPORT.md`).
+> - **Model Gemini đo thực tế:** `gemini-3.5-flash-lite` theo cấu hình/artifact P1–P2; tên `gemini-3.1-flash-lite` trong nội dung task cũ là sai lệch tài liệu, không phải yêu cầu đổi model đang chạy.
 
 **Thứ tự bắt buộc:**
 1. **Giai đoạn 1 (Tuần 13–14 / Baseline):** Bộ kiểm thử & Đo Baseline trước (`TASK-001` – `TASK-004`).
@@ -52,7 +53,7 @@ Tài liệu này chia nhỏ lộ trình nâng cấp từ hiện trạng ([AUDIT.
 - **REQ liên quan:** `REQ-020`, `REQ-021`
 - **File cần sửa / tạo:**
   - Sửa `scripts/eval/evaluate_answers.py` (dùng `ChatApplicationService` / `RagKnowledgeSearchService` thay cho `OllamaEmbeddingService` & `health-nutrition-vn.json` legacy; hỗ trợ truyền `history` cho câu hỏi nối tiếp)
-  - Sửa `scripts/eval/evaluate_e2e.py` (tạo oracle từ `artifacts/vector_store/processed/chunks.jsonl` hoặc PDF trong `data/` thay cho `manifest.json` legacy; hỗ trợ chọn cả `ollama` và `gemini` thay vì chỉ cứng `gemini-3.1-flash-lite`)
+  - Sửa `scripts/eval/evaluate_e2e.py` (tạo oracle từ `artifacts/vector_store/processed/chunks.jsonl` hoặc PDF trong `data/` thay cho `manifest.json` legacy; hỗ trợ chọn cả `ollama` và `gemini` thay vì chỉ cứng `gemini-3.5-flash-lite`)
   - Sửa `scripts/demo/demo_preflight.py` và test tương ứng trong `backend/tests/evaluation/test_e2e.py::test_preflight_has_no_inference_requests_or_key_output` (kiểm tra `health_nutrition_kb` + `intfloat/multilingual-e5-base` + `data/` thay cho `health-nutrition-vn.json`, `qwen3-embedding:0.6b` và `chroma_persist_directory` legacy)
 - **Phụ thuộc:** `TASK-001`, `TASK-002`
 - **Cách test:**
@@ -247,7 +248,7 @@ Tài liệu này chia nhỏ lộ trình nâng cấp từ hiện trạng ([AUDIT.
 - **REQ liên quan:** `REQ-020`
 - **File cần sửa / tạo:**
   - Cập nhật `requirements.txt` (thêm thư viện đánh giá `ragas` hoặc `deepeval` đã chọn — hiện chưa cài trong `.venv`)
-  - Tạo `scripts/eval/evaluate_ragas_deepeval.py` (đo `Faithfulness`, `Answer Relevance` trên tập `eval/` cho cả `ollama:qwen3:4b-instruct` và `gemini:gemini-3.1-flash-lite`)
+  - Tạo `scripts/eval/evaluate_ragas_deepeval.py` (đo `Faithfulness`, `Answer Relevance` trên tập `eval/` cho cả `ollama:qwen3:4b-instruct` và `gemini:gemini-3.5-flash-lite`)
   - Tạo `scripts/eval/compare_qwen_vs_gemini.py` (xuất bảng so sánh độ trễ, `Recall@5`, `MRR`, `nDCG@5`, `Faithfulness`, `Citation Accuracy`, `Refusal Accuracy` và danh sách mẫu kiểm tra thủ công thuật ngữ/số liệu/đơn vị)
 - **Phụ thuộc:** `TASK-015`
 - **Cách test:**
@@ -394,4 +395,3 @@ Artifact: `artifacts/eval_results/e2e_qwen_retrieval_fix_13.json`.
 1. Curate 10 ca có ground truth sai (`002/037/038/005/010/014/017/018/025/031`), mỗi fact mới phải có quote và đúng trang nguồn; không hạ tiêu chí validator.
 2. Sửa generation để không thêm năm metadata/quy đổi đơn vị, hoặc thêm bước citation-repair theo từng câu; giữ nguyên validator số liệu.
 3. Chạy lại E2E 13 ca trên dataset đã curate và lưu artifact mới; chỉ báo pass khi artifact thật đạt.
-
