@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "evaluation_name": "End-to-end demo evaluation",
+  "generated_at_utc": "2026-12-12T18:08:51.143305+00:00",
+  "transport": "real_HTTP_TCP",
+  "formal_full_dataset": false,
+  "dataset_sha256": "fbcbba8a432dd2658185f49730abdfb90ca9c063264c3b778b87f2dabef999aa",
+  "configuration": {
+    "api_origin": "http://127.0.0.1:8001",
+    "expected_provider": "gemini",
+    "requested_model_id": "gemini:gemini-3.5-flash-lite",
+    "expected_model": "gemini-3.5-flash-lite",
+    "client_timeout_seconds": 240,
+    "embedding_model": "intfloat/multilingual-e5-base",
+    "retrieval_top_k": 5,
+    "collection": "health_nutrition_kb",
+    "context_tokens": 4000,
+    "output_tokens": 768,
+    "retry_429_attempts": 2,
+    "retry_429_base_seconds": 60.0,
+    "oracle_sha256": "e688bec8cba5bec17ad96bad9c9a6fe74c194318c42e2d3559d18c5d68ce5a78",
+    "dataset_sha256": "fbcbba8a432dd2658185f49730abdfb90ca9c063264c3b778b87f2dabef999aa"
+  },
+  "limitations": [
+    "HTTP response confirms provider, not model; model must be attested by backend launch/configuration.",
+    "Local cited-page oracle is not the actual selected retrieval chunks; no debug endpoint introduced.",
+    "Literal fact and value checks do not prove complete semantic faithfulness."
+  ],
+  "cases": [
+    {
+      "retry_count": 2,
+      "retry_wait_ms": 120000.0,
+      "id": "e2e-019",
+      "category": "dinh_duong_chung",
+      "question": "Kẽm có vai trò gì trong miễn dịch?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "2 mg",
+          "acceptable_phrases": [
+            "2 mg",
+            "2mg"
+          ]
+        }
+      ],
+      "expected_source_document": "1ae288f7906264e1",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 429,
+      "request_id": "3f677b38-faa9-4c9c-a2fb-8c16f2944f13",
+      "actual_route": null,
+      "provider": null,
+      "model": null,
+      "provider_attested": false,
+      "model_attested": false,
+      "response_time_ms": null,
+      "answer": null,
+      "sources": [],
+      "http_completed": false,
+      "error_category": "provider",
+      "overall_pass": false,
+      "route_correct": false,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_contract_valid": false,
+      "citation_has_reference": false,
+      "citation_document_match": null,
+      "citation_page_match": null,
+      "refusal_with_source": false,
+      "citation_violations": [],
+      "citation_references": [],
+      "refused": false,
+      "refusal_correct": false,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "history_turns_sent": 0,
+      "requested_model_id": "gemini:gemini-3.5-flash-lite",
+      "latency_ms": 152500.247
+    },
+    {
+      "retry_count": 0,
+      "retry_wait_ms": 0.0,
+      "id": "e2e-025",
+      "category": "dinh_duong_chung",
+      "question": "Protein từ đậu nành có chất lượng như thế nào so với protein động vật?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "legume",
+          "acceptable_phrases": [
+            "legume",
+            "soya",
+            "đậu nành"
+          ]
+        }
+      ],
+      "expected_source_document": "c81708533f9688dc",
+      "expected_page": 29,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "FAO: \"animal protein (milk) > legume (soya, pea) protein > cereal protein (wheat)\" (p29).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "15f697f9-8b02-4e82-b035-85f5e0127ef9",
+      "actual_route": "RAG_HEALTH",
+      "provider": null,
+      "model": null,
+      "provider_attested": false,
+      "model_attested": false,
+      "response_time_ms": 4091.794,
+      "answer": "Không có thông tin này trong dữ liệu hiện có.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": true,
+      "citation_contract_valid": true,
+      "citation_has_reference": false,
+      "citation_document_match": null,
+      "citation_page_match": null,
+      "refusal_with_source": false,
+      "citation_violations": [],
+      "citation_references": [],
+      "refused": true,
+      "refusal_correct": false,
+      "provider_correct": false,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "history_turns_sent": 0,
+      "requested_model_id": "gemini:gemini-3.5-flash-lite",
+      "latency_ms": 4128.419,
+      "refusal_kind": "fixed_message",
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "evidence_sufficiency"
+      ],
+      "provider_resolution": "missing_or_mismatched",
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    },
+    {
+      "retry_count": 1,
+      "retry_wait_ms": 60000.0,
+      "id": "e2e-027",
+      "category": "dinh_duong_chung",
+      "question": "Thiếu vitamin D ở trẻ em gây bệnh gì?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "600 IU",
+          "acceptable_phrases": [
+            "600 IU",
+            "600IU"
+          ]
+        }
+      ],
+      "expected_source_document": "dd86c60314160993",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "7efcd466-ef2b-489c-a1fa-98762f4d021c",
+      "actual_route": "RAG_HEALTH",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "provider_attested": true,
+      "model_attested": true,
+      "response_time_ms": 5135.022,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": true,
+      "citation_contract_valid": true,
+      "citation_has_reference": false,
+      "citation_document_match": null,
+      "citation_page_match": null,
+      "refusal_with_source": false,
+      "citation_violations": [],
+      "citation_references": [],
+      "refused": true,
+      "refusal_correct": false,
+      "provider_correct": true,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "requested_model_id": "gemini:gemini-3.5-flash-lite",
+      "latency_ms": 68888.024,
+      "refusal_kind": "fixed_message",
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "evidence_sufficiency"
+      ],
+      "provider_resolution": "provider",
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks"
+    }
+  ],
+  "metrics": {
+    "total_questions": 3,
+    "http_completion_rate": 0.666667,
+    "routing_accuracy": 0.666667,
+    "expected_route_distribution": {
+      "RAG_HEALTH": 3
+    },
+    "structured_answerable_count": 0,
+    "structured_fact_accuracy": null,
+    "rag_answerable_count": 3,
+    "rag_required_fact_coverage": 0.0,
+    "citation_validity": 0.666667,
+    "citation_validity_on_answered": null,
+    "citation_has_reference_rate": null,
+    "citation_document_match_rate": null,
+    "citation_page_match_rate": null,
+    "citation_contract_valid_rate": null,
+    "refusal_with_source_count": 0,
+    "refusal_accuracy": 0.0,
+    "refusal_kind_counts": {
+      "fixed_message": 2
+    },
+    "false_refusals": 2,
+    "unsupported_answer_acceptance": 0,
+    "unsupported_answer_rate": null,
+    "provider_failures": 1,
+    "dependency_failures_unattributed": 0,
+    "http_error_count": 1,
+    "transport_or_contract_error_count": 0,
+    "detected_unsupported_values": 0,
+    "detected_leakage": 0,
+    "passed_cases": 0,
+    "latency_ms": {
+      "overall": {
+        "count": 3,
+        "average": 75172.23,
+        "median": 68888.024,
+        "p95": 152500.247,
+        "maximum": 152500.247
+      },
+      "by_expected_route": {
+        "STRUCTURED_NUTRITION": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "STRUCTURED_BMI": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "RAG_HEALTH": {
+          "count": 3,
+          "average": 75172.23,
+          "median": 68888.024,
+          "p95": 152500.247,
+          "maximum": 152500.247
+        },
+        "UNKNOWN": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        }
+      }
+    },
+    "latency_definition": "client wall-clock incl. HTTP, init and queue; nearest-rank p95"
+  },
+  "all_selected_cases_recorded": true,
+  "provider_attestation": {
+    "expected_provider": "gemini",
+    "observed_providers": [
+      "gemini"
+    ],
+    "observed_models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "provider_attested_case_count": 1,
+    "model_attested_case_count": 1,
+    "provider_mismatch_count": 0
+  }
+}
