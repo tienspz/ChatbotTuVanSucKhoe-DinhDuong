@@ -407,3 +407,13 @@ Artifact: `artifacts/eval_results/e2e_qwen_retrieval_fix_13.json`.
 1. Curate 10 ca có ground truth sai (`002/037/038/005/010/014/017/018/025/031`), mỗi fact mới phải có quote và đúng trang nguồn; không hạ tiêu chí validator.
 2. Sửa generation để không thêm năm metadata/quy đổi đơn vị, hoặc thêm bước citation-repair theo từng câu; giữ nguyên validator số liệu.
 3. Chạy lại E2E 13 ca trên dataset đã curate và lưu artifact mới; chỉ báo pass khi artifact thật đạt.
+
+## GIAI ĐOẠN 5 — chẩn đoán Refusal Accuracy và E2E (2026-12-13)
+
+Báo cáo: `artifacts/eval_results/report_p5.md`.
+
+- Split answer cố định: seed `20261213`, tạo bằng `random.Random(20261213)` trên id đã sắp xếp; dev 17 ca (14 answerable + 3 unsupported), test 16 ca. Tệp `artifacts/eval_results/p5_answer_split.json`. Chỉ dev dùng để quyết định lát sửa.
+- Retrieval: `eval/retrieval_questions_dev.json` (30 ca `dev-*`) và `eval/retrieval_questions.json` (70 ca `ret-*`) rời nhau: giao 0 id, 0 câu. Không tồn tại tập "40 ca ngoài dev". Recall@5 dev 21/23 = 91.30%, eval 42/51 = 82.35%.
+- Lát sửa duy nhất đã thử: đọc dấu phân cách nghìn ("2.000" = 2000) trong `backend/app/services/advisor/concrete_values.py`. Bằng chứng: 4 ca dev `ans-002/003/040/048` cùng ném `ConcreteValueValidationError`. Kết quả: dev 7/17, test 12/16; lần chạy đối chứng sau revert cho nhãn từng ca giống hệt, nên không có tác dụng đo được. Đã revert, cây mã nguồn không đổi.
+- Hướng cho P6: chuẩn hóa `%` với "percent"/"phần trăm" trong cùng tệp. Sau lát sửa, `ans-002` chuyển sang `CitationValidationError` vì draft viết "10%" còn evidence viết "10 percent".
+- Vận hành: phải chạy `uvicorn` từ gốc repo (`PYTHONPATH=backend`); chạy trong `backend/` thì thiếu tệp advice policy và mọi request trả HTTP 500.
