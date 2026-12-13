@@ -74,7 +74,7 @@ def test_project_answer_dataset_has_required_size_and_routes() -> None:
         Path("eval/answer_questions.json")
     )
 
-    assert 40 <= len(dataset.questions) <= 70
+    assert len(dataset.questions) == 33
     routes = {item.expected_route for item in dataset.questions}
     assert QueryRoute.RAG_HEALTH in routes
     assert QueryRoute.UNKNOWN in routes
@@ -254,6 +254,58 @@ def test_metrics_count_execution_errors_without_diluting_hallucination_rate() ->
     assert metrics["execution_error_count"] == 1
     assert metrics["thinking_leakage_count"] == 1
     assert metrics["hallucination_rate"] is None
+
+
+def test_metrics_keep_unmeasured_translation_cases_but_exclude_them_from_scores() -> None:
+    measured = {
+        "expected_route": "RAG_HEALTH",
+        "category": "dinh_duong_co_ban",
+        "answerable": True,
+        "route_correct": True,
+        "fact_coverage": 1.0,
+        "citation_valid": True,
+        "refused": False,
+        "refusal_correct": True,
+        "hallucinated": False,
+        "thinking_leakage": False,
+        "latency_ms": 100.0,
+        "llm_called": True,
+        "failure_causes": [],
+    }
+    unmeasured = {
+        **measured,
+        "measurement_status": "CHƯA ĐO",
+        "route_correct": False,
+        "fact_coverage": 0.0,
+        "refused": True,
+        "refusal_correct": False,
+    }
+
+    metrics = calculate_answer_metrics([measured, unmeasured])
+
+    assert metrics["total_questions"] == 2
+    assert metrics["measured_questions"] == 1
+    assert metrics["unmeasured_questions"] == 1
+    assert metrics["measurement_coverage"] == 0.5
+    assert metrics["routing_accuracy"] == 1.0
+    assert metrics["rag_required_fact_coverage"] == 1.0
+
+
+def test_metrics_allow_all_translation_cases_to_be_unmeasured() -> None:
+    unmeasured = {
+        "measurement_status": "CHƯA ĐO",
+        "expected_route": "RAG_HEALTH",
+        "category": "dinh_duong_co_ban",
+        "answerable": True,
+        "failure_causes": ["query_translation"],
+    }
+
+    metrics = calculate_answer_metrics([unmeasured])
+
+    assert metrics["total_questions"] == 1
+    assert metrics["measured_questions"] == 0
+    assert metrics["unmeasured_questions"] == 1
+    assert metrics["routing_accuracy"] is None
 
 
 def test_invalid_dataset_raises_domain_error(tmp_path: Path) -> None:

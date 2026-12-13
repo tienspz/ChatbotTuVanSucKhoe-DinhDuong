@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 
 from app.services.advisor.errors import (
     AdvisorError, AdvisorProviderUnavailableError, AdvisorRateLimitError,
+    AdvisorTranslationUnavailableError,
     AdvisorRetrievalUnavailableError, AdvisorTimeoutError, MalformedAdvisorResponseError,
 )
 
@@ -13,6 +14,12 @@ async def advisor_error_handler(request: Request, error: AdvisorError) -> JSONRe
         status, category, message = 429, "rate_limit", "Hệ thống AI đang đạt giới hạn yêu cầu. Vui lòng thử lại sau."
     elif isinstance(error, AdvisorTimeoutError):
         status, category, message = 504, "timeout", "Yêu cầu xử lý mất quá nhiều thời gian. Vui lòng thử lại."
+    elif isinstance(error, AdvisorTranslationUnavailableError):
+        status, category, message = (
+            503,
+            "translation_failed",
+            "Bước dịch truy vấn không hoàn tất; ca đánh giá chưa được đo.",
+        )
     elif isinstance(error, AdvisorRetrievalUnavailableError):
         status, category, message = 503, "retrieval", "Dữ liệu tra cứu đang tạm thời không khả dụng. Vui lòng thử lại sau."
     elif isinstance(error, AdvisorProviderUnavailableError):

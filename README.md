@@ -115,6 +115,10 @@ starts or connects to Ollama when `LLM_PROVIDER=ollama` (the default), and
 skips Ollama when `LLM_PROVIDER=gemini`. The guarded `.env` copies preserve
 existing local configuration; consult `.env.example` for provider settings.
 Do not copy real API keys into the delivery package.
+Query translation uses the independently pinned `QUERY_TRANSLATION_MODEL` and
+a persistent SQLite cache under `_kb_workspace/cache/`. Set
+`RAG_EVALUATION_MODE=true` only for evaluations that must mark translation
+failures as unmeasured rather than falling back to untranslated retrieval.
 
 The local conversation database path is resolved independently of the shell's
 working directory. If `npm run dev` finds an older or unrelated backend on port

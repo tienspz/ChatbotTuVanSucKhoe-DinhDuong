@@ -1,6 +1,7 @@
 """Run a live answer evaluation with local retrieval and configured generation."""
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -45,10 +46,19 @@ from app.rag.config import (  # noqa: E402
     CHROMA_DIR,
     COLLECTION_NAME,
     EMBED_MODEL,
+    HYBRID_ENABLED,
+    QUERY_EXPANSION_ENABLED,
+    QUERY_TRANSLATION_ENABLED,
+    RERANK_ENABLED,
+    RERANKER_SCORE_THRESHOLD,
+    RRF_K,
     TOP_K,
 )
 from app.rag.vectorstore import collection_count  # noqa: E402
 from app.services.retrieval.rag_search import RagKnowledgeSearchService  # noqa: E402
+from app.services.retrieval.query_translation import (  # noqa: E402
+    query_translation_configuration,
+)
 from app.services.evaluation.answers import (  # noqa: E402
     calculate_answer_metrics,
     evaluate_answer_case,
@@ -83,6 +93,133 @@ RETRIEVAL_REFERENCE_PATHS = (
 )
 
 
+def _is_unmeasured_provider_error(error: Exception) -> bool:
+    return isinstance(error, (AdvisorProviderUnavailableError, AdvisorTimeoutError))
+
+
+def _measurement_status(
+    *, translation_failed: bool, provider_unavailable: bool
+) -> str:
+    return (
+        "CHƯA ĐO"
+        if translation_failed or provider_unavailable
+        else "MEASURED"
+    )
+
+
+def _should_retry_case(item: dict[str, Any]) -> bool:
+    return item.get("measurement_status") == "CHƯA ĐO"
+
+
+def _validate_answer_resume(
+    artifact: dict[str, Any],
+    *,
+    dataset_sha256: str,
+    configuration: dict[str, Any],
+) -> None:
+    checkpoint_hash = artifact.get("dataset_sha256")
+    if checkpoint_hash is not None and checkpoint_hash != dataset_sha256:
+        raise RuntimeError("Cannot resume: dataset hash differs from checkpoint.")
+    previous_configuration = artifact.get("configuration")
+    if not isinstance(previous_configuration, dict):
+        raise RuntimeError("Cannot resume: checkpoint configuration is missing.")
+    for key in (
+        "llm_provider",
+        "llm_model",
+        "query_translation",
+        "embedding_model",
+        "chroma_collection",
+        "runtime_flags",
+        "gemini_max_retries",
+        "gemini_retry_base_seconds",
+        "gemini_retry_max_delay_seconds",
+    ):
+        if previous_configuration.get(key) != configuration.get(key):
+            raise RuntimeError(f"Cannot resume: {key} differs from checkpoint.")
+
+
+def _validate_answer_checkpoint_question(
+    question: Any, checkpoint_row: dict[str, Any]
+) -> None:
+    for key, value in question.model_dump(mode="json").items():
+        if checkpoint_row.get(key) != value:
+            raise RuntimeError(
+                f"Cannot resume: saved question data differs for {question.id}."
+            )
+
+
+def _normalize_answer_checkpoint_row(row: dict[str, Any]) -> dict[str, Any]:
+    normalized = dict(row)
+    if "provider_unavailable" not in normalized:
+        normalized["provider_unavailable"] = False
+    return normalized
+
+
+def _write_answer_checkpoint(
+    output_path: Path, artifact: dict[str, Any]
+) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
+    temporary_path.write_text(
+        json.dumps(artifact, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporary_path.replace(output_path)
+
+
+def _build_answer_artifact(
+    *,
+    dataset: Any,
+    dataset_sha256: str,
+    settings: Settings,
+    configuration: dict[str, Any],
+    evaluated: list[dict[str, Any]],
+) -> dict[str, Any]:
+    artifact: dict[str, Any] = {
+        "schema_version": 1,
+        "evaluation_name": dataset.name,
+        "generated_at_utc": datetime.now(UTC).isoformat(),
+        "dataset_sha256": dataset_sha256,
+        "configuration": configuration,
+        "definitions": {
+            "fact_coverage": "Expected fact matched by at least one human-authored acceptable literal phrase after Unicode/case/decimal normalization.",
+            "citation_accuracy": "References map to returned sources; returned sources map to evidence and match expected document/page/provenance; no fabricated URL.",
+            "hallucination": "Final answer introduces a concrete number, percentage, fraction, date-like value, or food code absent from supplied evidence.",
+            "refusal": "Final answer exactly matches one of the fixed refusal messages (insufficient evidence, medical safety, emergency).",
+            "judge": "Deterministic rules only; no LLM-as-judge.",
+        },
+        "metrics": calculate_answer_metrics(evaluated),
+        "measurement_summary": {
+            "case_count": len(evaluated),
+            "dataset_question_count": len(dataset.questions),
+            "all_cases_recorded": len(evaluated) == len(dataset.questions),
+            "translation_failed_count": sum(
+                item["translation_failed"] for item in evaluated
+            ),
+            "provider_unavailable_count": sum(
+                item["provider_unavailable"] and not item["translation_failed"]
+                for item in evaluated
+            ),
+            "measurement_status_counts": {
+                status: sum(
+                    item["measurement_status"] == status for item in evaluated
+                )
+                for status in ("MEASURED", "CHƯA ĐO")
+            },
+        },
+        "questions": evaluated,
+    }
+    if settings.llm_provider == "gemini":
+        artifact["provider_summary"] = summarize_provider_metrics(
+            [
+                row["provider_metrics"]
+                for row in evaluated
+                if row.get("provider_metrics")
+            ]
+        )
+    return artifact
+
+
 class RecordingStructuredService:
     def __init__(self, delegate: StructuredHealthQueryService) -> None:
         self._delegate = delegate
@@ -100,14 +237,25 @@ class RecordingRetrievalService:
         self._delegate = delegate
         self.last_results: tuple[VectorSearchResult, ...] = ()
         self.last_latency_ms = 0.0
+        self.last_translation_error_type: str | None = None
+        self.last_translation_diagnostics: dict[str, Any] | None = None
 
     def search(
         self, query: str, **kwargs: object
     ) -> tuple[VectorSearchResult, ...]:
         started = time.perf_counter()
-        self.last_results = self._delegate.search(query, **kwargs)
-        self.last_latency_ms = (time.perf_counter() - started) * 1000
-        return self.last_results
+        self.last_translation_error_type = None
+        try:
+            self.last_results = self._delegate.search(query, **kwargs)
+            return self.last_results
+        finally:
+            self.last_latency_ms = (time.perf_counter() - started) * 1000
+            self.last_translation_error_type = getattr(
+                self._delegate, "last_translation_error_type", None
+            )
+            self.last_translation_diagnostics = getattr(
+                self._delegate, "last_diagnostics", None
+            )
 
 
 class RecordingAnswerGenerator:
@@ -174,6 +322,14 @@ def verify_live_stack(settings: Settings, vector_count: int) -> dict[str, Any]:
         "chroma_collection": COLLECTION_NAME,
         "vector_count": vector_count,
         "expected_vector_count": vector_count if expected_counts else None,
+        "runtime_flags": {
+            "hybrid": HYBRID_ENABLED,
+            "translation": QUERY_TRANSLATION_ENABLED,
+            "query_expansion": QUERY_EXPANSION_ENABLED,
+            "reranker": RERANK_ENABLED,
+            "reranker_score_threshold": RERANKER_SCORE_THRESHOLD,
+            "rrf_k": RRF_K,
+        },
     }
 
 
@@ -182,10 +338,16 @@ def run_answer_evaluation(
     manifest_path: Path,
     output_path: Path,
     pause_seconds: float = 0.0,
+    resume: bool = False,
 ) -> dict[str, Any]:
+    if output_path.exists() and not resume:
+        raise FileExistsError(
+            f"Refusing to overwrite existing evaluation artifact: {output_path}"
+        )
     settings = Settings()
     configured_generator = build_answer_generator(settings)
     dataset = load_answer_evaluation_dataset(dataset_path)
+    dataset_sha256 = hashlib.sha256(dataset_path.read_bytes()).hexdigest()
     live_stack = verify_live_stack(
         settings,
         collection_count(persist_directory=CHROMA_DIR, collection_name=COLLECTION_NAME),
@@ -204,6 +366,8 @@ def run_answer_evaluation(
             persist_directory=CHROMA_DIR,
             collection_name=COLLECTION_NAME,
             translator=translator,
+            diagnostics_enabled=True,
+            fail_on_translation_error=True,
         )
     )
     generator = RecordingAnswerGenerator(
@@ -219,16 +383,73 @@ def run_answer_evaluation(
         max_context_tokens=settings.max_context_tokens,
     )
 
-    evaluated: list[dict[str, Any]] = []
+    configuration = {
+        **live_stack,
+        "llm_provider": settings.llm_provider,
+        "vector_db": "chroma",
+        "retrieval_top_k": TOP_K,
+        "chunk_size": settings.chunk_size,
+        "chunk_overlap": settings.chunk_overlap,
+        "llm_temperature": settings.llm_temperature,
+        "llm_max_output_tokens": settings.llm_max_output_tokens,
+        "retrieval_score_threshold": settings.retrieval_score_threshold,
+        "query_translation": query_translation_configuration(settings),
+        "evaluation_strict_translation": True,
+    }
+    if settings.llm_provider == "gemini":
+        configuration.update(
+            gemini_max_retries=settings.gemini_max_retries,
+            gemini_retry_base_seconds=settings.gemini_retry_base_seconds,
+            gemini_retry_max_delay_seconds=settings.gemini_retry_max_delay_seconds,
+        )
+
+    evaluated_by_id: dict[str, dict[str, Any]] = {}
+    if output_path.exists():
+        try:
+            checkpoint = json.loads(output_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RuntimeError("Cannot resume: checkpoint is unreadable.") from exc
+        _validate_answer_resume(
+            checkpoint,
+            dataset_sha256=dataset_sha256,
+            configuration=configuration,
+        )
+        checkpoint_questions = checkpoint.get("questions")
+        if not isinstance(checkpoint_questions, list):
+            raise RuntimeError("Cannot resume: checkpoint questions are missing.")
+        questions_by_id = {question.id: question for question in dataset.questions}
+        for item in checkpoint_questions:
+            if not isinstance(item, dict) or item.get("id") not in questions_by_id:
+                raise RuntimeError("Cannot resume: checkpoint contains an unknown case.")
+            if item["id"] in evaluated_by_id:
+                raise RuntimeError("Cannot resume: checkpoint contains duplicate cases.")
+            _validate_answer_checkpoint_question(
+                questions_by_id[item["id"]],
+                item,
+            )
+            evaluated_by_id[item["id"]] = _normalize_answer_checkpoint_row(item)
+
     for index, question in enumerate(dataset.questions, start=1):
+        previous = evaluated_by_id.get(question.id)
+        if resume and previous is not None and not _should_retry_case(previous):
+            print(
+                f"[{index:02d}/{len(dataset.questions)}] "
+                f"{question.id}: already measured",
+                flush=True,
+            )
+            continue
         retrieval.last_results = ()
         retrieval.last_latency_ms = 0.0
+        retrieval.last_translation_error_type = None
+        retrieval.last_translation_diagnostics = None
         generator.called = False
         generator.last_diagnostics = None
         generator.last_provider_metrics = None
         started = time.perf_counter()
         execution_error: str | None = None
         blocked_thinking = False
+        translation_failed = False
+        provider_unavailable = False
         try:
             answer = advisor.answer(
                 question.question,
@@ -236,14 +457,14 @@ def run_answer_evaluation(
                 include_debug=True,
             )
         except (AdvisorProviderUnavailableError, AdvisorTimeoutError) as exc:
-            if settings.llm_provider == "gemini":
-                raise RuntimeError(f"{type(exc).__name__}: {exc}") from None
             answer = None
             execution_error = f"{type(exc).__name__}: {exc}"
+            provider_unavailable = _is_unmeasured_provider_error(exc)
         except AdvisorError as exc:
             answer = None
             execution_error = f"{type(exc).__name__}: {exc}"
             blocked_thinking = isinstance(exc, MalformedAdvisorResponseError)
+        translation_failed = retrieval.last_translation_error_type is not None
         latency_ms = (time.perf_counter() - started) * 1000
         actual_route = answer.route if answer is not None else QueryRoute.UNKNOWN
         evidence = _recorded_evidence(
@@ -278,9 +499,13 @@ def run_answer_evaluation(
         )
         if execution_error is not None:
             judgment["execution_error"] = execution_error
-            judgment["failure_causes"] = list(
-                dict.fromkeys([*judgment["failure_causes"], "llm_generation"])
-            )
+            causes = list(judgment["failure_causes"])
+            if translation_failed:
+                causes = [cause for cause in causes if cause != "llm_generation"]
+                causes.append("query_translation")
+            else:
+                causes.append("llm_generation")
+            judgment["failure_causes"] = list(dict.fromkeys(causes))
         else:
             judgment["execution_error"] = None
         if blocked_thinking:
@@ -294,8 +519,7 @@ def run_answer_evaluation(
         if judgment["thinking_leakage"]:
             stored_answer = None
             answer_redacted_reason = "reasoning_leakage"
-        evaluated.append(
-            {
+        row = {
                 **question.model_dump(mode="json"),
                 "answer": stored_answer,
                 "answer_redacted_reason": answer_redacted_reason,
@@ -333,6 +557,7 @@ def run_answer_evaluation(
                 "failure_classification": _classify_live_failure(
                     answerable=question.answerable,
                     refused=bool(answer and answer.answer == INSUFFICIENT_EVIDENCE_MESSAGE),
+                    translation_failed=translation_failed,
                     debug_reason=(
                         answer.debug.sufficiency_reason
                         if answer is not None and answer.debug is not None
@@ -340,53 +565,52 @@ def run_answer_evaluation(
                     ),
                     execution_error=execution_error,
                 ),
+                "translation_failed": translation_failed,
+                "provider_unavailable": provider_unavailable,
+                "translation_failure_type": (
+                    retrieval.last_translation_error_type if translation_failed else None
+                ),
+                "measurement_status": _measurement_status(
+                    translation_failed=translation_failed,
+                    provider_unavailable=provider_unavailable,
+                ),
+                "translation_diagnostics": retrieval.last_translation_diagnostics,
                 **judgment,
             }
+        evaluated_by_id[question.id] = row
+        completed = [
+            evaluated_by_id[item.id]
+            for item in dataset.questions
+            if item.id in evaluated_by_id
+        ]
+        _write_answer_checkpoint(
+            output_path,
+            _build_answer_artifact(
+                dataset=dataset,
+                dataset_sha256=dataset_sha256,
+                settings=settings,
+                configuration=configuration,
+                evaluated=completed,
+            ),
         )
         print(f"[{index:02d}/{len(dataset.questions)}] {question.id}", flush=True)
         # Optional pacing keeps provider rate limits from aborting a long run.
         if pause_seconds > 0 and index < len(dataset.questions):
             time.sleep(pause_seconds)
 
-    artifact = {
-        "schema_version": 1,
-        "evaluation_name": dataset.name,
-        "generated_at_utc": datetime.now(UTC).isoformat(),
-        "configuration": {
-            **live_stack,
-            "llm_provider": settings.llm_provider,
-            "vector_db": "chroma",
-            "retrieval_top_k": TOP_K,
-            "chunk_size": settings.chunk_size,
-            "chunk_overlap": settings.chunk_overlap,
-            "llm_temperature": settings.llm_temperature,
-            "llm_max_output_tokens": settings.llm_max_output_tokens,
-            "retrieval_score_threshold": settings.retrieval_score_threshold,
-        },
-        "definitions": {
-            "fact_coverage": "Expected fact matched by at least one human-authored acceptable literal phrase after Unicode/case/decimal normalization.",
-            "citation_accuracy": "References map to returned sources; returned sources map to evidence and match expected document/page/provenance; no fabricated URL.",
-            "hallucination": "Final answer introduces a concrete number, percentage, fraction, date-like value, or food code absent from supplied evidence.",
-            "refusal": "Final answer exactly matches one of the fixed refusal messages (insufficient evidence, medical safety, emergency).",
-            "judge": "Deterministic rules only; no LLM-as-judge.",
-        },
-        "metrics": calculate_answer_metrics(evaluated),
-        "questions": evaluated,
-    }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    if settings.llm_provider == "gemini":
-        artifact["provider_summary"] = summarize_provider_metrics([
-            row["provider_metrics"] for row in evaluated if row.get("provider_metrics")
-        ])
-        artifact["configuration"].update(
-            gemini_max_retries=settings.gemini_max_retries,
-            gemini_retry_base_seconds=settings.gemini_retry_base_seconds,
-            gemini_retry_max_delay_seconds=settings.gemini_retry_max_delay_seconds,
-        )
-    output_path.write_text(
-        json.dumps(artifact, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
+    evaluated = [
+        evaluated_by_id[item.id]
+        for item in dataset.questions
+        if item.id in evaluated_by_id
+    ]
+    artifact = _build_answer_artifact(
+        dataset=dataset,
+        dataset_sha256=dataset_sha256,
+        settings=settings,
+        configuration=configuration,
+        evaluated=evaluated,
     )
+    _write_answer_checkpoint(output_path, artifact)
     return artifact
 
 
@@ -486,9 +710,12 @@ def _classify_live_failure(
     *,
     answerable: bool,
     refused: bool,
+    translation_failed: bool,
     debug_reason: str | None,
     execution_error: str | None,
 ) -> str | None:
+    if translation_failed:
+        return "query_translation_failed"
     if execution_error is not None:
         if execution_error.startswith(
             ("AdvisorProviderUnavailableError:", "AdvisorTimeoutError:")
@@ -536,6 +763,11 @@ def main() -> int:
         default=0.0,
         help="Sleep between live cases to stay under provider rate limits.",
     )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume from the output checkpoint, retrying only unmeasured cases.",
+    )
     arguments = parser.parse_args()
     if arguments.recalculate_existing:
         artifact = recalculate_answer_artifact(arguments.dataset, arguments.output)
@@ -548,8 +780,9 @@ def main() -> int:
             arguments.manifest,
             arguments.output,
             pause_seconds=max(0.0, arguments.pause_seconds),
+            resume=arguments.resume,
         )
-    except RuntimeError as exc:
+    except (RuntimeError, FileExistsError) as exc:
         print(f"Live answer evaluation unavailable: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(artifact["metrics"], ensure_ascii=False, indent=2))

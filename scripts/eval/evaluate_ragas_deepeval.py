@@ -37,6 +37,10 @@ from app.services.advisor.messages import (  # noqa: E402
 from app.services.advisor.models import EvidenceItem, EvidenceType  # noqa: E402
 from app.services.advisor.verifier import AnswerSelfVerifier, _sentences  # noqa: E402
 from app.services.advice.policy import load_policy  # noqa: E402
+from app.core.config import Settings  # noqa: E402
+from app.services.retrieval.query_translation import (  # noqa: E402
+    query_translation_configuration,
+)
 from app.services.evaluation.answers import (  # noqa: E402
     is_refusal_answer,
     load_answer_evaluation_dataset,
@@ -266,9 +270,10 @@ def run(
     case_ids: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     dataset = load_answer_evaluation_dataset(dataset_path)
+    answers_artifact = json.loads(answers_path.read_text(encoding="utf-8"))
     rows = {
         row["id"]: row
-        for row in json.loads(answers_path.read_text(encoding="utf-8"))["questions"]
+        for row in answers_artifact["questions"]
     }
     judge = _ollama_judge_factory() if use_judge else None
     index = load_chunk_index(chunks_path)
@@ -277,14 +282,60 @@ def run(
     )
     results: list[dict[str, Any]] = []
     excluded = 0
-    for question in dataset.questions:
-        if case_ids and question.id not in case_ids:
-            continue
+    excluded_translation_failed = 0
+    excluded_without_answer = 0
+    selected_questions = [
+        question
+        for question in dataset.questions
+        if not case_ids or question.id in case_ids
+    ]
+    answerable_questions = [
+        question for question in selected_questions if question.answerable
+    ]
+    for question in answerable_questions:
         row = rows.get(question.id)
-        if row is None or not question.answerable:
+        if row is None:
+            excluded_without_answer += 1
+            results.append(
+                {
+                    "id": question.id,
+                    "question": question.question,
+                    "faithfulness": None,
+                    "excluded_reason": "no_recorded_answer",
+                    "answer_relevance": None,
+                }
+            )
+            continue
+        if (
+            row.get("translation_failed")
+            or row.get("measurement_status") == "CHƯA ĐO"
+        ):
+            excluded_translation_failed += 1
+            results.append(
+                {
+                    "id": question.id,
+                    "question": question.question,
+                    "faithfulness": None,
+                    "excluded_reason": "translation_failed",
+                    "answer_relevance": None,
+                }
+            )
             continue
         original_answer = row.get("answer") or ""
         answer = strip_policy_disclaimers(original_answer, disclaimers)
+        if not answer.strip() or row.get("execution_error"):
+            excluded_without_answer += 1
+            results.append(
+                {
+                    "id": question.id,
+                    "question": question.question,
+                    "faithfulness": None,
+                    "excluded_reason": "no_answer_or_execution_error",
+                    "policy_disclaimers_removed": answer != original_answer,
+                    "answer_relevance": None,
+                }
+            )
+            continue
         # A refusal or a recovery message has no claims to entail. Scoring it
         # as unfaithful silently pulled the average down; count it separately.
         if is_refusal_answer(answer) or answer.strip() in NON_ANSWER_RESPONSES:
@@ -332,21 +383,40 @@ def run(
             }
         )
     scored = [item for item in results if item["faithfulness"] is not None]
-    if not scored:
-        raise SystemExit("No answerable cases with recorded answers were found.")
+    measured = [item for item in results if item["answer_relevance"] is not None]
     summary = {
-        "faithfulness": round(sum(item["faithfulness"] for item in scored) / len(scored), 6),
+        "faithfulness": (
+            round(sum(item["faithfulness"] for item in scored) / len(scored), 6)
+            if scored
+            else None
+        ),
         # Answer Relevance over real answers only. A refusal has no content to
         # be relevant, so scoring it as 0.0 made the average meaningless.
-        "answer_relevance": round(
-            sum(item["answer_relevance"] for item in scored) / len(scored), 6
+        "answer_relevance": (
+            round(sum(item["answer_relevance"] for item in scored) / len(scored), 6)
+            if scored
+            else None
         ),
-        "answer_relevance_including_refusals": round(
-            sum(item["answer_relevance"] for item in results) / len(results), 6
+        "answer_relevance_including_refusals": (
+            round(
+                sum(item["answer_relevance"] for item in measured) / len(measured),
+                6,
+            )
+            if measured
+            else None
         ),
         "sample_count": len(results),
+        "measured_case_count": len(measured),
         "evaluated_cases": len(scored),
+        "answerable_denominator": len(answerable_questions),
+        "faithfulness_coverage": (
+            round(len(scored) / len(answerable_questions), 6)
+            if answerable_questions
+            else None
+        ),
         "excluded_refusal_or_recovery": excluded,
+        "excluded_translation_failed": excluded_translation_failed,
+        "excluded_without_answer_or_execution_error": excluded_without_answer,
         "policy_disclaimers_removed": sum(
             bool(item.get("policy_disclaimers_removed")) for item in results
         ),
@@ -362,12 +432,38 @@ def run(
                 ).items()
             )
         ),
-        "backend": scored[0]["faithfulness_backend"],
+        "backend": (
+            scored[0]["faithfulness_backend"] if scored else "no_scored_cases"
+        ),
     }
     artifact = {
         "schema_version": 2,
         "generated_at_utc": datetime.now(UTC).isoformat(),
         "backend": summary["backend"],
+        "configuration": {
+            "query_translation": query_translation_configuration(
+                Settings(_env_file=None)
+            ),
+            "judge_provider": "ollama" if use_judge else "local",
+            "judge_model": (
+                Settings(_env_file=None).llm_model if use_judge else None
+            ),
+            "answer_run_configuration": {
+                key: answers_artifact.get("configuration", {}).get(key)
+                for key in (
+                    "llm_provider",
+                    "llm_model",
+                    "embedding_model",
+                    "chroma_collection",
+                    "query_translation",
+                    "evaluation_strict_translation",
+                    "runtime_flags",
+                )
+            },
+            "faithfulness_coverage": (
+                f"{summary['evaluated_cases']}/{summary['answerable_denominator']}"
+            ),
+        },
         "dataset": dataset_path.as_posix(),
         "answers": answers_path.as_posix(),
         "method": {
@@ -375,7 +471,8 @@ def run(
             "over the chunks the answer actually cites (resolved from chunks.jsonl); "
             "local numeric checks as fallback",
             "faithfulness_denominator": "answerable cases with a real answer; refusal "
-            "and recovery messages are counted separately, not scored",
+            "and recovery messages are counted separately, not scored; unmeasured "
+            "translations and missing/error answers are reported without assigning a score",
             "answer_relevance": "0.5 * gold-fact coverage + 0.5 * query-term overlap",
         },
         "summary": summary,

@@ -32,9 +32,13 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_core.tools import tool
 from pydantic import Field
 
-from app.services.advisor.errors import AdvisorRateLimitError
+from app.services.advisor.errors import AdvisorError, AdvisorRateLimitError
 from app.services.vector_store.errors import VectorStoreError
 from app.services.vector_store.models import VectorSearchResult
+
+
+class QueryTranslationFailedError(AdvisorError):
+    """Raised when an evaluation requires translation but it did not complete."""
 
 
 class RagKnowledgeSearchService:
@@ -48,6 +52,7 @@ class RagKnowledgeSearchService:
         collection_name: str = COLLECTION_NAME,
         translator: Callable[[str], str] | None = None,
         diagnostics_enabled: bool = False,
+        fail_on_translation_error: bool = False,
     ) -> None:
         if default_top_k <= 0:
             raise ValueError("default_top_k must be greater than zero")
@@ -59,6 +64,7 @@ class RagKnowledgeSearchService:
         self._translation_errors: dict[str, str | None] = {}
         self._translation_rate_limits: dict[str, bool] = {}
         self._diagnostics_enabled = diagnostics_enabled
+        self._fail_on_translation_error = fail_on_translation_error
         self.last_diagnostics: dict[str, Any] | None = None
         self.last_translation_error_type: str | None = None
         self.last_translation_rate_limited = False
@@ -83,6 +89,14 @@ class RagKnowledgeSearchService:
         try:
             self.last_diagnostics = None
             translated = self.translate_query(query)
+            if self._fail_on_translation_error and self.last_translation_error_type:
+                if self._diagnostics_enabled:
+                    self.last_diagnostics = self._translation_failure_diagnostics(
+                        query
+                    )
+                raise QueryTranslationFailedError(
+                    self.last_translation_error_type
+                )
             extras = (
                 expand_retrieval_queries(query)[1:]
                 if QUERY_EXPANSION_ENABLED
@@ -109,6 +123,8 @@ class RagKnowledgeSearchService:
                     "configuration": {
                         "query_translation_enabled": QUERY_TRANSLATION_ENABLED,
                         "translator_available": self._translator is not None,
+                        "query_translation_model": self._translation_model_name(),
+                        "query_translation_prompt_version": self._translation_prompt_version(),
                         "query_expansion_enabled": QUERY_EXPANSION_ENABLED,
                         "query_expansion_weight": QUERY_EXPANSION_WEIGHT,
                         "hybrid_enabled": HYBRID_ENABLED,
@@ -151,6 +167,8 @@ class RagKnowledgeSearchService:
                 )
             if diagnostics is not None:
                 self.last_diagnostics = diagnostics
+        except QueryTranslationFailedError:
+            raise
         except Exception as exc:
             raise VectorStoreError(
                 f"New knowledge-base search failed: {type(exc).__name__}"
@@ -165,7 +183,10 @@ class RagKnowledgeSearchService:
         """
         self.last_translation_error_type = None
         self.last_translation_rate_limited = False
-        if not QUERY_TRANSLATION_ENABLED or self._translator is None:
+        if not QUERY_TRANSLATION_ENABLED:
+            return None
+        if self._translator is None:
+            self.last_translation_error_type = "TranslatorUnavailable"
             return None
         key = query.strip()
         if not key:
@@ -190,10 +211,41 @@ class RagKnowledgeSearchService:
         translated = (translated or "").strip() or None
         if translated and translated.casefold() == key.casefold():
             translated = None
+        if translated is None and self.last_translation_error_type is None:
+            self.last_translation_error_type = "EmptyTranslation"
         self._translation_cache[key] = translated
         self._translation_errors[key] = self.last_translation_error_type
         self._translation_rate_limits[key] = self.last_translation_rate_limited
         return translated
+
+    def _translation_failure_diagnostics(self, query: str) -> dict[str, Any]:
+        return {
+            "query": query,
+            "translated_query": None,
+            "translation_error_type": self.last_translation_error_type,
+            "translation_rate_limited": self.last_translation_rate_limited,
+            "configuration": {
+                "query_translation_enabled": QUERY_TRANSLATION_ENABLED,
+                "translator_available": self._translator is not None,
+                "query_translation_model": self._translation_model_name(),
+                "query_translation_prompt_version": self._translation_prompt_version(),
+                "reranker_enabled": RERANK_ENABLED,
+                "embedding_model": EMBED_MODEL,
+                "collection_name": self._collection_name,
+                "reranker_score_threshold": RERANKER_SCORE_THRESHOLD,
+                "rrf_k": RRF_K,
+            },
+        }
+
+    def _translation_model_name(self) -> str | None:
+        translator = getattr(self._translator, "__self__", None)
+        name = getattr(translator, "model_name", None)
+        return str(name) if name else None
+
+    def _translation_prompt_version(self) -> str | None:
+        translator = getattr(self._translator, "__self__", None)
+        version = getattr(translator, "prompt_version", None)
+        return str(version) if version else None
 
     @staticmethod
     def _to_result(hit: dict[str, Any]) -> VectorSearchResult:

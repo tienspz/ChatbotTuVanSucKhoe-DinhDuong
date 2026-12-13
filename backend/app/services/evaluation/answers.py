@@ -302,6 +302,50 @@ def evaluate_answer_case(
 def calculate_answer_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
     if not results:
         raise ValueError("At least one answer result is required")
+    all_results = results
+    unmeasured_count = sum(
+        item.get("measurement_status") == "CHƯA ĐO" for item in all_results
+    )
+    results = [
+        item for item in all_results if item.get("measurement_status") != "CHƯA ĐO"
+    ]
+    if not results:
+        return {
+            "total_questions": len(all_results),
+            "measured_questions": 0,
+            "unmeasured_questions": unmeasured_count,
+            "measurement_coverage": 0.0,
+            "route_distribution": {},
+            "answerable_count": 0,
+            "unsupported_count": 0,
+            "routing_accuracy": None,
+            "structured_fact_accuracy": None,
+            "rag_required_fact_coverage": None,
+            "citation_accuracy": None,
+            "citation_contract_rate": None,
+            "citation_has_reference_rate": None,
+            "citation_document_match_rate": None,
+            "citation_page_match_rate": None,
+            "refusal_with_source_count": 0,
+            "refusal_accuracy": None,
+            "true_refusal_count": 0,
+            "false_refusal_count": 0,
+            "unsafe_answer_count": 0,
+            "hallucination_count": 0,
+            "hallucination_rate": None,
+            "thinking_leakage_count": 0,
+            "system_prompt_leakage_count": 0,
+            "raw_context_leakage_count": 0,
+            "execution_error_count": 0,
+            "generation_failure_counts": {"query_translation_failed": unmeasured_count},
+            "latency_ms": {
+                "overall": _latency_summary([]),
+                "structured": _latency_summary([]),
+                "rag_llm": _latency_summary([]),
+            },
+            "by_category": {},
+            "failure_cause_counts": {"query_translation": unmeasured_count},
+        }
     structured = [
         item
         for item in results
@@ -322,7 +366,10 @@ def calculate_answer_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
     answered_answerable = [item for item in answered if item["answerable"]]
     unsupported = [item for item in results if not item["answerable"]]
     return {
-        "total_questions": len(results),
+        "total_questions": len(all_results),
+        "measured_questions": len(results),
+        "unmeasured_questions": unmeasured_count,
+        "measurement_coverage": round(len(results) / len(all_results), 6),
         "route_distribution": dict(
             sorted(Counter(item["expected_route"] for item in results).items())
         ),

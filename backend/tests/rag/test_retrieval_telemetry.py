@@ -1,5 +1,6 @@
 from app.services.retrieval import rag_search
 from app.services.advisor.errors import AdvisorRateLimitError
+from app.services.retrieval.rag_search import QueryTranslationFailedError
 
 
 def test_service_diagnostics_record_runtime_queries_without_changing_hits(monkeypatch):
@@ -90,3 +91,32 @@ def test_service_diagnostics_record_translation_rate_limit(monkeypatch):
         == "AdvisorRateLimitError"
     )
     assert service.last_diagnostics["translation_rate_limited"] is True
+
+
+def test_strict_translation_failure_stops_evaluation_before_retrieval(monkeypatch):
+    observed_searches = []
+
+    def fake_hybrid_search(query, **kwargs):
+        observed_searches.append(query)
+        return []
+
+    def unavailable_translator(_query):
+        raise AdvisorRateLimitError("Provider quota reached")
+
+    monkeypatch.setattr(rag_search, "collection_count", lambda **_: 1)
+    monkeypatch.setattr(rag_search, "rag_hybrid_search", fake_hybrid_search)
+    service = rag_search.RagKnowledgeSearchService(
+        default_top_k=5,
+        translator=unavailable_translator,
+        fail_on_translation_error=True,
+    )
+
+    try:
+        service.search("A query requiring translation")
+    except QueryTranslationFailedError as exc:
+        assert str(exc) == "AdvisorRateLimitError"
+    else:
+        raise AssertionError("strict evaluation must not fall back untranslated")
+
+    assert observed_searches == []
+    assert service.last_translation_rate_limited is True

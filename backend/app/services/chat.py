@@ -7,9 +7,14 @@ from typing import Protocol
 
 from app.core.config import Settings
 from app.schemas.chat import ChatResponse
-from app.services.advisor.errors import AdvisorError, AdvisorRetrievalUnavailableError
+from app.services.advisor.errors import (
+    AdvisorError,
+    AdvisorRetrievalUnavailableError,
+    AdvisorTranslationUnavailableError,
+)
 from app.services.advisor.generation import AnswerGenerator
 from app.services.advisor.models import AdvisorAnswer
+from app.services.advisor.messages import REFUSAL_MESSAGES
 from app.services.advisor.providers import build_answer_generator
 from app.services.advisor.service import HealthAdvisorService
 from app.services.advice import IntentRouter, PolicyEnforcer, load_policy
@@ -20,6 +25,7 @@ from app.services.model_catalog import (
 )
 from app.services.retrieval.query_translation import QueryTranslationService
 from app.services.retrieval.rag_search import RagKnowledgeSearchService
+from app.services.retrieval.rag_search import QueryTranslationFailedError
 from app.services.routing.model_router import select_auto_model
 from app.services.vector_store.models import VectorSearchResult
 
@@ -129,6 +135,7 @@ class LazyRetrievalService:
                         persist_directory=self.settings.rag_chroma_dir,
                         collection_name=self.settings.rag_collection_name,
                         translator=self._translate,
+                        fail_on_translation_error=self.settings.rag_evaluation_mode,
                     )
         delegate = self.delegate
         if delegate is None:
@@ -137,6 +144,14 @@ class LazyRetrievalService:
             )
         try:
             return delegate.search(query, **kwargs)
+        except QueryTranslationFailedError:
+            if self.settings.rag_evaluation_mode:
+                raise AdvisorTranslationUnavailableError(
+                    "Query translation was unavailable during evaluation."
+                ) from None
+            raise AdvisorRetrievalUnavailableError(
+                "Dữ liệu tra cứu đang tạm thời không khả dụng."
+            ) from None
         except AdvisorError:
             raise
         except Exception as exc:
@@ -218,12 +233,19 @@ class ChatApplicationService:
         except Exception as exc:
             logger.error("Chat processing failed (error_type=%s).", type(exc).__name__)
             raise AdvisorError("Xử lý yêu cầu thất bại.") from None
+        response_provider = self.generator.provider
+        response_model = self.generator.model
+        if model_id is not None and result.answer in REFUSAL_MESSAGES:
+            selected_provider, _, selected_name = selected_model.id.partition(":")
+            response_provider = response_provider or selected_provider
+            response_model = response_model or selected_name
         return ChatResponse(
             answer=result.answer,
             route=result.route,
             sources=result.sources,
-            provider=self.generator.provider,
-            model=self.generator.model,
+            provider=response_provider,
+            model=response_model,
+            generation_called=self.generator.called,
             response_time_ms=round((time.perf_counter() - started) * 1000, 3),
             policy_group=result.policy_group,
             risk_level=result.risk_level,

@@ -70,3 +70,9 @@ class ConcreteValueValidationError(MalformedAdvisorResponseError):
 
 class AdvisorRetrievalUnavailableError(AdvisorError):
     """Raised when embeddings or local vector storage cannot serve retrieval."""
+
+
+class AdvisorTranslationUnavailableError(AdvisorError):
+    """Raised when evaluation cannot complete its required query translation."""
+
+    failure_code = "query_translation_failed"

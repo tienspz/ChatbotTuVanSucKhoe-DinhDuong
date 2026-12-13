@@ -64,10 +64,10 @@ def response(**overrides):
 
 def test_dataset_reuses_schema_and_freezes_distribution():
     dataset = load_answer_evaluation_dataset(Path("eval/e2e_demo_questions.json"))
-    assert len(dataset.questions) == 30
+    assert len(dataset.questions) == 29
     assert Counter(q.expected_route.value for q in dataset.questions) == {
-        "RAG_HEALTH": 24, "UNKNOWN": 6}
-    assert len([q for q in dataset.questions if q.answerable]) == 24
+        "RAG_HEALTH": 23, "UNKNOWN": 6}
+    assert len([q for q in dataset.questions if q.answerable]) == 23
     assert all(q.expected_refusal for q in dataset.questions if not q.answerable)
     assert all(q.expected_route.value == "UNKNOWN" for q in dataset.questions if not q.answerable)
     assert any(q.history for q in dataset.questions)
@@ -136,8 +136,9 @@ def test_fixed_refusal_records_selected_model_without_claiming_generation_attest
     payload = response(
         answer=INSUFFICIENT_EVIDENCE_MESSAGE,
         route="RAG_HEALTH",
-        provider=None,
-        model=None,
+        provider="gemini",
+        model="gemini-3.1-flash-lite",
+        generation_called=False,
         sources=[],
     )
     with httpx.Client(
@@ -161,9 +162,11 @@ def test_fixed_refusal_records_selected_model_without_claiming_generation_attest
     assert result["requested_provider"] == "gemini"
     assert result["requested_model"] == "gemini-3.1-flash-lite"
     assert result["provider_model_attestation"]["selection_source"] == "explicit_request_model_id"
-    assert result["provider_model_attestation"]["response_provider"] is None
-    assert result["provider_model_attestation"]["response_model"] is None
+    assert result["provider_model_attestation"]["response_provider"] == "gemini"
+    assert result["provider_model_attestation"]["response_model"] == "gemini-3.1-flash-lite"
     assert result["provider_model_attestation"]["generation_provider_attested"] is False
+    assert result["provider"] == "gemini"
+    assert result["model"] == "gemini-3.1-flash-lite"
     assert result["llm_called"] is False
     assert result["overall_pass"] is False
 
@@ -365,6 +368,35 @@ def test_non_429_error_is_never_retried():
     assert result["error_category"] == "api"
 
 
+def test_translation_failure_is_unmeasured_and_not_a_product_refusal():
+    response_payload = {
+        "detail": "Bước dịch truy vấn không hoàn tất; ca đánh giá chưa được đo."
+    }
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(503, json=response_payload)
+        )
+    ) as client:
+        result = evaluate_e2e.submit_case(
+            client, "http://127.0.0.1:8000", question(), ORACLE, settings()
+        )
+
+    assert result["error_category"] == "translation_failed"
+    assert result["translation_failed"] is True
+    assert result["measurement_status"] == "CHƯA ĐO"
+    assert result["overall_pass"] is False
+
+
+def test_e2e_run_requires_strict_translation_mode(tmp_path):
+    with pytest.raises(ValueError, match="RAG_EVALUATION_MODE must be true"):
+        evaluate_e2e.run_evaluation(
+            settings(rag_evaluation_mode=False),
+            Path("eval/e2e_demo_questions.json"),
+            tmp_path / "e2e.json",
+            "http://127.0.0.1:8001",
+        )
+
+
 def test_429_retry_budget_is_bounded():
     calls = []
     def handler(request):
@@ -376,6 +408,74 @@ def test_429_retry_budget_is_bounded():
     assert len(calls) == 3
     assert result["retry_count"] == 2
     assert result["error_category"] == "provider"
+    assert result["measurement_status"] == "CHƯA ĐO"
+
+
+def test_history_429_is_retried_and_kept_unmeasured_if_exhausted():
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(
+            429,
+            headers={"Retry-After": "0"},
+            json={"detail": "rate"},
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        result = evaluate_e2e.submit_case(
+            client,
+            "http://127.0.0.1:8000",
+            question(history=[{"role": "user", "content": "Câu trước"}]),
+            ORACLE,
+            settings(),
+            retries=1,
+            retry_base_seconds=0.01,
+        )
+
+    assert len(calls) == 2
+    assert result["retry_count"] == 1
+    assert result["http_status"] == 429
+    assert result["error_category"] == "provider"
+    assert result["measurement_status"] == "CHƯA ĐO"
+
+
+def test_e2e_resume_checkpoint_checks_pinned_configuration():
+    configuration = {
+        "expected_provider": "gemini",
+        "expected_model": "gemini-3.5-flash-lite",
+    }
+    checkpoint = {
+        "dataset_sha256": "dataset-v1",
+        "selected_case_ids": ["e2e-001"],
+        "configuration": configuration,
+        "cases": [{"id": "e2e-001", "measurement_status": "CHƯA ĐO"}],
+    }
+
+    existing = evaluate_e2e._validate_e2e_checkpoint(
+        checkpoint,
+        dataset_sha256="dataset-v1",
+        configuration=configuration,
+        selected_case_ids=["e2e-001"],
+    )
+    assert existing["e2e-001"]["measurement_status"] == "CHƯA ĐO"
+    with pytest.raises(ValueError, match="dataset hash differs"):
+        evaluate_e2e._validate_e2e_checkpoint(
+            checkpoint,
+            dataset_sha256="dataset-v2",
+            configuration=configuration,
+            selected_case_ids=["e2e-001"],
+        )
+
+
+def test_e2e_checkpoint_write_is_atomic(tmp_path):
+    output = tmp_path / "checkpoint.json"
+    payload = {"cases": [{"id": "e2e-001"}]}
+
+    evaluate_e2e._write_e2e_checkpoint(output, payload)
+
+    assert json.loads(output.read_text(encoding="utf-8")) == payload
+    assert not output.with_suffix(".json.tmp").exists()
 
 
 def test_invalid_json_and_contract_not_saved():

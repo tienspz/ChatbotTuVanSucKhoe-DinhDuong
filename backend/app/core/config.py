@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     llm_provider: Literal["ollama", "gemini"] = "ollama"
     llm_model: str = "qwen3:4b-instruct"
+    query_translation_model: str = "qwen3:4b-instruct"
+    query_translation_cache_path: Path = (
+        _PROJECT_ROOT / "_kb_workspace" / "cache" / "query_translations.sqlite3"
+    )
+    rag_evaluation_mode: bool = False
     gemini_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     gemini_model: str = Field(default="gemini-3.1-flash-lite", min_length=1)
     gemini_timeout_seconds: int = Field(default=60, gt=0)

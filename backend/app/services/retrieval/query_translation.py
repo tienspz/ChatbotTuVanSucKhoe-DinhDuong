@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
-from typing import TYPE_CHECKING, Protocol
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from typing import Protocol
 
 import httpx
 from langchain_core.messages import AIMessage
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_ollama import ChatOllama
 from ollama import RequestError, ResponseError
 
 from app.core.config import Settings
-
-if TYPE_CHECKING:
-    from app.services.advisor.gemini_retry import GeminiRetryRunner
 
 
 QUERY_TRANSLATION_PROMPT = ChatPromptTemplate.from_messages(
@@ -33,10 +31,15 @@ QUERY_TRANSLATION_PROMPT = ChatPromptTemplate.from_messages(
         ("human", "{query}"),
     ]
 )
+QUERY_TRANSLATION_PROMPT_VERSION = "query-translation-v1"
 
 
 class QueryTranslator(Protocol):
     def translate(self, query: str) -> str: ...
+
+
+class QueryTranslationCacheError(RuntimeError):
+    """Raised when the persistent query-translation cache cannot be used."""
 
 
 class QueryTranslationService:
@@ -46,57 +49,40 @@ class QueryTranslationService:
         self,
         model: object,
         *,
-        retry_runner: GeminiRetryRunner | None = None,
+        model_name: str | None = None,
+        prompt_version: str = QUERY_TRANSLATION_PROMPT_VERSION,
+        cache_path: Path | None = None,
     ) -> None:
         self._chain = QUERY_TRANSLATION_PROMPT | model
-        self._retry_runner = retry_runner
+        self.model_name = model_name or str(
+            getattr(model, "model", type(model).__qualname__)
+        )
+        self.prompt_version = prompt_version
+        self.cache_path = cache_path
+        if not self.model_name.strip():
+            raise ValueError("Translation model name must not be blank")
+        if not self.prompt_version.strip():
+            raise ValueError("Translation prompt version must not be blank")
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "QueryTranslationService":
-        from app.services.advisor.errors import AdvisorProviderUnavailableError
+        model = ChatOllama(
+            model=settings.query_translation_model,
+            base_url=settings.ollama_base_url,
+            temperature=0,
+            num_predict=256,
+            num_ctx=settings.ollama_num_ctx,
+            reasoning=False,
+            validate_model_on_init=False,
+            keep_alive=settings.ollama_keep_alive,
+            client_kwargs={"timeout": settings.llm_request_timeout_seconds},
+        )
+        return cls(
+            model,
+            model_name=settings.query_translation_model,
+            cache_path=settings.query_translation_cache_path,
+        )
 
-        if settings.llm_provider == "ollama":
-            model = ChatOllama(
-                model=settings.llm_model,
-                base_url=settings.ollama_base_url,
-                temperature=0,
-                num_predict=256,
-                num_ctx=settings.ollama_num_ctx,
-                reasoning=False,
-                validate_model_on_init=False,
-                keep_alive=settings.ollama_keep_alive,
-                client_kwargs={"timeout": settings.llm_request_timeout_seconds},
-            )
-            return cls(model)
-        if settings.llm_provider == "gemini":
-            from app.services.advisor.gemini_retry import GeminiRetryRunner
-
-            key = settings.gemini_api_key
-            if key is None or not key.get_secret_value().strip():
-                raise AdvisorProviderUnavailableError(
-                    "Chưa cấu hình provider dịch câu hỏi."
-                )
-            model = ChatGoogleGenerativeAI(
-                model=settings.gemini_model,
-                api_key=key,
-                vertexai=False,
-                temperature=0,
-                max_tokens=256,
-                timeout=settings.gemini_timeout_seconds,
-                max_retries=1,
-                include_thoughts=False,
-            )
-            return cls(
-                model,
-                retry_runner=GeminiRetryRunner(
-                    max_retries=settings.gemini_max_retries,
-                    base_seconds=settings.gemini_retry_base_seconds,
-                    max_delay_seconds=settings.gemini_retry_max_delay_seconds,
-                ),
-            )
-        raise ValueError(f"Unsupported translation provider: {settings.llm_provider}")
-
-    @lru_cache(maxsize=256)
     def translate(self, query: str) -> str:
         """Return the opposite-language query used only for document search."""
         from app.services.advisor.errors import (
@@ -108,16 +94,12 @@ class QueryTranslationService:
         normalized_query = query.strip()
         if not normalized_query:
             raise ValueError("Translation query must not be blank")
-
-        def invoke():
-            return self._chain.invoke({"query": normalized_query})
+        cached = self._cached_translation(normalized_query)
+        if cached is not None:
+            return cached
 
         try:
-            response = (
-                self._retry_runner.invoke(invoke)
-                if self._retry_runner is not None
-                else invoke()
-            )
+            response = self._chain.invoke({"query": normalized_query})
         except (TimeoutError, httpx.TimeoutException) as exc:
             raise AdvisorTimeoutError(
                 "Dịch câu hỏi để tra cứu đã quá thời gian chờ."
@@ -137,8 +119,7 @@ class QueryTranslationService:
             )
         from app.services.advisor.gemini import _extract_final_content
 
-        # Gemini may return a list of content blocks; reuse the provider's
-        # block parser so the translation path reads the same final text.
+        # Ollama normally returns text; normalize block-form messages too.
         try:
             translated, _ = _extract_final_content(response.content)
         except MalformedAdvisorResponseError:
@@ -148,4 +129,77 @@ class QueryTranslationService:
             raise MalformedAdvisorResponseError(
                 "Provider dịch câu hỏi trả về bản dịch không hợp lệ."
             )
+        self._store_translation(normalized_query, translated)
         return translated
+
+    def _cached_translation(self, query: str) -> str | None:
+        if self.cache_path is None:
+            return None
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with closing(sqlite3.connect(self.cache_path, timeout=30)) as connection:
+                connection.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS query_translations (
+                        query TEXT NOT NULL,
+                        model TEXT NOT NULL,
+                        prompt_version TEXT NOT NULL,
+                        translation TEXT NOT NULL,
+                        PRIMARY KEY (query, model, prompt_version)
+                    )
+                    """
+                )
+                connection.commit()
+                row = connection.execute(
+                    """
+                    SELECT translation FROM query_translations
+                    WHERE query = ? AND model = ? AND prompt_version = ?
+                    """,
+                    (query, self.model_name, self.prompt_version),
+                ).fetchone()
+        except sqlite3.Error as exc:
+            raise QueryTranslationCacheError(
+                "Persistent query-translation cache could not be read."
+            ) from exc
+        return str(row[0]) if row else None
+
+    def _store_translation(self, query: str, translation: str) -> None:
+        if self.cache_path is None:
+            return
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with closing(sqlite3.connect(self.cache_path, timeout=30)) as connection:
+                connection.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS query_translations (
+                        query TEXT NOT NULL,
+                        model TEXT NOT NULL,
+                        prompt_version TEXT NOT NULL,
+                        translation TEXT NOT NULL,
+                        PRIMARY KEY (query, model, prompt_version)
+                    )
+                    """
+                )
+                connection.execute(
+                    """
+                    INSERT OR REPLACE INTO query_translations
+                        (query, model, prompt_version, translation)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (query, self.model_name, self.prompt_version, translation),
+                )
+                connection.commit()
+        except sqlite3.Error as exc:
+            raise QueryTranslationCacheError(
+                "Persistent query-translation cache could not be written."
+            ) from exc
+
+
+def query_translation_configuration(settings: Settings) -> dict[str, str]:
+    return {
+        "provider": "ollama",
+        "model": settings.query_translation_model,
+        "prompt_version": QUERY_TRANSLATION_PROMPT_VERSION,
+        "cache": "sqlite",
+        "cache_path": str(settings.query_translation_cache_path),
+    }

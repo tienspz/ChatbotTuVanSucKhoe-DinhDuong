@@ -42,10 +42,16 @@ class ChatResponse(BaseModel):
     route: QueryRoute
     sources: tuple[SourceCitation, ...] = ()
     provider: Literal["gemini", "ollama"] | None = Field(
-        default=None, description="Provider thực sự được gọi; null nếu không cần LLM."
+        default=None,
+        description="Provider được gọi hoặc được chọn cho phản hồi từ chối cố định.",
     )
     model: str | None = Field(
-        default=None, description="Tên mô hình thực sự được gọi."
+        default=None,
+        description="Mô hình được dùng hoặc được chọn cho một phản hồi từ chối cố định.",
+    )
+    generation_called: bool = Field(
+        default=False,
+        description="True nếu provider sinh câu trả lời đã thực sự được gọi.",
     )
     response_time_ms: float = Field(ge=0)
     policy_group: str | None = Field(

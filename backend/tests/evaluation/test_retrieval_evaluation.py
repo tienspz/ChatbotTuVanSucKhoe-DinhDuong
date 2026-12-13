@@ -219,6 +219,58 @@ def test_metrics_exclude_unanswerable_questions() -> None:
     assert metrics["fact_recall_at_3"] == 1.0
 
 
+def test_metrics_keep_unmeasured_translation_cases_but_exclude_them_from_recall() -> None:
+    measured = {
+        "id": "ret-1",
+        "category": "dinh_duong_co_ban",
+        "answerable": True,
+        "expected_keywords": ["fact-a"],
+        "results": [
+            {
+                "relevant": True,
+                "document_match": True,
+                "page_match": True,
+                "matched_keywords": ["fact-a"],
+            }
+        ],
+    }
+    unmeasured = {
+        **measured,
+        "id": "ret-2",
+        "measurement_status": "CHƯA ĐO",
+        "results": [],
+    }
+
+    metrics = evaluate_ranked_results([measured, unmeasured])
+
+    assert metrics["evaluated_question_count"] == 2
+    assert metrics["measured_question_count"] == 1
+    assert metrics["unmeasured_question_count"] == 1
+    assert metrics["answerable_question_count"] == 2
+    assert metrics["measured_answerable_question_count"] == 1
+    assert metrics["measurement_coverage"] == 0.5
+    assert metrics["recall_at_5"] == 1.0
+
+
+def test_retrieval_metrics_allow_all_translation_cases_to_be_unmeasured() -> None:
+    metrics = evaluate_ranked_results(
+        [
+            {
+                "id": "ret-1",
+                "category": "dinh_duong_co_ban",
+                "answerable": True,
+                "measurement_status": "CHƯA ĐO",
+                "expected_keywords": ["fact-a"],
+                "results": [],
+            }
+        ]
+    )
+
+    assert metrics["evaluated_question_count"] == 1
+    assert metrics["unmeasured_question_count"] == 1
+    assert metrics["recall_at_5"] is None
+
+
 def test_invalid_dataset_is_reported_with_domain_error(tmp_path: Path) -> None:
     path = tmp_path / "invalid.json"
     path.write_text(json.dumps({"schema_version": 1}), encoding="utf-8")

@@ -164,18 +164,46 @@ def evaluate_ranked_results(
     """Compute answerable-only ranking metrics and category summaries."""
     if not evaluated_questions:
         raise ValueError("At least one evaluated question is required")
+    all_questions = evaluated_questions
+    unmeasured = [
+        item
+        for item in all_questions
+        if item.get("measurement_status") == "CHƯA ĐO"
+    ]
+    evaluated_questions = [
+        item
+        for item in all_questions
+        if item.get("measurement_status") != "CHƯA ĐO"
+    ]
     answerable = [item for item in evaluated_questions if item["answerable"]]
-    if not answerable:
-        raise ValueError("At least one answerable question is required")
 
     metrics: dict[str, Any] = {
-        "evaluated_question_count": len(evaluated_questions),
-        "answerable_question_count": len(answerable),
-        "unanswerable_question_count": len(evaluated_questions) - len(answerable),
+        "evaluated_question_count": len(all_questions),
+        "measured_question_count": len(evaluated_questions),
+        "unmeasured_question_count": len(unmeasured),
+        "answerable_question_count": sum(
+            item["answerable"] for item in all_questions
+        ),
+        "measured_answerable_question_count": len(answerable),
+        "unanswerable_question_count": sum(
+            not item["answerable"] for item in all_questions
+        ),
+        "measurement_coverage": round(
+            len(evaluated_questions) / len(all_questions), 6
+        ),
         "category_distribution": dict(
-            sorted(Counter(item["category"] for item in evaluated_questions).items())
+            sorted(Counter(item["category"] for item in all_questions).items())
         ),
     }
+    if not answerable:
+        for cutoff in cutoffs:
+            metrics[f"hit_at_{cutoff}"] = None
+            metrics[f"precision_at_{cutoff}"] = None
+            metrics[f"fact_recall_at_{cutoff}"] = None
+            metrics[f"recall_at_{cutoff}"] = None
+            metrics[f"ndcg_at_{cutoff}"] = None
+        metrics.update(mrr=None, by_category={}, by_situation={})
+        return metrics
     for cutoff in cutoffs:
         metrics[f"hit_at_{cutoff}"] = _mean(
             1.0

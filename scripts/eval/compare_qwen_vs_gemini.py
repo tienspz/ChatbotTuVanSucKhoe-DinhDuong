@@ -36,6 +36,16 @@ def summarize(answers: dict[str, Any], quality: dict[str, Any]) -> dict[str, Any
     return {
         "model": answers.get("configuration", {}).get("llm_model"),
         "provider": answers.get("configuration", {}).get("llm_provider"),
+        "query_translation": answers.get("configuration", {}).get(
+            "query_translation"
+        ),
+        "runtime_flags": answers.get("configuration", {}).get("runtime_flags"),
+        "translation_failed_count": answers.get(
+            "measurement_summary", {}
+        ).get("translation_failed_count"),
+        "measurement_status_counts": answers.get(
+            "measurement_summary", {}
+        ).get("measurement_status_counts"),
         "faithfulness": quality_summary.get("faithfulness"),
         "answer_relevance": quality_summary.get("answer_relevance"),
         "quality_backend": quality_summary.get("backend"),
@@ -62,7 +72,8 @@ def summarize(answers: dict[str, Any], quality: dict[str, Any]) -> dict[str, Any
 def summarize_retrieval(path: Path | None) -> dict[str, Any]:
     if path is None or not path.is_file():
         return {}
-    metrics = _load(path).get("metrics", {})
+    artifact = _load(path)
+    metrics = artifact.get("metrics", artifact)
     return {
         key: metrics.get(key)
         for key in ("recall_at_1", "recall_at_3", "recall_at_5", "mrr", "ndcg_at_5")
@@ -94,6 +105,7 @@ def compare(
         "retrieval": retrieval_by_provider.get("qwen", {}),
         "retrieval_by_provider": retrieval_by_provider,
         "models": {"qwen": qwen, "gemini": gemini},
+        "query_translation": qwen.get("query_translation"),
         "manual_checks_required": [
             "Thuật ngữ tiếng Anh trong ngoặc ở lần xuất hiện đầu tiên",
             "Số liệu và đơn vị đo (mg/mcg/IU/kcal) phải khớp nguồn",
@@ -148,7 +160,7 @@ def main() -> int:
         args.output,
         gemini_retrieval=args.gemini_retrieval,
     )
-    print(json.dumps(artifact["models"], ensure_ascii=False, indent=2))
+    print(json.dumps(artifact["models"], ensure_ascii=True, indent=2))
     print(f"Saved: {args.output}")
     return 0
 

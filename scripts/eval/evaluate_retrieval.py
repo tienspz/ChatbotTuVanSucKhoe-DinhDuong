@@ -24,6 +24,11 @@ from app.rag.config import (  # noqa: E402
     CHROMA_DIR,
     COLLECTION_NAME,
     EMBED_MODEL,
+    HYBRID_ENABLED,
+    QUERY_EXPANSION_ENABLED,
+    QUERY_TRANSLATION_ENABLED,
+    RERANK_ENABLED,
+    RERANKER_SCORE_THRESHOLD,
     TOP_K,
 )
 from app.rag.vectorstore import collection_count  # noqa: E402
@@ -34,11 +39,17 @@ from app.services.evaluation.retrieval import (  # noqa: E402
     load_retrieval_evaluation_dataset,
 )
 from app.services.retrieval.rag_search import RagKnowledgeSearchService  # noqa: E402
+from app.services.retrieval.rag_search import QueryTranslationFailedError  # noqa: E402
+from app.services.retrieval.query_translation import (  # noqa: E402
+    query_translation_configuration,
+)
 
 DEFAULT_RESULTS_PATH = PROJECT_ROOT / "artifacts/eval_results/retrieval_eval.json"
 
 
-def build_retrieval_service(top_k: int) -> RagKnowledgeSearchService:
+def build_retrieval_service(
+    top_k: int, *, fail_on_translation_error: bool = True
+) -> RagKnowledgeSearchService:
     """Build the same service the chat runtime uses (translation included)."""
     translator = None
     try:
@@ -55,6 +66,8 @@ def build_retrieval_service(top_k: int) -> RagKnowledgeSearchService:
         persist_directory=CHROMA_DIR,
         collection_name=COLLECTION_NAME,
         translator=translator,
+        diagnostics_enabled=True,
+        fail_on_translation_error=fail_on_translation_error,
     )
 
 
@@ -66,6 +79,7 @@ def run_evaluation(
     limit: int | None = None,
 ) -> dict[str, Any]:
     """Run the active retriever over a dataset split and persist auditable JSON."""
+    settings = Settings(_env_file=None)
     dataset = load_retrieval_evaluation_dataset(dataset_path)
     questions = dataset.questions if limit is None else dataset.questions[:limit]
     indexed = collection_count(
@@ -83,10 +97,14 @@ def run_evaluation(
         # Mirror the runtime: follow-ups are rewritten with the user's history
         # before semantic retrieval, independent questions stay unchanged.
         retrieval_query = build_retrieval_query(question.question, question.history)
+        translation_failed = False
+        translation_failure_type: str | None = None
         try:
             results = retrieval.search(retrieval_query.query)
-        except Exception:
+        except QueryTranslationFailedError as exc:
             results = ()
+            translation_failed = True
+            translation_failure_type = str(exc)
         latency_ms = round((time.perf_counter() - started) * 1000, 3)
         ranked_results = []
         for rank, result in enumerate(results, start=1):
@@ -109,6 +127,10 @@ def run_evaluation(
                 "retrieval_query": retrieval_query.query,
                 "retrieval_query_rewritten": retrieval_query.rewritten,
                 "retrieval_query_reason": retrieval_query.reason,
+                "translation_failed": translation_failed,
+                "translation_failure_type": translation_failure_type,
+                "measurement_status": "CHƯA ĐO" if translation_failed else "MEASURED",
+                "translation_diagnostics": retrieval.last_diagnostics,
                 "latency_ms": latency_ms,
                 "results": ranked_results,
             }
@@ -129,6 +151,16 @@ def run_evaluation(
             "chroma_dir": CHROMA_DIR.as_posix(),
             "retrieval_top_k": top_k,
             "indexed_chunk_count": indexed,
+            "query_translation": query_translation_configuration(settings),
+            "evaluation_strict_translation": True,
+            "answer_provider_context": settings.llm_provider,
+            "runtime_flags": {
+                "hybrid": HYBRID_ENABLED,
+                "translation": QUERY_TRANSLATION_ENABLED,
+                "query_expansion": QUERY_EXPANSION_ENABLED,
+                "reranker": RERANK_ENABLED,
+                "reranker_score_threshold": RERANKER_SCORE_THRESHOLD,
+            },
         },
         "relevance_definition": {
             "answerable": (
@@ -140,6 +172,19 @@ def run_evaluation(
             "metric_scope": "Recall@K, MRR and nDCG@K use answerable questions only.",
         },
         "metrics": metrics,
+        "measurement_summary": {
+            "case_count": len(evaluated_questions),
+            "translation_failed_count": sum(
+                item["translation_failed"] for item in evaluated_questions
+            ),
+            "measurement_status_counts": {
+                status: sum(
+                    item["measurement_status"] == status
+                    for item in evaluated_questions
+                )
+                for status in ("MEASURED", "CHƯA ĐO")
+            },
+        },
         "questions": evaluated_questions,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)

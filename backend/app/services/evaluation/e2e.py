@@ -96,7 +96,7 @@ def evaluate_http_answer(
     judged = evaluate_answer_case(
         question, actual_route=response.route, answer=response.answer,
         sources=sources, evidence=cited_pages, latency_ms=latency_ms,
-        llm_called=response.provider is not None,
+        llm_called=response.generation_called,
         refusal_messages=refusal_messages,
     )
     metadata_errors = []

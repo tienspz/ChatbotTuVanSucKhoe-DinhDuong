@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from unittest.mock import Mock
 
 from langchain_core.messages import AIMessage
@@ -45,3 +47,47 @@ def test_faithfulness_records_whether_judge_evidence_was_truncated():
 
     assert result["evidence_truncated"] is True
     assert result["evidence_char_count"] == len(evidence[0]["content"])
+
+
+def test_translation_failures_remain_in_faithfulness_denominator(tmp_path):
+    source_dataset = json.loads(
+        Path("eval/answer_questions.json").read_text(encoding="utf-8-sig")
+    )
+    question = next(
+        item for item in source_dataset["questions"] if item["answerable"]
+    )
+    dataset_path = Path("eval/answer_questions.json")
+    answers_path = tmp_path / "answers.json"
+    answers_path.write_text(
+        json.dumps(
+            {
+                "questions": [
+                    {
+                        "id": question["id"],
+                        "translation_failed": True,
+                        "measurement_status": "CHƯA ĐO",
+                        "answer": None,
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    chunks_path = tmp_path / "chunks.jsonl"
+    chunks_path.write_text("", encoding="utf-8")
+    output_path = tmp_path / "faithfulness.json"
+
+    artifact = evaluate_ragas_deepeval.run(
+        dataset_path,
+        answers_path,
+        output_path,
+        use_judge=False,
+        chunks_path=chunks_path,
+        case_ids=(question["id"],),
+    )
+
+    assert artifact["summary"]["answerable_denominator"] == 1
+    assert artifact["summary"]["faithfulness_coverage"] == 0.0
+    assert artifact["summary"]["faithfulness"] is None
+    assert artifact["summary"]["excluded_translation_failed"] == 1
+    assert artifact["cases"][0]["excluded_reason"] == "translation_failed"

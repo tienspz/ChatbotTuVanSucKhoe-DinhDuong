@@ -313,6 +313,18 @@ Bằng chứng số liệu nằm trong `artifacts/eval_results/` và `artifacts/
 | `TASK-016` | **Triển khai xong; QA/KPI chưa đạt** | Đã triển khai canonical extractive answer, judge Ollama và comparator; đo 40 ca mỗi provider sau patch. Qwen: Faithfulness `0.391667`, citation `0.333333`, refusal `0.475`. Gemini: Faithfulness `0.461364`, citation `0.4375`, refusal `0.65`, 4 execution_error. Artifact: `task16_answer_*_after.json`, `task16_judge_*_after.json`, `task16_compare_after.json`. Tất cả cổng 90% đều chưa đạt. |
 | `TASK-017` | **Triển khai xong; QA/KPI chưa đạt** | Playwright trước patch `13/13 PASS`, `0 console error`; backend/full test đã rerun. Formal HTTP 30 ca: Ollama `10/30 pass`, citation `0.633333`, refusal `0.766667`, false_refusals `7`; Gemini `7/30 pass`, citation `0.700000`, refusal `0.700000`, false_refusals `9`. Artifact: `task17_e2e_qwen_30_after.json`, `task17_e2e_gemini_30_after.json`. Cổng citation/refusal ≥90% chưa đạt. |
 
+### Trạng thái P4 gold-v2 và query translator
+
+- Gold-v2 đã áp dụng tại tag `gold-v2`/commit `b3d9119`; answer 33, E2E 29, retrieval 70. `validate_eval_dataset.py`: PASS.
+- Query translator pin: `ollama/qwen3:4b-instruct`, prompt `query-translation-v1`, cache SQLite. Translator không làm thay đổi ranking, sufficiency, validator, prompt hoặc embedding.
+- Dev 30: 30/30 measured cho cả context Qwen và Gemini; Recall@5 21/23 = 91.3043%.
+- Holdout 70: 70/70 measured cho cả provider; Recall@5 42/51 = 82.3529%.
+- Answer gold-v2: Qwen 32/33 measured (`ans-016` CHUA DO timeout); Gemini 33/33 measured.
+- Judge Ollama: Qwen Faithfulness 91.4815% trên 9/27 case (coverage 33.33%); Gemini 93.5714% trên 14/27 case (coverage 51.85%).
+- E2E gold-v2: Qwen 8/29 pass, Gemini 12/29 pass. Kết quả nhiệm vụ và telemetry đầy đủ tại `artifacts/eval_results/report_p4.md`.
+- **Kết luận KPI P4: FAIL**. Không ghi PASS khi một provider chưa đạt hoặc có CHUA DO trong mẫu.
+- Gemini hiện hành trong cấu hình/artifact: `gemini-3.5-flash-lite`; không đổi model sang tên 3.1 trong tài liệu cũ.
+
 ### Bảng Before vs After (số đo thật)
 
 | Chỉ số | Before | After | Ghi chú |

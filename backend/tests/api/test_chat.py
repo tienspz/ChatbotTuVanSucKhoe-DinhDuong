@@ -15,6 +15,7 @@ from app.schemas.chat import ChatResponse
 from app.services.advisor.errors import (
     AdvisorAuthenticationError, AdvisorError, AdvisorProviderUnavailableError,
     AdvisorRateLimitError, AdvisorRetrievalUnavailableError, AdvisorTimeoutError,
+    AdvisorTranslationUnavailableError,
     CitationValidationError,
 )
 from app.services.advisor.models import AdvisorAnswer, SourceCitation
@@ -73,7 +74,8 @@ async def test_success_safe_schema_vietnamese_sources_and_worker_thread(route, c
     assert response.json()["sources"][0] == source.model_dump(mode="json")
     assert set(response.json()) == {
         "answer", "route", "sources", "provider", "model", "response_time_ms",
-        "policy_group", "risk_level", "disclaimer", "tool_used", "conversation_id",
+        "generation_called", "policy_group", "risk_level", "disclaimer", "tool_used",
+        "conversation_id",
     }
     UUID(response.headers["X-Request-ID"])
     assert "Câu hỏi dinh dưỡng nhạy cảm" not in caplog.text
@@ -217,6 +219,7 @@ async def test_invalid_json_or_utf8_is_client_error(body):
     (AdvisorAuthenticationError("secret"), 503),
     (AdvisorTimeoutError("secret"), 504), (AdvisorRateLimitError("secret"), 429),
     (AdvisorRetrievalUnavailableError("secret"), 503),
+    (AdvisorTranslationUnavailableError("secret"), 503),
     (CitationValidationError("secret"), 502),
     (AdvisorError("secret"), 500), (RuntimeError("secret"), 500),
 ])
@@ -307,6 +310,34 @@ def test_chat_requests_do_not_serialize_and_provider_state_is_request_local():
 
     providers = dict(zip(("rag", "structured"), (item.provider for item in responses)))
     assert providers == {"rag": "ollama", "structured": None}
+
+
+def test_fixed_refusal_attests_selected_provider_and_model_without_generation():
+    settings = Settings(
+        _env_file=None,
+        llm_provider="gemini",
+        gemini_api_key="not-a-real-key",
+    )
+    service = ChatApplicationService(settings)
+
+    class FixedRefusalAdvisor:
+        def answer(self, message, *, history=(), include_debug=False):
+            return AdvisorAnswer(
+                answer=INSUFFICIENT_EVIDENCE_MESSAGE,
+                route=QueryRoute.RAG_HEALTH,
+                evidence_count=0,
+            )
+
+    service.advisor = FixedRefusalAdvisor()
+
+    result = service.answer(
+        "Question requiring evidence.", model_id="gemini:gemini-3.1-flash-lite"
+    )
+
+    assert result.provider == "gemini"
+    assert result.model == "gemini-3.1-flash-lite"
+    assert result.generation_called is False
+    assert not service.generator.called
 
 
 def test_selected_model_configures_generator_and_is_reported(monkeypatch):
