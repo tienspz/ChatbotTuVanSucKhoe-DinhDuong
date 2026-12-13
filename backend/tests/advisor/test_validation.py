@@ -155,3 +155,39 @@ def test_matching_value_and_unit_pair_is_accepted() -> None:
     )
 
     validate_rag_answer("Người trưởng thành cần 400 mcg folate mỗi ngày [Nguồn 1].", evidence)
+
+
+def _two_sources() -> tuple[EvidenceItem, ...]:
+    return (
+        EvidenceItem(
+            content="Eat at least 400 g of fruits and vegetables a day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="who-1",
+            title="WHO fact sheet",
+            page_number=19,
+        ),
+        EvidenceItem(
+            content="BMI from 25 is classified as overweight.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="bmi-1",
+            title="BMI classification",
+            page_number=1,
+        ),
+    )
+
+
+def test_source_label_after_the_period_cites_the_previous_sentence() -> None:
+    validate_rag_answer(
+        "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày. [Nguồn 1] "
+        "BMI từ 25 trở lên được xem là thừa cân [Nguồn 2].",
+        _two_sources(),
+    )
+
+
+def test_source_label_after_the_period_does_not_cover_a_wrong_source() -> None:
+    with pytest.raises(MalformedAdvisorResponseError):
+        validate_rag_answer(
+            "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày. [Nguồn 2] "
+            "BMI từ 25 trở lên được xem là thừa cân [Nguồn 2].",
+            _two_sources(),
+        )

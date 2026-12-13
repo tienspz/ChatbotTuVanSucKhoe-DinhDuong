@@ -17,6 +17,11 @@ from app.services.advisor.concrete_values import (
 
 
 CITATION_PATTERN = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
+# A label written right after the sentence-final period still cites that
+# sentence: "... 5 g. [Nguồn 2] Tuy nhiên ..." cites Nguồn 2 for the 5 g.
+LEADING_CITATION_PATTERN = re.compile(
+    r"^\s*(?P<citations>(?:\[Nguồn\s+\d+\]\s*)+)", re.IGNORECASE
+)
 ANSWER_SENTENCE_PATTERN = re.compile(r"(?<=[.!?])\s+|\n+")
 LIST_PREFIX_PATTERN = re.compile(r"^\s*(?:[-*•]\s+|\d+[.)]\s*)")
 UNSAFE_RESPONSE_MARKERS = (
@@ -116,18 +121,35 @@ def unsupported_value_units(
     return tuple(mismatches)
 
 
-def unsupported_cited_values(
-    answer: str, evidence: tuple[EvidenceItem, ...]
-) -> tuple[str, ...]:
-    """Find concrete values not supported by the source markers on their sentence."""
-    source_groups = evidence_groups_by_source(evidence)
+def _sentences_with_citations(answer: str) -> list[str]:
+    """Split an answer into claim sentences and keep each source label.
+
+    A label may follow the sentence-final period. In that case the split puts
+    the label at the start of the next part, so move those leading labels back
+    onto the previous sentence before grouping.
+    """
     sentences: list[str] = []
     for part in ANSWER_SENTENCE_PATTERN.split(answer):
+        leading = LEADING_CITATION_PATTERN.match(part)
+        if leading and sentences:
+            sentences[-1] = f"{sentences[-1]} {leading.group('citations').strip()}"
+            part = part[leading.end():]
+            if not part.strip():
+                continue
         markers_only = CITATION_PATTERN.sub("", part).strip(" \t\r\n.,;:!?-*•")
         if not markers_only and sentences:
             sentences[-1] = f"{sentences[-1]} {part}"
         else:
             sentences.append(part)
+    return sentences
+
+
+def unsupported_cited_values(
+    answer: str, evidence: tuple[EvidenceItem, ...]
+) -> tuple[str, ...]:
+    """Find concrete values not supported by the source markers on their sentence."""
+    source_groups = evidence_groups_by_source(evidence)
+    sentences = _sentences_with_citations(answer)
 
     mismatches: set[str] = set()
     for sentence in sentences:
