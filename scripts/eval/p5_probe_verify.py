@@ -117,7 +117,9 @@ def main() -> int:
                     [item.document_id, item.page_number] for item in answer.sources
                 ],
                 "final_answer": answer.answer[:300],
-                "probe": captured["attempts"],
+                # Copy: the list is cleared for the next case, so a direct
+                # reference would make every row show the last case's attempts.
+                "probe": list(captured["attempts"]),
             }
         )
         print(json.dumps(rows[-1], ensure_ascii=False, indent=1), flush=True)
