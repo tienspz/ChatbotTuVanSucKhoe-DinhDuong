@@ -1,0 +1,51 @@
+{
+  "seed": 20261213,
+  "generator": "random.Random(20261213).shuffle over sorted answerable ids and sorted unsupported ids; first 14 answerable + first 3 unsupported = dev",
+  "dataset": "eval/answer_questions.json",
+  "dataset_sha256": "ab69d2f5f436947c1ed60e066bfe82cc6249a3d7407e59ccf9803e47fa87e417",
+  "total": 33,
+  "dev": {
+    "count": 17,
+    "ids": [
+      "ans-005",
+      "ans-010",
+      "ans-036",
+      "ans-003",
+      "ans-009",
+      "ans-039",
+      "ans-037",
+      "ans-040",
+      "ans-017",
+      "ans-014",
+      "ans-027",
+      "ans-002",
+      "ans-048",
+      "ans-016",
+      "ans-042",
+      "ans-046",
+      "ans-044"
+    ]
+  },
+  "test": {
+    "count": 16,
+    "ids": [
+      "ans-007",
+      "ans-008",
+      "ans-063",
+      "ans-001",
+      "ans-004",
+      "ans-038",
+      "ans-018",
+      "ans-035",
+      "ans-019",
+      "ans-025",
+      "ans-064",
+      "ans-015",
+      "ans-011",
+      "ans-041",
+      "ans-045",
+      "ans-043"
+    ]
+  },
+  "note": "Split created before any P5 slice decision; only dev may guide a fix, test is run once."
+}

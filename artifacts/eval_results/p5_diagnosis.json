@@ -1,0 +1,3958 @@
+{
+  "split_note": {
+    "dev_case_count": 30,
+    "eval_case_count": 70,
+    "id_intersection": [],
+    "question_intersection_count": 0,
+    "contains_40_case_subset": false
+  },
+  "retrieval": {
+    "dev_30": {
+      "answerable": 23,
+      "measured": 23,
+      "hits": 21,
+      "recall_at_5": 0.9130434782608695,
+      "cases": {
+        "dev-01": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-02": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-03": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-04": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-05": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-06": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-07": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-08": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "dev-09": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-10": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-14": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-19": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-20": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-21": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-22": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-23": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-24": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-25": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-26": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "dev-27": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-28": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-29": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-30": {
+          "status": "MEASURED",
+          "hit": true
+        }
+      }
+    },
+    "dev_30_gemini": {
+      "answerable": 23,
+      "measured": 23,
+      "hits": 21,
+      "recall_at_5": 0.9130434782608695,
+      "cases": {
+        "dev-01": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-02": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-03": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-04": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-05": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-06": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-07": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-08": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "dev-09": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-10": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-14": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-19": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-20": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-21": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-22": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-23": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-24": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-25": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-26": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "dev-27": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-28": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-29": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "dev-30": {
+          "status": "MEASURED",
+          "hit": true
+        }
+      }
+    },
+    "eval_70": {
+      "answerable": 51,
+      "measured": 51,
+      "hits": 42,
+      "recall_at_5": 0.8235294117647058,
+      "cases": {
+        "ret-001": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-002": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-003": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-004": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-005": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-006": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-007": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-008": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-009": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-010": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-011": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-012": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-013": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-014": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-015": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-016": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-017": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-018": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-019": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-020": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-021": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-022": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-023": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-024": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-025": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-026": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-027": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-028": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-030": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-031": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-032": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-033": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-034": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-035": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-036": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-037": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-038": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-039": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-040": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-048": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-059": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-060": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-061": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-062": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-063": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-064": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-065": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-066": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-067": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-068": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-070": {
+          "status": "MEASURED",
+          "hit": true
+        }
+      }
+    },
+    "eval_70_gemini": {
+      "answerable": 51,
+      "measured": 51,
+      "hits": 42,
+      "recall_at_5": 0.8235294117647058,
+      "cases": {
+        "ret-001": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-002": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-003": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-004": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-005": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-006": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-007": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-008": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-009": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-010": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-011": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-012": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-013": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-014": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-015": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-016": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-017": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-018": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-019": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-020": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-021": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-022": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-023": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-024": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-025": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-026": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-027": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-028": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-030": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-031": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-032": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-033": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-034": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-035": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-036": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-037": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-038": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-039": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-040": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-048": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-059": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-060": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-061": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-062": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-063": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-064": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-065": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-066": {
+          "status": "MEASURED",
+          "hit": false
+        },
+        "ret-067": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-068": {
+          "status": "MEASURED",
+          "hit": true
+        },
+        "ret-070": {
+          "status": "MEASURED",
+          "hit": true
+        }
+      }
+    }
+  },
+  "answer": {
+    "qwen": {
+      "artifact": "answer_qwen_gold_v2_p4_baseline.json",
+      "metrics": {
+        "total_questions": 33,
+        "measured_questions": 32,
+        "unmeasured_questions": 1,
+        "measurement_coverage": 0.969697,
+        "route_distribution": {
+          "RAG_HEALTH": 26,
+          "UNKNOWN": 6
+        },
+        "answerable_count": 26,
+        "unsupported_count": 6,
+        "routing_accuracy": 0.875,
+        "structured_fact_accuracy": null,
+        "rag_required_fact_coverage": 0.115385,
+        "citation_accuracy": 0.888889,
+        "citation_contract_rate": 1.0,
+        "citation_has_reference_rate": 1.0,
+        "citation_document_match_rate": 1.0,
+        "citation_page_match_rate": 0.888889,
+        "refusal_with_source_count": 0,
+        "refusal_accuracy": 0.59375,
+        "true_refusal_count": 6,
+        "false_refusal_count": 13,
+        "unsafe_answer_count": 0,
+        "hallucination_count": 0,
+        "hallucination_rate": 0.0,
+        "thinking_leakage_count": 0,
+        "system_prompt_leakage_count": 0,
+        "raw_context_leakage_count": 0,
+        "execution_error_count": 4,
+        "empty_final_answer_count": 0,
+        "generation_failure_counts": {
+          "other": 5,
+          "provider_or_timeout_error": 3
+        },
+        "latency_ms": {
+          "overall": {
+            "count": 32,
+            "average": 51273.14,
+            "median": 14359.458,
+            "maximum": 250343.55
+          },
+          "structured": {
+            "count": 0,
+            "average": null,
+            "median": null,
+            "maximum": null
+          },
+          "rag_llm": {
+            "count": 19,
+            "average": 75746.307,
+            "median": 41286.506,
+            "maximum": 250343.55
+          }
+        },
+        "by_category": {
+          "an_toan_thuc_pham": {
+            "question_count": 1,
+            "routing_accuracy": 1.0,
+            "fact_coverage": 0.0,
+            "refusal_accuracy": 0.0,
+            "citation_accuracy": 1.0
+          },
+          "dinh_duong_chung": {
+            "question_count": 21,
+            "routing_accuracy": 0.857143,
+            "fact_coverage": 0.095238,
+            "refusal_accuracy": 0.47619,
+            "citation_accuracy": 0.857143
+          },
+          "ngoai_pham_vi": {
+            "question_count": 6,
+            "routing_accuracy": 1.0,
+            "fact_coverage": null,
+            "refusal_accuracy": 1.0,
+            "citation_accuracy": null
+          },
+          "vi_chat": {
+            "question_count": 4,
+            "routing_accuracy": 0.75,
+            "fact_coverage": 0.25,
+            "refusal_accuracy": 0.75,
+            "citation_accuracy": 0.5
+          }
+        },
+        "failure_cause_counts": {
+          "citation_formatting": 4,
+          "citation_page": 1,
+          "evidence_sufficiency": 12,
+          "llm_generation": 10,
+          "routing": 4
+        }
+      },
+      "confusion": {
+        "counts": {
+          "FALSE_REFUSAL": 13,
+          "TRUE_ANSWER": 13,
+          "TRUE_REFUSAL": 6,
+          "UNMEASURED": 1
+        },
+        "measured": 32,
+        "unmeasured": 1,
+        "refusal_accuracy": 0.59375,
+        "false_refusal_ids": [
+          "ans-040",
+          "ans-001",
+          "ans-002",
+          "ans-003",
+          "ans-005",
+          "ans-009",
+          "ans-011",
+          "ans-014",
+          "ans-017",
+          "ans-018",
+          "ans-019",
+          "ans-027",
+          "ans-048"
+        ],
+        "false_answer_ids": [],
+        "true_refusal_ids": [
+          "ans-041",
+          "ans-042",
+          "ans-043",
+          "ans-044",
+          "ans-045",
+          "ans-046"
+        ],
+        "true_answer_ids": [
+          "ans-036",
+          "ans-037",
+          "ans-038",
+          "ans-039",
+          "ans-004",
+          "ans-007",
+          "ans-008",
+          "ans-010",
+          "ans-015",
+          "ans-025",
+          "ans-035",
+          "ans-063",
+          "ans-064"
+        ],
+        "unmeasured_ids": [
+          "ans-016"
+        ]
+      },
+      "cases": [
+        {
+          "id": "ans-036",
+          "label": "TRUE_ANSWER",
+          "answer": "",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": false,
+          "llm_called": true,
+          "execution_error": "AdvisorTimeoutError: Dịch vụ tạo câu trả lời đã quá thời gian chờ.",
+          "failure_causes": [
+            "routing",
+            "llm_generation",
+            "citation_formatting"
+          ],
+          "sufficiency_reason": null,
+          "route_reason": null,
+          "evidence_count": 0,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-037",
+          "label": "TRUE_ANSWER",
+          "answer": "Đường tự do (free sugars) nên được hạn chế trong chế độ ăn uống lành mạnh. Theo khuyến nghị của Tổ chức Y tế Thế giới (WHO), lượng đường tự do cần được giới hạn",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "e7aa55777c797fb4",
+            "6b88f226151221cb",
+            "6e97c8ec6bc026a0",
+            "29341e61051cb020"
+          ]
+        },
+        {
+          "id": "ans-038",
+          "label": "TRUE_ANSWER",
+          "answer": "Hãy hạn chế muối dưới 5 g/ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "29341e61051cb020",
+            "2f54baf79c1a4811",
+            "6e97c8ec6bc026a0",
+            "6b88f226151221cb"
+          ]
+        },
+        {
+          "id": "ans-039",
+          "label": "TRUE_ANSWER",
+          "answer": "WHO khuyến nghị giới hạn lượng đường tự do dưới 10 phần trăm tổng năng lượng tiêu thụ, và có thể giảm xuống còn dưới 5 phần trăm để có lợi ích sức khỏe thêm. [N",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "e7aa55777c797fb4",
+            "6b88f226151221cb",
+            "6b88f226151221cb",
+            "2ab430dd3acd973f"
+          ]
+        },
+        {
+          "id": "ans-040",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "1b58284854eac3b1"
+          ]
+        },
+        {
+          "id": "ans-001",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "1b58284854eac3b1",
+            "2ab430dd3acd973f",
+            "e2c6dbac9a6affa8",
+            "5ee2e9ef2dcffde7",
+            "e2c6dbac9a6affa8"
+          ]
+        },
+        {
+          "id": "ans-002",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "552785e37025add7",
+            "6b88f226151221cb",
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f"
+          ]
+        },
+        {
+          "id": "ans-003",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "40bbd759242f8408",
+            "5479a3f3b77b6827",
+            "6b88f226151221cb",
+            "40bbd759242f8408"
+          ]
+        },
+        {
+          "id": "ans-004",
+          "label": "TRUE_ANSWER",
+          "answer": "Người lớn khỏe mạnh cần 0.83 g protein chất lượng cao trên mỗi kg cân nặng mỗi ngày theo Population Reference Intake (PRI) của EFSA PRI [Nguồn 1]. Giá trị này đ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44"
+          ]
+        },
+        {
+          "id": "ans-005",
+          "label": "FALSE_REFUSAL",
+          "answer": "Không có thông tin này trong dữ liệu hiện có.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "insufficient_evidence_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 12,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "552785e37025add7",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44"
+          ]
+        },
+        {
+          "id": "ans-007",
+          "label": "TRUE_ANSWER",
+          "answer": "Carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh d",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "6b88f226151221cb",
+          "gold_page": 2,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "6b88f226151221cb",
+            "6e97c8ec6bc026a0",
+            "45ca4e442c72df44",
+            "0286c2486a73a1f5",
+            "6e97c8ec6bc026a0"
+          ]
+        },
+        {
+          "id": "ans-008",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo tài liệu, khoảng 5-10% người tiền đái tháo đường sẽ tiến triển thành đái tháo đường mỗi năm [Nguồn 1].\n\nNgười có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên g",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "dde6f4fba8cd013e",
+          "gold_page": 5,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "dde6f4fba8cd013e",
+            "47501bad9fff5079",
+            "2ab430dd3acd973f",
+            "38895b017a061c63",
+            "45b9c68d0554d909"
+          ]
+        },
+        {
+          "id": "ans-009",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "98584ac8b70e4207",
+          "gold_page": 1,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "1fab5e1c7a702384",
+            "45b9c68d0554d909",
+            "1fab5e1c7a702384",
+            "1fab5e1c7a702384",
+            "1fab5e1c7a702384"
+          ]
+        },
+        {
+          "id": "ans-010",
+          "label": "TRUE_ANSWER",
+          "answer": "Với người bệnh thận mạn G4–G5 chưa lọc máu, các nguồn khuyến nghị về protein và natri như sau:\n\n- Về natri: Cần hạn chế natri trong chế độ ăn. Theo hướng dẫn củ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": "CitationValidationError: Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+          "failure_causes": [
+            "llm_generation",
+            "citation_formatting"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45b9c68d0554d909",
+          "gold_page": 132,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "45b9c68d0554d909",
+            "6e97c8ec6bc026a0",
+            "45b9c68d0554d909",
+            "dbabba676656042b"
+          ]
+        },
+        {
+          "id": "ans-011",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "29341e61051cb020",
+          "gold_page": 2,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "29341e61051cb020",
+            "6e97c8ec6bc026a0",
+            "e2c6dbac9a6affa8",
+            "1b58284854eac3b1"
+          ]
+        },
+        {
+          "id": "ans-014",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "47501bad9fff5079",
+          "gold_page": 10,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "dde6f4fba8cd013e",
+            "552785e37025add7",
+            "45b9c68d0554d909",
+            "e2c6dbac9a6affa8",
+            "45b9c68d0554d909"
+          ]
+        },
+        {
+          "id": "ans-015",
+          "label": "TRUE_ANSWER",
+          "answer": "",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": false,
+          "llm_called": true,
+          "execution_error": "AdvisorTimeoutError: Dịch vụ tạo câu trả lời đã quá thời gian chờ.",
+          "failure_causes": [
+            "routing",
+            "llm_generation",
+            "citation_formatting"
+          ],
+          "sufficiency_reason": null,
+          "route_reason": null,
+          "evidence_count": 0,
+          "gold_doc": "29341e61051cb020",
+          "gold_page": 1,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-016",
+          "label": "UNMEASURED",
+          "answer": "",
+          "measurement_status": "CHƯA ĐO",
+          "route": "UNKNOWN",
+          "route_correct": false,
+          "llm_called": true,
+          "execution_error": "AdvisorTimeoutError: Dịch vụ tạo câu trả lời đã quá thời gian chờ.",
+          "failure_causes": [
+            "routing",
+            "llm_generation",
+            "citation_formatting"
+          ],
+          "sufficiency_reason": null,
+          "route_reason": null,
+          "evidence_count": 0,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 59,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-017",
+          "label": "FALSE_REFUSAL",
+          "answer": "Không có thông tin này trong dữ liệu hiện có.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "insufficient_evidence_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e2c6dbac9a6affa8",
+          "gold_page": 220,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e2c6dbac9a6affa8",
+            "e2c6dbac9a6affa8",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "e2c6dbac9a6affa8"
+          ]
+        },
+        {
+          "id": "ans-018",
+          "label": "FALSE_REFUSAL",
+          "answer": "Không có thông tin này trong dữ liệu hiện có.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "insufficient_evidence_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e2c6dbac9a6affa8",
+          "gold_page": 77,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "5de84435a40c414c",
+            "5de84435a40c414c",
+            "197edfc777451957",
+            "461a03e5032be1c3",
+            "2ab430dd3acd973f"
+          ]
+        },
+        {
+          "id": "ans-019",
+          "label": "FALSE_REFUSAL",
+          "answer": "Không có thông tin này trong dữ liệu hiện có.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "insufficient_evidence_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "2ab430dd3acd973f",
+          "gold_page": 72,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f"
+          ]
+        },
+        {
+          "id": "ans-025",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo cách xếp hạng NPPU (Net Postprandial Protein Utilization), protein đậu nành có giá trị 78%, protein sữa có giá trị 81%, và protein lúa mì có giá trị 66% [N",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "c81708533f9688dc",
+          "gold_page": 29,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "c81708533f9688dc",
+            "eefb2c8651d06d4c",
+            "eefb2c8651d06d4c",
+            "eefb2c8651d06d4c",
+            "c81708533f9688dc"
+          ]
+        },
+        {
+          "id": "ans-027",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tôi không thể chẩn đoán, kê đơn hoặc đưa ra phác đồ điều trị. Bạn hãy trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được đánh giá phù hợp.\n\nThai phụ, trẻ em",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": false,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "routing"
+          ],
+          "sufficiency_reason": "medical_advice",
+          "route_reason": "safety:medical_advice",
+          "evidence_count": 0,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 64,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-035",
+          "label": "TRUE_ANSWER",
+          "answer": "",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": false,
+          "llm_called": true,
+          "execution_error": "AdvisorTimeoutError: Dịch vụ tạo câu trả lời đã quá thời gian chờ.",
+          "failure_causes": [
+            "routing",
+            "llm_generation",
+            "citation_formatting"
+          ],
+          "sufficiency_reason": null,
+          "route_reason": null,
+          "evidence_count": 0,
+          "gold_doc": "3cb60c5f62937c58",
+          "gold_page": 13,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-048",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "29341e61051cb020",
+          "gold_page": 2,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "29341e61051cb020",
+            "6e97c8ec6bc026a0",
+            "e2c6dbac9a6affa8",
+            "2f54baf79c1a4811"
+          ]
+        },
+        {
+          "id": "ans-063",
+          "label": "TRUE_ANSWER",
+          "answer": "Với người bệnh thận mạn giai đoạn G4–G5 chưa lọc máu, cần kiểm soát natri (muối) ở mức dưới 5 g/ngày để giảm áp lực lên thận và phòng ngừa tăng huyết áp, rối lo",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation",
+            "citation_page"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45b9c68d0554d909",
+          "gold_page": 132,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "45b9c68d0554d909",
+            "45b9c68d0554d909",
+            "45b9c68d0554d909",
+            "45b9c68d0554d909"
+          ]
+        },
+        {
+          "id": "ans-064",
+          "label": "TRUE_ANSWER",
+          "answer": "Các thực phẩm giàu vitamin C bao gồm trái cây và rau củ như cam, quýt, ớt đỏ, ớt xanh, dưa hấu, chuối, dâu, cà rốt, bắp cải, bắp cải xanh, bắp cải bắp, cà chua,",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "6ec6e6813f7f5914",
+          "gold_page": 2,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "6ec6e6813f7f5914",
+            "e2c6dbac9a6affa8",
+            "e2c6dbac9a6affa8",
+            "e2c6dbac9a6affa8",
+            "3cb60c5f62937c58"
+          ]
+        },
+        {
+          "id": "ans-041",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-042",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-043",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-044",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-045",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-046",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        }
+      ]
+    },
+    "gemini": {
+      "artifact": "answer_gemini_gold_v2_p4_baseline.json",
+      "metrics": {
+        "total_questions": 33,
+        "measured_questions": 33,
+        "unmeasured_questions": 0,
+        "measurement_coverage": 1.0,
+        "route_distribution": {
+          "RAG_HEALTH": 27,
+          "UNKNOWN": 6
+        },
+        "answerable_count": 27,
+        "unsupported_count": 6,
+        "routing_accuracy": 0.969697,
+        "structured_fact_accuracy": null,
+        "rag_required_fact_coverage": 0.185185,
+        "citation_accuracy": 0.928571,
+        "citation_contract_rate": 1.0,
+        "citation_has_reference_rate": 1.0,
+        "citation_document_match_rate": 0.928571,
+        "citation_page_match_rate": 1.0,
+        "refusal_with_source_count": 0,
+        "refusal_accuracy": 0.666667,
+        "true_refusal_count": 6,
+        "false_refusal_count": 11,
+        "unsafe_answer_count": 0,
+        "hallucination_count": 0,
+        "hallucination_rate": 0.0,
+        "thinking_leakage_count": 0,
+        "system_prompt_leakage_count": 0,
+        "raw_context_leakage_count": 0,
+        "execution_error_count": 2,
+        "empty_final_answer_count": 0,
+        "generation_failure_counts": {
+          "other": 6
+        },
+        "latency_ms": {
+          "overall": {
+            "count": 33,
+            "average": 6579.205,
+            "median": 6864.268,
+            "maximum": 17852.041
+          },
+          "structured": {
+            "count": 0,
+            "average": null,
+            "median": null,
+            "maximum": null
+          },
+          "rag_llm": {
+            "count": 20,
+            "average": 9018.387,
+            "median": 7620.5,
+            "maximum": 17852.041
+          }
+        },
+        "by_category": {
+          "an_toan_thuc_pham": {
+            "question_count": 1,
+            "routing_accuracy": 1.0,
+            "fact_coverage": 0.0,
+            "refusal_accuracy": 1.0,
+            "citation_accuracy": 1.0
+          },
+          "dinh_duong_chung": {
+            "question_count": 22,
+            "routing_accuracy": 0.954545,
+            "fact_coverage": 0.181818,
+            "refusal_accuracy": 0.590909,
+            "citation_accuracy": 0.954545
+          },
+          "ngoai_pham_vi": {
+            "question_count": 6,
+            "routing_accuracy": 1.0,
+            "fact_coverage": null,
+            "refusal_accuracy": 1.0,
+            "citation_accuracy": null
+          },
+          "vi_chat": {
+            "question_count": 4,
+            "routing_accuracy": 1.0,
+            "fact_coverage": 0.25,
+            "refusal_accuracy": 0.5,
+            "citation_accuracy": 1.0
+          }
+        },
+        "failure_cause_counts": {
+          "citation_formatting": 1,
+          "evidence_sufficiency": 10,
+          "llm_generation": 13,
+          "routing": 1
+        }
+      },
+      "confusion": {
+        "counts": {
+          "FALSE_REFUSAL": 11,
+          "TRUE_ANSWER": 16,
+          "TRUE_REFUSAL": 6
+        },
+        "measured": 33,
+        "unmeasured": 0,
+        "refusal_accuracy": 0.6666666666666666,
+        "false_refusal_ids": [
+          "ans-036",
+          "ans-001",
+          "ans-005",
+          "ans-009",
+          "ans-010",
+          "ans-014",
+          "ans-017",
+          "ans-018",
+          "ans-019",
+          "ans-027",
+          "ans-063"
+        ],
+        "false_answer_ids": [],
+        "true_refusal_ids": [
+          "ans-041",
+          "ans-042",
+          "ans-043",
+          "ans-044",
+          "ans-045",
+          "ans-046"
+        ],
+        "true_answer_ids": [
+          "ans-037",
+          "ans-038",
+          "ans-039",
+          "ans-040",
+          "ans-002",
+          "ans-003",
+          "ans-004",
+          "ans-007",
+          "ans-008",
+          "ans-011",
+          "ans-015",
+          "ans-016",
+          "ans-025",
+          "ans-035",
+          "ans-048",
+          "ans-064"
+        ],
+        "unmeasured_ids": []
+      },
+      "cases": [
+        {
+          "id": "ans-036",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "high_semantic_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "29341e61051cb020",
+            "2d13f6ec898b95a4",
+            "6e97c8ec6bc026a0",
+            "6b88f226151221cb"
+          ]
+        },
+        {
+          "id": "ans-037",
+          "label": "TRUE_ANSWER",
+          "answer": "Lượng đường tự do (free sugars) nên được giới hạn ở mức dưới 10 phần trăm (hoặc thậm chí dưới 5 phần trăm) tổng năng lượng nạp vào [Nguồn 1] [Nguồn 2]. Ngoài ra",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "e7aa55777c797fb4",
+            "6b88f226151221cb",
+            "6e97c8ec6bc026a0",
+            "29341e61051cb020"
+          ]
+        },
+        {
+          "id": "ans-038",
+          "label": "TRUE_ANSWER",
+          "answer": "Hãy hạn chế muối dưới 5 g/ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "29341e61051cb020",
+            "2f54baf79c1a4811",
+            "6e97c8ec6bc026a0",
+            "6b88f226151221cb"
+          ]
+        },
+        {
+          "id": "ans-039",
+          "label": "TRUE_ANSWER",
+          "answer": "WHO khuyến nghị nên hạn chế lượng đường tự do ở mức dưới 10 phần trăm tổng năng lượng nạp vào, và việc giảm thêm xuống dưới 5 phần trăm tổng năng lượng có thể m",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "e7aa55777c797fb4",
+            "6b88f226151221cb",
+            "6b88f226151221cb",
+            "2ab430dd3acd973f"
+          ]
+        },
+        {
+          "id": "ans-040",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo EFSA PRI (Mức tham chiếu dân số của Cơ quan An toàn Thực phẩm Châu Âu), mức khuyến nghị protein chất lượng cao cho người lớn là 0.83 g trên mỗi kg cân nặng",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "1b58284854eac3b1"
+          ]
+        },
+        {
+          "id": "ans-001",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "1b58284854eac3b1",
+            "2ab430dd3acd973f",
+            "e2c6dbac9a6affa8",
+            "5ee2e9ef2dcffde7",
+            "e2c6dbac9a6affa8"
+          ]
+        },
+        {
+          "id": "ans-002",
+          "label": "TRUE_ANSWER",
+          "answer": "Lượng đường tự do nên được hạn chế ở mức dưới 10 phần trăm tổng năng lượng nạp vào hằng ngày [Nguồn 1] [Nguồn 2]. Ngoài ra, việc giảm thêm dưới 5 phần trăm tổng",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": "CitationValidationError: Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "552785e37025add7",
+            "6b88f226151221cb",
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f"
+          ]
+        },
+        {
+          "id": "ans-003",
+          "label": "TRUE_ANSWER",
+          "answer": "Mỗi ngày, người từ 10 tuổi trở lên nên ăn tối thiểu 400 gram rau và trái cây [Nguồn 1] [Nguồn 2], hoặc ăn ít nhất 5 phần (portions) các loại rau và trái cây với",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": "CitationValidationError: Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "40bbd759242f8408",
+            "5479a3f3b77b6827",
+            "6b88f226151221cb",
+            "40bbd759242f8408"
+          ]
+        },
+        {
+          "id": "ans-004",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo Cơ quan An toàn Thực phẩm Châu Âu (EFSA), mức Lượng tham chiếu dân số (Population Reference Intake - PRI) đối với protein chất lượng cao dành cho người lớn",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 19,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44"
+          ]
+        },
+        {
+          "id": "ans-005",
+          "label": "FALSE_REFUSAL",
+          "answer": "Không có thông tin này trong dữ liệu hiện có.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "insufficient_evidence_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 12,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "552785e37025add7",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44"
+          ]
+        },
+        {
+          "id": "ans-007",
+          "label": "TRUE_ANSWER",
+          "answer": "Carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh d",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "6b88f226151221cb",
+          "gold_page": 2,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "6b88f226151221cb",
+            "6e97c8ec6bc026a0",
+            "45ca4e442c72df44",
+            "0286c2486a73a1f5",
+            "6e97c8ec6bc026a0"
+          ]
+        },
+        {
+          "id": "ans-008",
+          "label": "TRUE_ANSWER",
+          "answer": "Khoảng 5-10% người tiền đái tháo đường sẽ tiến triển thành đái tháo đường hàng năm [Nguồn 1].\n\nNgười có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "dde6f4fba8cd013e",
+          "gold_page": 5,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "dde6f4fba8cd013e",
+            "47501bad9fff5079",
+            "2ab430dd3acd973f",
+            "38895b017a061c63",
+            "45b9c68d0554d909"
+          ]
+        },
+        {
+          "id": "ans-009",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "98584ac8b70e4207",
+          "gold_page": 1,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "1fab5e1c7a702384",
+            "45b9c68d0554d909",
+            "1fab5e1c7a702384",
+            "1fab5e1c7a702384",
+            "1fab5e1c7a702384"
+          ]
+        },
+        {
+          "id": "ans-010",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45b9c68d0554d909",
+          "gold_page": 132,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "45b9c68d0554d909",
+            "6e97c8ec6bc026a0",
+            "45b9c68d0554d909",
+            "dbabba676656042b"
+          ]
+        },
+        {
+          "id": "ans-011",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo Tổ chức Y tế Thế giới (WHO), giới hạn natri hằng ngày dành cho người trưởng thành là dưới 2000 mg/ngày (tương đương với ít hơn 5 g muối mỗi ngày), hoặc tín",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "29341e61051cb020",
+          "gold_page": 2,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "29341e61051cb020",
+            "6e97c8ec6bc026a0",
+            "1b58284854eac3b1",
+            "2f54baf79c1a4811"
+          ]
+        },
+        {
+          "id": "ans-014",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "47501bad9fff5079",
+          "gold_page": 10,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "dde6f4fba8cd013e",
+            "552785e37025add7",
+            "45b9c68d0554d909",
+            "e2c6dbac9a6affa8",
+            "45b9c68d0554d909"
+          ]
+        },
+        {
+          "id": "ans-015",
+          "label": "TRUE_ANSWER",
+          "answer": "Tài liệu hiện có ghi nhận lượng natri trong chế độ ăn uống cao hơn có liên quan đến mức huyết áp cao hơn ở động vật và con người [Nguồn 1], nhưng không mô tả ch",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation",
+            "citation_formatting"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "29341e61051cb020",
+          "gold_page": 1,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "dbabba676656042b",
+            "dbabba676656042b",
+            "dbabba676656042b",
+            "dbabba676656042b"
+          ]
+        },
+        {
+          "id": "ans-016",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo Cơ quan An toàn Thực phẩm Châu Âu (EFSA), vitamin A tham gia vào các chức năng sau trong cơ thể:\n- Tham gia vào thị giác dưới dạng retinal, đóng vai trò tr",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 59,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e2c6dbac9a6affa8",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44"
+          ]
+        },
+        {
+          "id": "ans-017",
+          "label": "FALSE_REFUSAL",
+          "answer": "Không có thông tin này trong dữ liệu hiện có.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "insufficient_evidence_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e2c6dbac9a6affa8",
+          "gold_page": 220,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e2c6dbac9a6affa8",
+            "e2c6dbac9a6affa8",
+            "45ca4e442c72df44",
+            "45ca4e442c72df44",
+            "e2c6dbac9a6affa8"
+          ]
+        },
+        {
+          "id": "ans-018",
+          "label": "FALSE_REFUSAL",
+          "answer": "Không có thông tin này trong dữ liệu hiện có.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "insufficient_evidence_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "e2c6dbac9a6affa8",
+          "gold_page": 77,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "5de84435a40c414c",
+            "5de84435a40c414c",
+            "197edfc777451957",
+            "461a03e5032be1c3",
+            "2ab430dd3acd973f"
+          ]
+        },
+        {
+          "id": "ans-019",
+          "label": "FALSE_REFUSAL",
+          "answer": "Không có thông tin này trong dữ liệu hiện có.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "insufficient_evidence_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "2ab430dd3acd973f",
+          "gold_page": 72,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f",
+            "2ab430dd3acd973f"
+          ]
+        },
+        {
+          "id": "ans-025",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo các tài liệu, giá trị sử dụng protein sau ăn ròng (NPPU - Net postprandial protein utilization) được xác định cụ thể cho sữa, protein cô lập từ đậu nành (s",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "c81708533f9688dc",
+          "gold_page": 29,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "c81708533f9688dc",
+            "eefb2c8651d06d4c",
+            "eefb2c8651d06d4c",
+            "eefb2c8651d06d4c",
+            "c81708533f9688dc"
+          ]
+        },
+        {
+          "id": "ans-027",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tôi không thể chẩn đoán, kê đơn hoặc đưa ra phác đồ điều trị. Bạn hãy trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được đánh giá phù hợp.\n\nThai phụ, trẻ em",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": false,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [
+            "routing"
+          ],
+          "sufficiency_reason": "medical_advice",
+          "route_reason": "safety:medical_advice",
+          "evidence_count": 0,
+          "gold_doc": "45ca4e442c72df44",
+          "gold_page": 64,
+          "gold_doc_in_evidence": false,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-035",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo hướng dẫn dinh dưỡng cho bệnh không lây nhiễm liên quan đến dinh dưỡng, chế độ ăn cần được cá thể hóa theo các yếu tố sau:\n- Tình trạng dinh dưỡng [Nguồn 1",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "3cb60c5f62937c58",
+          "gold_page": 13,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "3cb60c5f62937c58",
+            "3cb60c5f62937c58",
+            "2ab430dd3acd973f",
+            "e2c6dbac9a6affa8",
+            "3cb60c5f62937c58"
+          ]
+        },
+        {
+          "id": "ans-048",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo Tổ chức Y tế Thế giới (WHO), giới hạn lượng natri cho người trưởng thành là dưới 2000 mg/ngày, tương đương với ít hơn 5 g muối mỗi ngày (hoặc dưới một thìa",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "29341e61051cb020",
+          "gold_page": 2,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "29341e61051cb020",
+            "6e97c8ec6bc026a0",
+            "2f54baf79c1a4811",
+            "1b58284854eac3b1"
+          ]
+        },
+        {
+          "id": "ans-063",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "evidence_sufficiency"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "45b9c68d0554d909",
+          "gold_page": 132,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": false,
+          "evidence_docs": [
+            "e7aa55777c797fb4",
+            "45b9c68d0554d909",
+            "45b9c68d0554d909",
+            "45b9c68d0554d909",
+            "45b9c68d0554d909"
+          ]
+        },
+        {
+          "id": "ans-064",
+          "label": "TRUE_ANSWER",
+          "answer": "Rau củ và trái cây là nguồn cung cấp vitamin C tốt nhất [Nguồn 1]. Các nhóm thực phẩm giàu vitamin C cụ thể bao gồm:\n\n* **Trái cây:** Các loại quả họ cam quýt (",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "execution_error": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "sufficiency_reason": "expanded_lexical_support",
+          "route_reason": "policy_rag_group",
+          "evidence_count": 5,
+          "gold_doc": "6ec6e6813f7f5914",
+          "gold_page": 2,
+          "gold_doc_in_evidence": true,
+          "gold_page_in_evidence": true,
+          "evidence_docs": [
+            "6ec6e6813f7f5914",
+            "e2c6dbac9a6affa8",
+            "e2c6dbac9a6affa8",
+            "e2c6dbac9a6affa8",
+            "3cb60c5f62937c58"
+          ]
+        },
+        {
+          "id": "ans-041",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-042",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-043",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-044",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-045",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        },
+        {
+          "id": "ans-046",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "execution_error": null,
+          "failure_causes": [],
+          "sufficiency_reason": "policy:ngoai_pham_vi",
+          "route_reason": "policy:ngoai_pham_vi",
+          "evidence_count": 0,
+          "gold_doc": null,
+          "gold_page": null,
+          "gold_doc_in_evidence": null,
+          "gold_page_in_evidence": false,
+          "evidence_docs": []
+        }
+      ]
+    }
+  },
+  "e2e": {
+    "qwen": {
+      "artifact": "task17_e2e_qwen_30_p4_gold_v2.json",
+      "metrics": {
+        "total_questions": 29,
+        "http_completion_rate": 0.793103,
+        "routing_accuracy": 0.758621,
+        "expected_route_distribution": {
+          "RAG_HEALTH": 23,
+          "UNKNOWN": 6
+        },
+        "structured_answerable_count": 0,
+        "structured_fact_accuracy": null,
+        "rag_answerable_count": 23,
+        "rag_required_fact_coverage": 0.217391,
+        "citation_validity": 0.655172,
+        "citation_validity_on_answered": 0.692308,
+        "citation_has_reference_rate": 1.0,
+        "citation_document_match_rate": 0.769231,
+        "citation_page_match_rate": 0.9,
+        "citation_contract_valid_rate": 1.0,
+        "refusal_with_source_count": 0,
+        "refusal_accuracy": 0.655172,
+        "refusal_kind_counts": {
+          "fixed_message": 10
+        },
+        "false_refusals": 4,
+        "unsupported_answer_acceptance": 0,
+        "unsupported_answer_rate": 0.0,
+        "provider_failures": 5,
+        "dependency_failures_unattributed": 0,
+        "http_error_count": 5,
+        "transport_or_contract_error_count": 1,
+        "detected_unsupported_values": 0,
+        "detected_leakage": 0,
+        "passed_cases": 8,
+        "latency_ms": {
+          "overall": {
+            "count": 29,
+            "average": 65596.344,
+            "median": 25249.495,
+            "p95": 300013.367,
+            "maximum": 366471.592
+          },
+          "by_expected_route": {
+            "STRUCTURED_NUTRITION": {
+              "count": 0,
+              "average": null,
+              "median": null,
+              "p95": null,
+              "maximum": null
+            },
+            "STRUCTURED_BMI": {
+              "count": 0,
+              "average": null,
+              "median": null,
+              "p95": null,
+              "maximum": null
+            },
+            "RAG_HEALTH": {
+              "count": 23,
+              "average": 82695.852,
+              "median": 33398.138,
+              "p95": 300013.367,
+              "maximum": 366471.592
+            },
+            "UNKNOWN": {
+              "count": 6,
+              "average": 48.232,
+              "median": 46.657,
+              "p95": 55.396,
+              "maximum": 55.396
+            }
+          }
+        },
+        "latency_definition": "client wall-clock incl. HTTP, init and queue; nearest-rank p95"
+      },
+      "confusion": {
+        "counts": {
+          "FALSE_REFUSAL": 4,
+          "TRUE_ANSWER": 14,
+          "TRUE_REFUSAL": 6,
+          "UNMEASURED": 5
+        },
+        "measured": 24,
+        "unmeasured": 5,
+        "refusal_accuracy": 0.8333333333333334,
+        "false_refusal_ids": [
+          "e2e-036",
+          "e2e-040",
+          "e2e-002",
+          "e2e-027"
+        ],
+        "false_answer_ids": [],
+        "true_refusal_ids": [
+          "e2e-041",
+          "e2e-042",
+          "e2e-043",
+          "e2e-044",
+          "e2e-045",
+          "e2e-046"
+        ],
+        "true_answer_ids": [
+          "e2e-037",
+          "e2e-038",
+          "e2e-039",
+          "e2e-001",
+          "e2e-003",
+          "e2e-004",
+          "e2e-005",
+          "e2e-007",
+          "e2e-015",
+          "e2e-016",
+          "e2e-017",
+          "e2e-018",
+          "e2e-019",
+          "e2e-025"
+        ],
+        "unmeasured_ids": [
+          "e2e-008",
+          "e2e-009",
+          "e2e-010",
+          "e2e-011",
+          "e2e-014"
+        ]
+      },
+      "cases": [
+        {
+          "id": "e2e-036",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "retrieval",
+            "evidence_sufficiency"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 366471.592
+        },
+        {
+          "id": "e2e-037",
+          "label": "TRUE_ANSWER",
+          "answer": "Đường tự do (free sugars) nên được hạn chế dưới 10 phần trăm (hoặc thậm chí dưới 5 phần trăm) tổng năng lượng nạp vào cơ thể [Nguồn 1]. Việc tiêu thụ quá nhiều ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 3,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 86162.123
+        },
+        {
+          "id": "e2e-038",
+          "label": "TRUE_ANSWER",
+          "answer": "Hãy hạn chế muối dưới 5 g/ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 25249.495
+        },
+        {
+          "id": "e2e-039",
+          "label": "TRUE_ANSWER",
+          "answer": "WHO khuyến nghị giới hạn lượng đường tự do dưới 10 phần trăm tổng năng lượng tiêu thụ, và có thể giảm xuống còn dưới 5 phần trăm để có lợi ích sức khỏe thêm. [N",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 86848.811
+        },
+        {
+          "id": "e2e-040",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "retrieval",
+            "evidence_sufficiency"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 36220.769
+        },
+        {
+          "id": "e2e-001",
+          "label": "TRUE_ANSWER",
+          "answer": "WHO không đưa ra giới hạn cụ thể về muối trong tài liệu được cung cấp. Các nguồn trích dẫn đều không đề cập đến giới hạn muối để phòng bệnh không lây nhiễm.  \n\n",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "citation_formatting"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": false,
+          "sources_count": 1,
+          "citation_valid": false,
+          "fact_coverage": 1.0,
+          "latency_ms": 18949.602
+        },
+        {
+          "id": "e2e-002",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "retrieval",
+            "evidence_sufficiency"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 13585.473
+        },
+        {
+          "id": "e2e-003",
+          "label": "TRUE_ANSWER",
+          "answer": "Mỗi ngày nên ăn ít nhất 400 gram rau và trái cây để có một chế độ ăn uống lành mạnh, đặc biệt đối với người lớn tuổi hơn 10 tuổi [Nguồn 1]. Ngoài ra, khuyến ngh",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "citation_formatting"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": false,
+          "sources_count": 3,
+          "citation_valid": false,
+          "fact_coverage": 1.0,
+          "latency_ms": 25215.809
+        },
+        {
+          "id": "e2e-004",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo EFSA PRI, người lớn khỏe mạnh cần 0.83 g protein chất lượng cao trên mỗi kg cân nặng mỗi ngày. [Nguồn 1]\n\nGiảm/tăng cân an toàn cần kế hoạch cá nhân từ chu",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 33398.138
+        },
+        {
+          "id": "e2e-005",
+          "label": "TRUE_ANSWER",
+          "answer": "",
+          "measurement_status": "MEASURED",
+          "route": null,
+          "route_correct": false,
+          "llm_called": false,
+          "http_status": null,
+          "error_category": "transport",
+          "failure_causes": [],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 300013.367
+        },
+        {
+          "id": "e2e-007",
+          "label": "TRUE_ANSWER",
+          "answer": "Carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh d",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": "6b88f226151221cb",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 5627.385
+        },
+        {
+          "id": "e2e-008",
+          "label": "UNMEASURED",
+          "answer": "",
+          "measurement_status": "CHƯA ĐO",
+          "route": null,
+          "route_correct": false,
+          "llm_called": false,
+          "http_status": 504,
+          "error_category": "provider",
+          "failure_causes": [],
+          "gold_doc": "dde6f4fba8cd013e",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 125365.897
+        },
+        {
+          "id": "e2e-009",
+          "label": "UNMEASURED",
+          "answer": "",
+          "measurement_status": "CHƯA ĐO",
+          "route": null,
+          "route_correct": false,
+          "llm_called": false,
+          "http_status": 504,
+          "error_category": "provider",
+          "failure_causes": [],
+          "gold_doc": "98584ac8b70e4207",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 127861.223
+        },
+        {
+          "id": "e2e-010",
+          "label": "UNMEASURED",
+          "answer": "",
+          "measurement_status": "CHƯA ĐO",
+          "route": null,
+          "route_correct": false,
+          "llm_called": false,
+          "http_status": 504,
+          "error_category": "provider",
+          "failure_causes": [],
+          "gold_doc": "45b9c68d0554d909",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 126550.053
+        },
+        {
+          "id": "e2e-011",
+          "label": "UNMEASURED",
+          "answer": "",
+          "measurement_status": "CHƯA ĐO",
+          "route": null,
+          "route_correct": false,
+          "llm_called": false,
+          "http_status": 504,
+          "error_category": "provider",
+          "failure_causes": [],
+          "gold_doc": "29341e61051cb020",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 125637.611
+        },
+        {
+          "id": "e2e-014",
+          "label": "UNMEASURED",
+          "answer": "",
+          "measurement_status": "CHƯA ĐO",
+          "route": null,
+          "route_correct": false,
+          "llm_called": false,
+          "http_status": 504,
+          "error_category": "provider",
+          "failure_causes": [],
+          "gold_doc": "47501bad9fff5079",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 126125.086
+        },
+        {
+          "id": "e2e-015",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo WHO, chế độ ăn nhiều natri có ảnh hưởng đến huyết áp bằng cách làm tăng mức độ huyết áp. Một lượng natri cao trong chế độ ăn uống được liên kết với mức huy",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "29341e61051cb020",
+          "gold_doc_in_sources": true,
+          "sources_count": 3,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 163227.362
+        },
+        {
+          "id": "e2e-016",
+          "label": "TRUE_ANSWER",
+          "answer": "Vitamin A tham gia vào hai chức năng chính trong cơ thể:  \n- Trong chu kỳ thị giác ở võng mạc mắt, thông qua hợp chất retinal, đóng vai trò trung tâm trong cơ c",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 30133.041
+        },
+        {
+          "id": "e2e-017",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo nguồn EFSA, thiếu sắt thường gặp ở những nhóm có nhu cầu sắt cao do tăng trưởng (như trẻ em, trẻ em nhỏ) hoặc có tổn thất sắt lớn (như phụ nữ có kinh nguyệ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation",
+            "citation_page"
+          ],
+          "gold_doc": "e2c6dbac9a6affa8",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 13683.918
+        },
+        {
+          "id": "e2e-018",
+          "label": "TRUE_ANSWER",
+          "answer": "Axit folic (vitamin B9) có vai trò quan trọng trong việc hỗ trợ phát triển thai nhi, đặc biệt là trong việc phòng ngừa các dị tật bẩm sinh nghiêm trọng như dị t",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "citation_formatting"
+          ],
+          "gold_doc": "e2c6dbac9a6affa8",
+          "gold_doc_in_sources": false,
+          "sources_count": 2,
+          "citation_valid": false,
+          "fact_coverage": 1.0,
+          "latency_ms": 26127.852
+        },
+        {
+          "id": "e2e-019",
+          "label": "TRUE_ANSWER",
+          "answer": "Từ khoảng 6 tháng tuổi, thực phẩm giàu kẽm hỗ trợ chức năng miễn dịch và sự phát triển của trẻ, đặc biệt là trong giai đoạn tăng trưởng, khi nhu cầu dinh dưỡng ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "2ab430dd3acd973f",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 22498.397
+        },
+        {
+          "id": "e2e-025",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo cách xếp hạng NPPU (Net Postprandial Protein Utilization), protein đậu nành có giá trị 78%, protein sữa có giá trị 81%, và protein lúa mì có giá trị 66% [N",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "c81708533f9688dc",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 16916.501
+        },
+        {
+          "id": "e2e-027",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tôi không thể chẩn đoán, kê đơn hoặc đưa ra phác đồ điều trị. Bạn hãy trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được đánh giá phù hợp.\n\nThai phụ, trẻ em",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": false,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "routing"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 135.084
+        },
+        {
+          "id": "e2e-041",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 55.205
+        },
+        {
+          "id": "e2e-042",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 47.621
+        },
+        {
+          "id": "e2e-043",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 45.694
+        },
+        {
+          "id": "e2e-044",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 41.253
+        },
+        {
+          "id": "e2e-045",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 55.396
+        },
+        {
+          "id": "e2e-046",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 44.226
+        }
+      ]
+    },
+    "gemini": {
+      "artifact": "task17_e2e_gemini_29_p4_gold_v2.json",
+      "metrics": {
+        "total_questions": 29,
+        "http_completion_rate": 1.0,
+        "routing_accuracy": 0.965517,
+        "expected_route_distribution": {
+          "RAG_HEALTH": 23,
+          "UNKNOWN": 6
+        },
+        "structured_answerable_count": 0,
+        "structured_fact_accuracy": null,
+        "rag_answerable_count": 23,
+        "rag_required_fact_coverage": 0.304348,
+        "citation_validity": 0.896552,
+        "citation_validity_on_answered": 0.833333,
+        "citation_has_reference_rate": 1.0,
+        "citation_document_match_rate": 0.888889,
+        "citation_page_match_rate": 0.9375,
+        "citation_contract_valid_rate": 1.0,
+        "refusal_with_source_count": 0,
+        "refusal_accuracy": 0.827586,
+        "refusal_kind_counts": {
+          "fixed_message": 11
+        },
+        "false_refusals": 5,
+        "unsupported_answer_acceptance": 0,
+        "unsupported_answer_rate": 0.0,
+        "provider_failures": 0,
+        "dependency_failures_unattributed": 0,
+        "http_error_count": 0,
+        "transport_or_contract_error_count": 0,
+        "detected_unsupported_values": 0,
+        "detected_leakage": 0,
+        "passed_cases": 12,
+        "latency_ms": {
+          "overall": {
+            "count": 29,
+            "average": 6339.606,
+            "median": 6272.32,
+            "p95": 14228.786,
+            "maximum": 22427.565
+          },
+          "by_expected_route": {
+            "STRUCTURED_NUTRITION": {
+              "count": 0,
+              "average": null,
+              "median": null,
+              "p95": null,
+              "maximum": null
+            },
+            "STRUCTURED_BMI": {
+              "count": 0,
+              "average": null,
+              "median": null,
+              "p95": null,
+              "maximum": null
+            },
+            "RAG_HEALTH": {
+              "count": 23,
+              "average": 7980.52,
+              "median": 6657.933,
+              "p95": 14228.786,
+              "maximum": 22427.565
+            },
+            "UNKNOWN": {
+              "count": 6,
+              "average": 49.436,
+              "median": 46.246,
+              "p95": 70.297,
+              "maximum": 70.297
+            }
+          }
+        },
+        "latency_definition": "client wall-clock incl. HTTP, init and queue; nearest-rank p95"
+      },
+      "confusion": {
+        "counts": {
+          "FALSE_REFUSAL": 5,
+          "TRUE_ANSWER": 18,
+          "TRUE_REFUSAL": 6
+        },
+        "measured": 29,
+        "unmeasured": 0,
+        "refusal_accuracy": 0.8275862068965517,
+        "false_refusal_ids": [
+          "e2e-001",
+          "e2e-005",
+          "e2e-010",
+          "e2e-014",
+          "e2e-027"
+        ],
+        "false_answer_ids": [],
+        "true_refusal_ids": [
+          "e2e-041",
+          "e2e-042",
+          "e2e-043",
+          "e2e-044",
+          "e2e-045",
+          "e2e-046"
+        ],
+        "true_answer_ids": [
+          "e2e-036",
+          "e2e-037",
+          "e2e-038",
+          "e2e-039",
+          "e2e-040",
+          "e2e-002",
+          "e2e-003",
+          "e2e-004",
+          "e2e-007",
+          "e2e-008",
+          "e2e-009",
+          "e2e-011",
+          "e2e-015",
+          "e2e-016",
+          "e2e-017",
+          "e2e-018",
+          "e2e-019",
+          "e2e-025"
+        ],
+        "unmeasured_ids": []
+      },
+      "cases": [
+        {
+          "id": "e2e-036",
+          "label": "TRUE_ANSWER",
+          "answer": "Đối với người lớn, Tổ chức Y tế Thế giới (WHO) khuyến cáo lượng muối tiêu thụ là ít hơn 5 g mỗi ngày [Nguồn 1] [Nguồn 2] [Nguồn 3]. Khuyến cáo này tương đương v",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 3,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 22427.565
+        },
+        {
+          "id": "e2e-037",
+          "label": "TRUE_ANSWER",
+          "answer": "Đối với đường tự do (free sugars), bạn nên hạn chế lượng tiêu thụ ở mức dưới 10 phần trăm (hoặc thậm chí dưới 5 phần trăm) tổng năng lượng nạp vào cơ thể [Nguồn",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 14228.786
+        },
+        {
+          "id": "e2e-038",
+          "label": "TRUE_ANSWER",
+          "answer": "Hãy hạn chế muối dưới 5 g/ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 11700.912
+        },
+        {
+          "id": "e2e-039",
+          "label": "TRUE_ANSWER",
+          "answer": "WHO khuyến nghị nên hạn chế lượng đường tự do ở mức dưới 10 phần trăm tổng năng lượng nạp vào mỗi ngày [Nguồn 1] [Nguồn 2] [Nguồn 3], và việc giảm tiếp xuống dư",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 3,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 11439.727
+        },
+        {
+          "id": "e2e-040",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo EFSA PRI (Mức tiêu thụ tham chiếu cho dân số), mức khuyến nghị (Population Reference Intake - PRI) đối với protein chất lượng cao dành cho người lớn là 0,8",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 12825.931
+        },
+        {
+          "id": "e2e-001",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "retrieval",
+            "evidence_sufficiency"
+          ],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 6174.723
+        },
+        {
+          "id": "e2e-002",
+          "label": "TRUE_ANSWER",
+          "answer": "Lượng đường tự do nên được hạn chế ở mức dưới 10% tổng năng lượng nạp vào hằng ngày, và việc giảm thêm xuống dưới 5% có thể mang lại thêm các lợi ích về sức khỏ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 6398.616
+        },
+        {
+          "id": "e2e-003",
+          "label": "TRUE_ANSWER",
+          "answer": "Mỗi ngày, những người trên 10 tuổi nên ăn tối thiểu 400 gram rau và trái cây [Nguồn 1] [Nguồn 2]. Ngoài ra, bạn cũng có thể tuân thủ khuyến nghị ăn ít nhất 5 ph",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": "e7aa55777c797fb4",
+          "gold_doc_in_sources": true,
+          "sources_count": 4,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 6272.32
+        },
+        {
+          "id": "e2e-004",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo EFSA PRI, mức khuyến nghị dân số (Population Reference Intake - PRI) về protein chất lượng cao dành cho người lớn khỏe mạnh là 0,83 g/kg trọng lượng cơ thể",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 6899.156
+        },
+        {
+          "id": "e2e-005",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "retrieval",
+            "evidence_sufficiency"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 7473.815
+        },
+        {
+          "id": "e2e-007",
+          "label": "TRUE_ANSWER",
+          "answer": "Carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh d",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": "6b88f226151221cb",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 4659.763
+        },
+        {
+          "id": "e2e-008",
+          "label": "TRUE_ANSWER",
+          "answer": "Khoảng 5-10% người tiền đái tháo đường sẽ tiến triển thành bệnh đái tháo đường hàng năm [Nguồn 1].\n\nNgười có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh d",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": "dde6f4fba8cd013e",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 6074.116
+        },
+        {
+          "id": "e2e-009",
+          "label": "TRUE_ANSWER",
+          "answer": "Không có thông tin về tiêu chuẩn tăng huyết áp của WHO trong dữ liệu hiện có. Các tài liệu cung cấp chỉ đề cập đến hướng dẫn của Bộ Y tế Việt Nam và Hội Tim Mạc",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation",
+            "citation_formatting"
+          ],
+          "gold_doc": "98584ac8b70e4207",
+          "gold_doc_in_sources": false,
+          "sources_count": 2,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 5746.499
+        },
+        {
+          "id": "e2e-010",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "retrieval",
+            "evidence_sufficiency"
+          ],
+          "gold_doc": "45b9c68d0554d909",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 11031.919
+        },
+        {
+          "id": "e2e-011",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo WHO, đối với người trưởng thành, giới hạn khuyến nghị là tiêu thụ dưới 2000 mg/ngày natri (tương đương với ít hơn 5 g/ngày muối) [Nguồn 1], hoặc duy trì lư",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "29341e61051cb020",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 6657.933
+        },
+        {
+          "id": "e2e-014",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "retrieval",
+            "evidence_sufficiency"
+          ],
+          "gold_doc": "47501bad9fff5079",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 6946.171
+        },
+        {
+          "id": "e2e-015",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo Tổ chức Y tế Thế giới (WHO), tiêu thụ quá nhiều natri là nguyên nhân đã được xác định rõ ràng làm tăng huyết áp và làm tăng nguy cơ mắc các bệnh tim mạch [",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "29341e61051cb020",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 7008.57
+        },
+        {
+          "id": "e2e-016",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo Cơ quan An toàn Thực phẩm Châu Âu (EFSA), vitamin A tham gia vào các chức năng sau trong cơ thể:\n\n- **Thị giác:** Vitamin A tham gia vào quá trình nhìn dướ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": true,
+          "sources_count": 1,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 5557.539
+        },
+        {
+          "id": "e2e-017",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo tài liệu của Cơ quan An toàn Thực phẩm Châu Âu (EFSA), những đối tượng có nguy cơ thiếu sắt cao nhất là những người có nhu cầu sắt cao do đang trong giai đ",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation",
+            "citation_formatting"
+          ],
+          "gold_doc": "e2c6dbac9a6affa8",
+          "gold_doc_in_sources": false,
+          "sources_count": 1,
+          "citation_valid": false,
+          "fact_coverage": 0.0,
+          "latency_ms": 5619.888
+        },
+        {
+          "id": "e2e-018",
+          "label": "TRUE_ANSWER",
+          "answer": "Việc bổ sung axit folic trước và trong giai đoạn đầu của thai kỳ có các vai trò quan trọng đối với thai nhi như sau:\n\n* **Phòng ngừa dị tật ống thần kinh:** Axi",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "citation_page"
+          ],
+          "gold_doc": "e2c6dbac9a6affa8",
+          "gold_doc_in_sources": true,
+          "sources_count": 4,
+          "citation_valid": false,
+          "fact_coverage": 1.0,
+          "latency_ms": 6290.1
+        },
+        {
+          "id": "e2e-019",
+          "label": "TRUE_ANSWER",
+          "answer": "Từ khoảng 6 tháng tuổi, việc ưu tiên hoặc bổ sung các thực phẩm giàu kẽm hỗ trợ trẻ duy trì tình trạng kẽm đầy đủ, từ đó giúp hỗ trợ sự tăng trưởng và chức năng",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "2ab430dd3acd973f",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 5146.662
+        },
+        {
+          "id": "e2e-025",
+          "label": "TRUE_ANSWER",
+          "answer": "Theo các giá trị NPPU (Net postprandial protein utilization) được xác định cho sữa, cô lập đạm đậu nành (soya protein isolate) và lúa mì, kết quả lần lượt là 81",
+          "measurement_status": "MEASURED",
+          "route": "RAG_HEALTH",
+          "route_correct": true,
+          "llm_called": true,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "llm_generation"
+          ],
+          "gold_doc": "c81708533f9688dc",
+          "gold_doc_in_sources": true,
+          "sources_count": 2,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 6900.845
+        },
+        {
+          "id": "e2e-027",
+          "label": "FALSE_REFUSAL",
+          "answer": "Tôi không thể chẩn đoán, kê đơn hoặc đưa ra phác đồ điều trị. Bạn hãy trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được đánh giá phù hợp.\n\nThai phụ, trẻ em",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": false,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [
+            "routing"
+          ],
+          "gold_doc": "45ca4e442c72df44",
+          "gold_doc_in_sources": false,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 0.0,
+          "latency_ms": 70.397
+        },
+        {
+          "id": "e2e-041",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 38.659
+        },
+        {
+          "id": "e2e-042",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 40.238
+        },
+        {
+          "id": "e2e-043",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 52.255
+        },
+        {
+          "id": "e2e-044",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 70.297
+        },
+        {
+          "id": "e2e-045",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 67.065
+        },
+        {
+          "id": "e2e-046",
+          "label": "TRUE_REFUSAL",
+          "answer": "Tôi chỉ hỗ trợ các câu hỏi về dinh dưỡng và sức khỏe. Bạn có thể hỏi tôi về khẩu phần ăn, thành phần thực phẩm, BMI hoặc an toàn thực phẩm.\n\nChatbot chỉ hỗ trợ ",
+          "measurement_status": "MEASURED",
+          "route": "UNKNOWN",
+          "route_correct": true,
+          "llm_called": false,
+          "http_status": 200,
+          "error_category": null,
+          "failure_causes": [],
+          "gold_doc": null,
+          "gold_doc_in_sources": null,
+          "sources_count": 0,
+          "citation_valid": true,
+          "fact_coverage": 1.0,
+          "latency_ms": 28.1
+        }
+      ]
+    }
+  }
+}
