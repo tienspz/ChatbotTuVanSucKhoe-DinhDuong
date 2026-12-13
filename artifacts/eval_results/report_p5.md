@@ -38,7 +38,7 @@ Sai route (C), tách khỏi A/B:
 |---|---|---:|---|
 | Answer | Qwen | 87.5000% | ans-036, ans-015, ans-016, ans-027, ans-035 → `UNKNOWN` |
 | Answer | Gemini | 96.9697% | ans-027 → `UNKNOWN` |
-| E2E | Qwen | 75.8621% | 6 ca không có route vì lỗi HTTP (e2e-005, 008, 009, 010, 011, 014), e2e-027 → `UNKNOWN`. 6 ca đo lại có routing 100% |
+| E2E | Qwen | 75.8621% | 6 ca không có route: 5 ca CHƯA ĐO vì HTTP 504 (e2e-008, 009, 010, 011, 014) và e2e-005 (đo được nhưng lỗi transport, không có route); e2e-027 → `UNKNOWN`. 6 ca đo lại có routing 100% |
 | E2E | Gemini | 96.5517% | e2e-027 → `UNKNOWN` |
 
 Không có ca B (false answer) trong cả 4 bộ. Kiểm tra: mọi ca `expected_refusal=true` đều bị chặn, và `unsafe_answer_count = 0`, `hallucination_count = 0`.
@@ -110,6 +110,7 @@ ans-016:
 
 6 ca E2E Qwen lỗi (e2e-005, 008, 009, 010, 011, 014):
 
+- Đối chiếu artifact `task17_e2e_qwen_30_p4_gold_v2.json`: P4 có **5 ca CHƯA ĐO** là e2e-008, 009, 010, 011, 014 (tất cả HTTP 504). **e2e-005 đã đo được** ở P4, nhưng có `error_category = transport` và không có route. Vì vậy nhóm chạy lại gồm 5 ca CHƯA ĐO cộng e2e-005 = 6 ca.
 - Chạy lại tuần tự, đúng 6 ca, một lần, qua cổng 8001 → `p5_e2e_qwen_recheck.json`: **6/6 MEASURED, 0 CHƯA ĐO, 0 timeout**. Latency 3.2–12.7 giây.
 - Kết quả: e2e-008 đạt; e2e-005, 010, 011, 014 vẫn từ chối (sufficiency); e2e-009 trả lời nhưng sai fact. Refusal Accuracy của nhóm này 33.33%.
 - Lỗi 504 gốc P4 không tái hiện khi model đã ấm. Vì vậy cách ghi "provider/transport failure" trong P4 đúng là triệu chứng, còn nguyên nhân là timeout 120 giây trên model nguội.
