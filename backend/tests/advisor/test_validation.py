@@ -242,6 +242,49 @@ def test_quantity_with_unit_is_not_read_as_a_year() -> None:
     )
 
 
+def _single_source(content: str) -> tuple[EvidenceItem, ...]:
+    return (
+        EvidenceItem(
+            content=content,
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="who-1",
+            title="WHO fact sheet",
+            page_number=2,
+        ),
+    )
+
+
+def test_thousands_separator_matches_plain_number() -> None:
+    validate_rag_answer(
+        "Người trưởng thành nên dùng dưới 2.000 mg natri mỗi ngày [Nguồn 1].",
+        _single_source("For adults, WHO recommends less than 2000 mg/day of sodium."),
+    )
+
+
+def test_thousands_reading_does_not_accept_a_different_number() -> None:
+    with pytest.raises(MalformedAdvisorResponseError):
+        validate_rag_answer(
+            "Người trưởng thành nên dùng dưới 2.000 mg natri mỗi ngày [Nguồn 1].",
+            _single_source("For adults, WHO recommends less than 2300 mg/day of sodium."),
+        )
+
+
+def test_percent_sign_matches_percent_word() -> None:
+    validate_rag_answer(
+        "Hãy hạn chế đường tự do dưới 10% tổng năng lượng [Nguồn 1].",
+        _single_source(
+            "Limit intake of free sugars to less than 10 percent of total energy intake."
+        ),
+    )
+
+
+def test_glued_unit_in_evidence_supports_spaced_answer_value() -> None:
+    validate_rag_answer(
+        "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày [Nguồn 1].",
+        _single_source("Eat at least 400g of fruits and vegetables a day."),
+    )
+
+
 def test_numeric_sentence_without_its_own_label_is_rejected() -> None:
     with pytest.raises(MalformedAdvisorResponseError) as excinfo:
         validate_rag_answer(
@@ -250,4 +293,5 @@ def test_numeric_sentence_without_its_own_label_is_rejected() -> None:
             _two_sources(),
         )
 
+    # ``unsupported_cited_values`` already rejects an unlabeled claim.
     assert "nhãn nguồn riêng" in str(excinfo.value)

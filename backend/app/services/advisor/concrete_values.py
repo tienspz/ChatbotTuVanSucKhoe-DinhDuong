@@ -10,6 +10,17 @@ FOOD_CODE_PATTERN = re.compile(r"\bF\d{3,4}\b", re.IGNORECASE)
 CONCRETE_VALUE_PATTERN = re.compile(
     r"(?<![\w])\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)?(?:\s*%)?(?![\w])"
 )
+# "2.000" and "2,300" use a thousands separator; "0.83" and "2.6" do not.
+THOUSANDS_PATTERN = re.compile(r"^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$")
+# Sources write "400g" where an answer writes "400 g"; read the value anyway.
+GLUED_UNIT_PATTERN = re.compile(
+    r"(?<=\d)(?=(?:mmol|mg|mcg|µg|ug|kg|kcal|kj|iu|ml|g|l)\b)", re.IGNORECASE
+)
+# "10 percent", "10%" and "10 phần trăm" carry the same value and unit.
+PERCENT_WORD_PATTERN = re.compile(
+    r"(?<![\w])(\d+(?:[.,]\d+)?)\s*(?:%|percent\b|phần\s*trăm\b|phan\s*tram\b)",
+    re.IGNORECASE,
+)
 SPELLED_NUMBERS = {
     "mot": "1",
     "one": "1",
@@ -73,15 +84,22 @@ def extract_value_unit_pairs(text: str) -> set[tuple[str, str]]:
         unit = UNIT_ALIASES.get(unit_key)
         if unit:
             pairs.add((value, unit))
+    for match in PERCENT_WORD_PATTERN.finditer(text or ""):
+        pairs.add((normalize_concrete_value(match.group(1)), "%"))
     return pairs
 
 
 def extract_concrete_values(text: str) -> set[str]:
+    spaced = GLUED_UNIT_PATTERN.sub(" ", text)
     values = {
         normalize_concrete_value(value)
         for value in FOOD_CODE_PATTERN.findall(text)
-        + CONCRETE_VALUE_PATTERN.findall(text)
+        + CONCRETE_VALUE_PATTERN.findall(spaced)
     }
+    values.update(
+        normalize_concrete_value(value) + "%"
+        for value in PERCENT_WORD_PATTERN.findall(text)
+    )
     normalized = normalize_lookup_text(text)
     for word, value in SPELLED_NUMBERS.items():
         if re.search(
@@ -96,6 +114,8 @@ def normalize_concrete_value(value: str) -> str:
     compact = re.sub(r"\s+", "", value).replace(",", ".").upper()
     suffix = "%" if compact.endswith("%") else ""
     numeric = compact.removesuffix("%")
+    if THOUSANDS_PATTERN.match(numeric):
+        numeric = numeric.replace(".", "")
     if "/" in numeric:
         return "/".join(_canonical_decimal(part) for part in numeric.split("/")) + suffix
     try:
