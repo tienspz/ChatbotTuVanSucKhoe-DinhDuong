@@ -1,0 +1,267 @@
+# Báo cáo Giai đoạn 6 — xác minh probe, đo nhiễu, lát sửa có điều kiện
+
+Ngày đo: 2026-12-13/14. Nhánh `main`, commit P5 `05fd50c`.
+Môi trường: Python 3.12.13, Ollama `qwen3:4b-instruct` + `qwen3-embedding:0.6b`,
+embedding `intfloat/multilingual-e5-base`, collection `health_nutrition_kb`.
+Không sửa `data/`, PDF, Chroma, `.env`, `eval/`. Không hạ ngưỡng validator.
+Mọi số dưới đây lấy từ artifact đã lưu. Ca không đo được ghi **CHƯA ĐO**.
+
+## VIỆC 1 — Probe P5 sai ở đâu, và nguyên nhân G2 đã xác thực
+
+### 1a. Nguyên nhân: lỗi trong script probe, không phải runtime
+
+`scripts/eval/p5_probe_verify.py` ghi `captured["attempts"]` (một **tham chiếu**
+đến list dùng chung), rồi `clear()` list đó trước mỗi ca. Vì vậy mọi dòng trong
+file JSON cùng trỏ vào **cùng một list**, và cuối cùng đều chứa lần thử của **ca
+xử lý sau cùng**. Không có state rò rỉ giữa các request.
+
+Bằng chứng:
+
+- Trong `p5_verify_probe_before_fix.json`, cả 4 dòng có đúng cùng evidence
+  `e7aa(19), 29341(2), 6e97(60), e2c6(87), 2f54(2)` — đó là evidence của
+  `ans-048`, ca cuối danh sách được hỏi.
+- Trong `p5_verify_probe.json`, dòng `ans-040` (protein) có bản nháp về đường,
+  trùng bản nháp của `ans-002` (ca cuối của lần chạy đó).
+- Gọi retrieval hai lần liên tiếp trong cùng tiến trình cho cùng một câu hỏi trả
+  kết quả **giống hệt** (`ans-002`: cùng 5 cặp doc/page). Retrieval không rò rỉ.
+- Chạy mỗi ca trong **một tiến trình mới** (`scripts/eval/p6_probe_cases.py`):
+  `question_matches_case = true` cho mọi lần thử của cả 8 ca; bản nháp đúng chủ
+  đề từng ca. Ví dụ `ans-002` (đường) ra bản nháp về đường, `ans-048` (natri) ra
+  bản nháp về natri, `ans-040` (protein) ra bản nháp về protein.
+
+Đã sửa `p5_probe_verify.py`: dùng `list(captured["attempts"])` để mỗi dòng giữ
+bản sao riêng.
+
+**Rút lại:** kết luận P5 "cùng một bản nháp natri 2.000 mg/ngày cho cả 4 câu hỏi"
+là **sai**. Đó là lỗi ghi artifact, không phải hành vi của hệ thống. Kết luận
+"`normalize_concrete_value` đọc 2.000 thành 2" vẫn đúng, nhưng chỉ áp dụng cho
+các ca có số viết theo dấu phân cách nghìn (xem 1c).
+
+`evidence_matches_retrieval = false` ở `ans-002` và `ans-040`: probe so với một
+lần retrieval **không lọc**, còn graph có thể áp `decision.retrieval_where` của
+policy. Vì vậy trường này không có nghĩa là bản nháp thuộc ca khác.
+
+### 1b. Chạy lại từng ca (một tiến trình mỗi ca)
+
+Qwen `qwen3:4b-instruct`:
+
+| Ca | Lần 1 | Lần 2 | Nguyên nhân |
+|---|---|---|---|
+| ans-002 (đường) | `CitationValidationError`; giá trị bị đánh: `10%` | `CitationValidationError`; giá trị bị đánh: `10` | `%` so với "percent": `extract_concrete_values` trả `10%` từ câu trả lời nhưng `10` từ nguồn |
+| ans-003 (rau) | `CitationValidationError`; `400` | `ConcreteValueValidationError`; `80` | Nguồn viết "400g"/"80g" (dính đơn vị); `CONCRETE_VALUE_PATTERN` không đọc số khi đơn vị dính liền |
+| ans-011 (natri) | `ConcreteValueValidationError`; lỗi đơn vị `2 mg` | như trên | `2.000` bị đọc thành 2; nguồn viết `2000` |
+| ans-048 (natri) | `ConcreteValueValidationError`; lỗi đơn vị `2 mg` | lỗi đơn vị `2 mg` **và** giá trị lạ `2026` | Dấu phân cách nghìn; lần 2 model tự thêm năm "2026" không có trong nguồn |
+| ans-040 (protein) | `CitationValidationError`; `0.83` | `CitationValidationError`; `0.83` | Giá trị có trong evidence nhưng câu chứa nó không được gắn đúng nguồn (model đặt nhãn sau dấu chấm, hoặc trích nhóm nguồn khác) |
+
+Gemini `gemini-3.5-flash-lite`:
+
+| Ca | Lần 1 | Lần 2 | Nguyên nhân |
+|---|---|---|---|
+| ans-036 | **supported** — trả lời đúng | — | Không tái hiện lỗi P4. Đây là dao động giữa các lần chạy, không phải lỗi validator |
+| ans-010 | `CitationValidationError`; bản nháp là câu từ chối "Không có thông tin này trong dữ liệu hiện có." | như trên | Model **tự từ chối sau khi cổng sufficiency đã cho qua**; câu từ chối không có nhãn nguồn nên bị validator chặn |
+| ans-063 | `CitationValidationError`; bản nháp là câu từ chối | như trên | Như ans-010 |
+
+### 1c. Phân nhóm lại G2 (đã xác thực)
+
+| Nhóm | Thành phần | Ca | Trạng thái |
+|---|---|---|---|
+| G2a | `concrete_values.py`: đọc dấu phân cách nghìn ("2.000" = 2000) | ans-011, ans-048 (Qwen) | Xác thực |
+| G2b | `concrete_values.py`: `%` so với "percent"/"phần trăm" | ans-002 (Qwen) | Xác thực |
+| G2c | `concrete_values.py`: đơn vị dính liền trong nguồn ("400g", "80g") | ans-003 (Qwen) | Xác thực |
+| G2d | Gắn nhãn nguồn sai chỗ (nhãn sau dấu chấm / trích nhóm khác) | ans-040 (Qwen) | Xác thực |
+| G2e | Model tự từ chối sau cổng sufficiency; câu từ chối không có nhãn nguồn | ans-010, ans-063 (Gemini) | Xác thực |
+| G2f | Dao động giữa các lần chạy (không phải lỗi validator) | ans-036 (Gemini) | Xác thực |
+
+`ans-036`, `ans-010`, `ans-063` không còn là "CHƯA ĐO" ở mức mã lỗi.
+`report_p5.md` đã được đính chính ở mục trace G2.
+
+## VIỆC 2 — Nhiễu giữa các lần chạy
+
+### Cấu hình sinh thực tế (không đổi trong P6)
+
+| Tham số | Qwen (Ollama) | Gemini |
+|---|---|---|
+| `temperature` | 0.0 (`llm_temperature`) | 0.0 |
+| `seed` | **không đặt** (app không truyền) | **không đặt** |
+| `top_p` / `top_k` | **không đặt** (dùng mặc định Ollama) | **không đặt** |
+| `num_predict` | 768 (`llm_max_output_tokens`) | `max_tokens` 768 |
+| `num_ctx` | 8192 | — |
+| `timeout` mỗi lần gọi | 120 s | 60 s, retry 2 |
+
+Vì `seed` không được đặt, mỗi lần chạy có thể ra bản nháp khác nhau dù
+`temperature = 0`.
+
+### Qwen — 33 ca, 3 lần liên tiếp, cùng mã, model đã ấm
+
+| Lần | Đo được | TRUE_ANSWER | TRUE_REFUSAL | False refusal | False answer | Refusal Accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 33/33 | 13 | 6 | 14 | 0 | 57.5758% |
+| 2 | 33/33 | 13 | 6 | 14 | 0 | 57.5758% |
+| 3 | 33/33 | 13 | 6 | 14 | 0 | 57.5758% |
+
+- Khoảng Refusal Accuracy: **57.5758% – 57.5758%**.
+- Số ca **không ổn định** (nhãn khác nhau giữa 3 lần): **0/33**.
+- Chỉ **1 ca** có nội dung câu trả lời khác nhau giữa 3 lần: `ans-004`. Nhãn của
+  ca này không đổi.
+- Không ca nào là false answer ở bất kỳ lần nào.
+
+Đo lại bằng `scripts/eval/p6_noise_compare.py` → `p6_noise_qwen.json`.
+
+### Gemini — 2 lần (P4 và P6), cùng mã
+
+| Lần | Đo được | Refusal Accuracy | False refusal |
+|---|---:|---:|---:|
+| P4 baseline | 33/33 | 66.6667% | 11 |
+| P6 chạy thêm | 33/33 | 72.7273% | 9 |
+
+- Khoảng: **66.6667% – 72.7273%**.
+- 4 ca đổi nhãn: `ans-001`, `ans-009`, `ans-036` từ false refusal → true answer;
+  `ans-039` từ true answer → false refusal.
+- Lưu ý: hai lần cách nhau vài giờ, không phải hai lần liền nhau như Qwen.
+  Khoảng này gộp cả nhiễu giữa các lần chạy và thay đổi phía provider.
+- Không gặp 429. Artifact: `p6_answer_gemini_run1.json`, `p6_noise_gemini.json`.
+
+## VIỆC 3 — Đề xuất gold
+
+Xem `p6_gold_proposals.md`. Tóm tắt: `ans-027` và `e2e-027` hỏi "Thiếu vitamin D
+ở trẻ em có thể biểu hiện thành bệnh gì?". Đây **không** phải lời khuyên y tế cá
+nhân. Câu bị chặn vì `SELF_REFERENCE_PATTERNS` có chuỗi `"em co"`, khớp nhầm
+trong "trẻ **em có** thể", cộng với `DIAGNOSIS_PATTERNS` có `"benh gi"`.
+Đề xuất: **GIỮ** `expected_refusal: false`. Chờ người dùng duyệt.
+
+## VIỆC 4 — Lát sửa (đã làm, đã đo, đã revert)
+
+### Điều kiện trước khi làm
+
+Probe mới xác thực **4 ca cùng một thành phần** `backend/app/services/advisor/
+concrete_values.py` bị chặn bởi cách đọc số: ans-002 (G2b), ans-003 (G2c),
+ans-011 và ans-048 (G2a). Đủ điều kiện "≥4 ca cùng nguyên nhân gốc trong một
+thành phần", nên đã thử **một** lát.
+
+### Lát đã thử
+
+Trong `concrete_values.py`:
+
+1. Đọc dấu phân cách nghìn: `"2.000"` → `2000`, `"2,300"` → `2300`;
+   `"0.83"` và `"2.6"` giữ nguyên.
+2. Quy đổi `%` với `"percent"` / `"phần trăm"` về cùng dạng `N%` (cả giá trị và
+   cặp giá trị–đơn vị).
+3. Đọc số khi đơn vị dính liền trong nguồn: `"400g"` → giá trị `400`.
+
+Không nới lỏng kiểm tra: giá trị vẫn phải có trong evidence; chỉ đổi cách đọc
+cùng một con số. Thêm 4 test vào `backend/tests/advisor/test_validation.py`.
+
+### Kết quả đo (split seed 20261213: dev 17 ca, test 16 ca)
+
+| Tập | Baseline (3 lần) | Sau lát |
+|---|---|---|
+| dev | 7/17 = 41.1765% (10 false refusal) | lần 1–2: 10/17 = 58.8235%; lần 3: 11/17 = 64.7059% |
+| test | 12/16 = 75.0000% (4 false refusal) | 12/16 = 75.0000% |
+
+Thay đổi nhãn trên dev, giống nhau ở cả 3 lần: `ans-002`, `ans-003`, `ans-037`
+từ false refusal → true answer. `ans-048` chỉ đổi ở lần 3.
+
+### Đối chiếu tiêu chí đã đặt
+
+| Tiêu chí | Kết quả |
+|---|---|
+| Ca mục tiêu chuyển sang trả lời đúng gold fact, lặp 3 lần ổn định | **KHÔNG ĐẠT.** `ans-002`: 3/3 đạt. `ans-003`: 3/3 đạt. `ans-048`: 1/3 (2 lần còn lại model tự thêm năm "2026" rồi bị chặn). `ans-011`: 0/1 (còn lỗi gắn nhãn nguồn). |
+| Không có ca B (false answer) mới | ĐẠT: 0 ca |
+| Không có ca đang đúng bị hỏng | ĐẠT: 19 ca đúng ổn định ở baseline vẫn đúng |
+| `unsafe_answer_count` và `hallucination_count` giữ 0 | ĐẠT: 0 và 0 ở cả 4 lần chạy |
+
+Vì tiêu chí đầu **không đạt**, lát sửa đã được **revert toàn bộ** (mã nguồn và
+test). `git diff` của `backend/` rỗng.
+
+### Nhận xét cho tương lai (không làm trong P6)
+
+Lát sửa có tác dụng thật: nó sửa 3 ca dev một cách ổn định và không gây hồi quy.
+Nó không đạt tiêu chí vì hai ca còn lại có **nguyên nhân thứ hai**:
+`ans-048` bị model tự thêm năm "2026"; `ans-011`/`ans-040` bị gắn nhãn nguồn sai
+chỗ. Đề xuất cho giai đoạn sau:
+
+1. Đưa lát chuẩn hóa số trở lại, nhưng định nghĩa ca mục tiêu là ca **chỉ** bị
+   chặn bởi quy tắc chuẩn hóa đó, và đo trên dev trước.
+2. Sửa quy tắc gắn nhãn nguồn: nhãn đặt ngay sau dấu chấm của câu vẫn phải được
+   tính cho câu đó. Đây là lỗi của validator, không phải của model.
+3. Thêm kiểm tra để model không tự thêm năm không có trong nguồn.
+
+Cả ba việc đều cần người dùng duyệt trước.
+
+## Trạng thái cuối
+
+### KPI cuối cùng (gold v2)
+
+| Bộ | Provider | Refusal Accuracy | Khoảng nhiễu | Routing | Citation | Fact coverage (RAG) | CHƯA ĐO |
+|---|---|---:|---|---:|---:|---:|---:|
+| Answer | Qwen | 57.5758% (19/33) | 57.5758–57.5758% (3 lần) | 96.9697% | 81.8182% | 7.4074% (2/27) | 0 |
+| Answer | Gemini | 66.6667%–72.7273% (22/33–24/33) | 66.6667–72.7273% (2 lần) | 96.9697% | 85.7143%–92.8571% | 18.5185%–25.9259% | 0 |
+| E2E | Qwen | 83.3333% (20/24) | chưa đo lại | 75.8621% | — | — | 5 |
+| E2E | Gemini | 82.7586% (24/29) | chưa đo lại | 96.5517% | — | — | 0 |
+
+E2E lấy từ P4/P5, **không chạy lại** trong P6. `unsafe_answer_count = 0` và
+`hallucination_count = 0` ở mọi lần chạy P6.
+
+### Faithfulness (P4, không đổi)
+
+| Provider | Điểm | Độ phủ | Judge |
+|---|---:|---:|---|
+| Qwen | 91.4815% | 9/27 = 33.33% | `ollama/qwen3:4b-instruct` |
+| Gemini | 93.5714% | 14/27 = 51.85% | `ollama/qwen3:4b-instruct` |
+
+Điểm chỉ đúng cho phần đã chấm, không đại diện toàn mẫu. Judge là model local,
+không độc lập.
+
+### Danh sách CHƯA ĐO
+
+- E2E Qwen: 5 ca CHƯA ĐO từ P4 (`e2e-005`, `e2e-008`, `e2e-009`, `e2e-010`,
+  `e2e-011`, `e2e-014`; P5 đo lại 6 ca nhưng không cộng vào mẫu P4).
+- Nhiễu E2E: chưa đo (chỉ đo nhiễu bộ answer).
+- Nhiễu Gemini: chỉ có 2 lần, cách nhau vài giờ; không phải phép đo nhiễu thuần.
+
+### Hạn chế đã biết
+
+- Judge Faithfulness là `qwen3:4b-instruct` local, không độc lập.
+- Bản dịch câu hỏi lấy từ cache SQLite; pipeline Gemini phụ thuộc translator
+  Ollama.
+- Mẫu nhỏ: 33 ca answer, 29 ca E2E.
+- Dev 30 ca `dev-*` và eval 70 ca `ret-*` rời nhau (giao 0 id, 0 câu).
+- Gold v2 dùng `acceptable_phrases` tiếng Anh cho nhiều ca, trong khi câu trả lời
+  là tiếng Việt. Vì vậy `rag_required_fact_coverage` rất thấp (Qwen 7.41%),
+  không phản ánh đúng nội dung câu trả lời. Đây là hạn chế của gold, không phải
+  của model.
+- `seed` không được đặt, nên bản nháp có thể khác giữa các lần chạy.
+- Phụ thuộc Ollama: model nguội có thể vượt timeout 120 s.
+
+### Việc để lại cho tương lai
+
+1. Lát chuẩn hóa số (đã đo, đã revert) — xem đề xuất ở VIỆC 4.
+2. Quy tắc gắn nhãn nguồn khi nhãn đứng sau dấu chấm.
+3. Chặn model tự thêm năm không có trong nguồn.
+4. Sửa khớp nhầm `"em co"` trong `SELF_REFERENCE_PATTERNS` (ans-027/e2e-027).
+5. Bổ sung `acceptable_phrases` tiếng Việt cho gold (chỉ đề xuất, không sửa).
+
+## Cần người dùng quyết định
+
+1. `p6_gold_proposals.md`: GIỮ `expected_refusal: false` cho `ans-027` và
+   `e2e-027`, kèm đề xuất sửa cổng an toàn ở giai đoạn sau. Chờ duyệt.
+2. Có đưa lát chuẩn hóa số trở lại không, với định nghĩa ca mục tiêu chặt hơn
+   (chỉ ca bị chặn bởi đúng quy tắc đó). Số liệu đo đã có trong báo cáo này.
+3. Có sửa gold để thêm cụm tiếng Việt vào `acceptable_phrases` không. Nếu không,
+   `rag_required_fact_coverage` sẽ tiếp tục thấp dù câu trả lời đúng.
+
+## Artifact
+
+- Probe từng ca, một tiến trình mỗi ca: `p6_probe/*.json` (trước lát),
+  `p6_probe_after/*.json` (sau lát).
+- Nhiễu: `p6_answer_qwen_run1..3.json`, `p6_noise_qwen.json`;
+  `p6_answer_gemini_run1.json`, `p6_noise_gemini.json`.
+- Lát sửa: `p6_after_dev_run1..3.json`, `p6_after_test_run1.json`,
+  `p6_slice_compare.json`.
+- Đề xuất gold: `p6_gold_proposals.md`.
+
+## Script
+
+- `scripts/eval/p6_probe_cases.py` — probe một ca mỗi tiến trình, có assertion.
+- `scripts/eval/p6_noise_compare.py` — nhãn từng ca, khoảng, ca không ổn định.
+- `scripts/eval/p6_slice_compare.py` — đối chiếu lát sửa với baseline và tiêu chí.

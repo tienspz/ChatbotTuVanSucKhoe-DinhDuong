@@ -416,4 +416,17 @@ Báo cáo: `artifacts/eval_results/report_p5.md`.
 - Retrieval: `eval/retrieval_questions_dev.json` (30 ca `dev-*`) và `eval/retrieval_questions.json` (70 ca `ret-*`) rời nhau: giao 0 id, 0 câu. Không tồn tại tập "40 ca ngoài dev". Recall@5 dev 21/23 = 91.30%, eval 42/51 = 82.35%.
 - Lát sửa duy nhất đã thử: đọc dấu phân cách nghìn ("2.000" = 2000) trong `backend/app/services/advisor/concrete_values.py`. Bằng chứng: 4 ca dev `ans-002/003/040/048` cùng ném `ConcreteValueValidationError`. Kết quả: dev 7/17, test 12/16; lần chạy đối chứng sau revert cho nhãn từng ca giống hệt, nên không có tác dụng đo được. Đã revert, cây mã nguồn không đổi.
 - Hướng cho P6: chuẩn hóa `%` với "percent"/"phần trăm" trong cùng tệp. Sau lát sửa, `ans-002` chuyển sang `CitationValidationError` vì draft viết "10%" còn evidence viết "10 percent".
+- **Đính chính P6:** probe P5 (và bằng chứng "4 ca cùng ném `ConcreteValueValidationError`") **bị rút lại**: script dùng chung một list nên mọi dòng chứa lần thử của ca cuối. Nguyên nhân G2 thật ở `artifacts/eval_results/report_p6.md`. Lát sửa P5 không có tác dụng đo được — kết luận này vẫn đúng.
 - Vận hành: phải chạy `uvicorn` từ gốc repo (`PYTHONPATH=backend`); chạy trong `backend/` thì thiếu tệp advice policy và mọi request trả HTTP 500.
+
+## GIAI ĐOẠN 6 — xác minh probe, đo nhiễu, lát sửa có điều kiện (2026-12-14)
+
+Báo cáo: `artifacts/eval_results/report_p6.md`. Giai đoạn cuối; không có P7.
+
+- Probe P5 sai: `p5_probe_verify.py` giữ một tham chiếu đến list `captured["attempts"]` rồi `clear()` mỗi ca, nên mọi dòng JSON chứa lần thử của ca cuối. Đã sửa bằng bản sao list. Probe mới `scripts/eval/p6_probe_cases.py` chạy một ca mỗi tiến trình, có assertion `question_matches_case`.
+- G2 đã xác thực: ans-002 (`%` so với "percent"), ans-003 (đơn vị dính liền "400g"/"80g"), ans-011 và ans-048 (dấu phân cách nghìn), ans-040 (gắn nhãn nguồn sai chỗ), ans-010/ans-063 Gemini (model tự từ chối sau cổng sufficiency), ans-036 (dao động giữa các lần chạy).
+- Nhiễu Qwen, 3 lần, cùng mã: 19/33 = 57.5758% cả 3 lần; 0/33 ca đổi nhãn; khoảng 57.5758–57.5758%. Nhiễu Gemini, 2 lần: 66.6667% và 72.7273%; 4 ca đổi nhãn.
+- `seed` và `top_p` không được đặt cho cả hai provider; `temperature = 0.0`.
+- Lát sửa số liệu trong `concrete_values.py` (dấu phân cách nghìn, `%` với "percent", đơn vị dính liền) đã áp và đo: dev 41.18% → 58.82–64.71%, test 75.00% không đổi, 0 false answer mới, 0 ca đúng bị hỏng. Nhưng tiêu chí "mọi ca mục tiêu chuyển sang trả lời đúng, 3 lần ổn định" không đạt (ans-048 1/3, ans-011 0/1), nên **đã revert** cả mã và test. Đề xuất cho giai đoạn sau ghi trong báo cáo.
+- `p6_gold_proposals.md`: đề xuất GIỮ `expected_refusal: false` cho ans-027/e2e-027; chờ người dùng duyệt. Không sửa `eval/`.
+- Hạn chế mới ghi nhận: gold v2 dùng `acceptable_phrases` tiếng Anh nên `rag_required_fact_coverage` thấp (Qwen 7.41%), không phản ánh nội dung câu trả lời tiếng Việt.

@@ -55,12 +55,24 @@ Không có ca B (false answer) trong cả 4 bộ. Kiểm tra: mọi ca `expected
 
 Trace G2 (probe bọc `advisor._verify`, artifact `p5_verify_probe_before_fix.json`):
 
-- ans-002, ans-003, ans-040, ans-048: cả hai lần thử đều ném `ConcreteValueValidationError` với `failure_code = concrete_value_validation_rejection`.
+> **ĐÍNH CHÍNH P6:** đoạn trace dưới đây **bị rút lại**. Probe P5 dùng chung một
+> list rồi `clear()` mỗi ca, nên mọi dòng JSON chứa lần thử của ca xử lý sau
+> cùng. Kết luận "cùng một bản nháp natri 2.000 mg/ngày cho cả 4 câu hỏi" là
+> sai. Probe mới chạy một ca mỗi tiến trình, có assertion, cho thấy bản nháp
+> đúng từng ca. Nguyên nhân G2 thật và mã lỗi từng ca nằm trong
+> `report_p6.md`, mục VIỆC 1. Tóm tắt: ans-002 = `%` so với "percent";
+> ans-003 = đơn vị dính liền "400g"/"80g" trong nguồn; ans-011 và ans-048 =
+> dấu phân cách nghìn ("2.000" bị đọc thành 2); ans-040 = gắn nhãn nguồn sai
+> chỗ; ans-010 và ans-063 (Gemini) = model tự từ chối sau cổng sufficiency;
+> ans-036 dao động giữa các lần chạy. `report_p5.md` giữ nguyên mọi con số đo;
+> chỉ phần suy luận nguyên nhân này bị thay.
+
+- (Đã rút lại) ans-002, ans-003, ans-040, ans-048: cả hai lần thử đều ném `ConcreteValueValidationError` với `failure_code = concrete_value_validation_rejection`.
   - Lần 1: "Câu trả lời RAG dùng sai đơn vị đo so với bằng chứng."
   - Lần 2: "Câu trả lời RAG chứa giá trị cụ thể không có trong bằng chứng. Giá trị không được hỗ trợ: 2 mg, 2026."
   - Nguyên nhân gốc: `normalize_concrete_value` coi "2.000" và "2,000" là 2,0 (dấu phân cách nghìn bị đọc thành dấu thập phân). Vì vậy "2.000 mg" thành `(2, mg)`, lệch với evidence `(2.3, mg)` và bị chặn.
-- ans-011 (Qwen): gold page có trong evidence, `expanded_lexical_support`, final = `GENERATION_RECOVERY_MESSAGE` → chặn sau sinh. Chưa probe ca này nên chưa có mã lỗi chính xác: **CHƯA ĐO** ở mức mã lỗi.
-- ans-036, ans-010, ans-063 (Gemini): cùng dấu hiệu chặn sau sinh. Chưa probe với Gemini nên mã lỗi: **CHƯA ĐO**.
+- (Đã rút lại) ans-011 (Qwen): gold page có trong evidence, `expanded_lexical_support`, final = `GENERATION_RECOVERY_MESSAGE` → chặn sau sinh. Chưa probe ca này nên chưa có mã lỗi chính xác: **CHƯA ĐO** ở mức mã lỗi.
+- (Đã rút lại) ans-036, ans-010, ans-063 (Gemini): cùng dấu hiệu chặn sau sinh. Chưa probe với Gemini nên mã lỗi: **CHƯA ĐO**.
 
 ### Nhóm nguyên nhân của E2E
 
