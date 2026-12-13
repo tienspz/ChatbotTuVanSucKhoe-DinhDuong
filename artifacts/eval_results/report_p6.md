@@ -98,8 +98,33 @@ Chạy lại từng ca, mỗi ca một tiến trình (`p6_probe_citation/`):
 
 Kết luận: quy tắc mới đúng và an toàn, nhưng hai ca này còn lỗi **do model**
 (trích sai nguồn, tự thêm năm, bỏ nhãn ở câu chứa số liệu). Không đổi KPI.
-Hai việc còn lại: chặn năm không có trong nguồn, và yêu cầu mỗi câu chứa số
-liệu phải có nhãn riêng.
+
+### 1e. Chặn năm lạ và bắt nhãn riêng cho câu chứa số liệu (2026-12-14)
+
+Thêm hai cổng trong `validate_rag_answer`:
+
+1. `unsupported_years`: câu trả lời nêu năm (1900–2099) mà bằng chứng không có
+   thì bị từ chối, thông báo "nêu năm không có trong bằng chứng: 2026. Hãy bỏ
+   năm đó." Số đi kèm đơn vị như "2000 mg" **không** bị coi là năm.
+2. `unlabeled_numeric_claims`: mỗi câu chứa số liệu phải có nhãn nguồn riêng.
+   Câu thiếu nhãn bị từ chối, thông báo "Mỗi câu chứa số liệu phải có nhãn
+   nguồn riêng. Giá trị thiếu nhãn: …".
+
+Không nới lỏng cổng nào; hai cổng mới chỉ từ chối rõ hơn và báo lỗi cụ thể hơn
+cho bước sinh lại. Thêm 4 test; `pytest backend/tests`: **894 passed,
+10 skipped**.
+
+Chạy lại từng ca, mỗi ca một tiến trình (`p6_probe_guards/`):
+
+| Ca | Kết quả | Chi tiết |
+|---|---|---|
+| ans-040 | **Trả lời đúng** | Lần 1 bị chặn vì câu chứa `0,83` thiếu nhãn. Lần 2 model đặt `[Nguồn 1]` ngay sau câu, qua cổng: "Theo EFSA PRI, người lớn cần 0.83 g protein chất lượng cao trên mỗi kg cân nặng mỗi ngày. [Nguồn 1]" |
+| ans-048 | Vẫn từ chối | Lần 1: lỗi đơn vị `2 mg` (dấu phân cách nghìn). Lần 2: cổng năm báo đúng "2026", nhưng model vẫn viết năm đó; chỉ có 1 lần sinh lại nên dừng. |
+| ans-011 | Vẫn từ chối | Lần 1: lỗi đơn vị `2 mg` (dấu phân cách nghìn). Lần 2: câu chứa `14`, `2`, `2.3`, `5` thiếu nhãn riêng. |
+
+Kết luận: cổng năm và cổng nhãn riêng hoạt động, và `ans-040` đã trả lời đúng.
+Hai ca còn lại vẫn bị chặn ở bước đọc số `2.000` thành `2`. Cần đưa lát chuẩn
+hóa số trở lại để xử lý nốt.
 
 ## VIỆC 2 — Nhiễu giữa các lần chạy
 
@@ -268,9 +293,12 @@ không độc lập.
 1. Lát chuẩn hóa số (đã đo, đã revert) — xem đề xuất ở VIỆC 4.
 2. ~~Quy tắc gắn nhãn nguồn khi nhãn đứng sau dấu chấm~~ — đã sửa (mục 1d).
    Còn lại: bắt mỗi câu chứa số liệu phải có nhãn riêng.
-3. Chặn model tự thêm năm không có trong nguồn.
+3. ~~Chặn model tự thêm năm không có trong nguồn~~ — đã thêm (mục 1e).
 4. Sửa khớp nhầm `"em co"` trong `SELF_REFERENCE_PATTERNS` (ans-027/e2e-027).
 5. Bổ sung `acceptable_phrases` tiếng Việt cho gold (chỉ đề xuất, không sửa).
+6. Đưa lát chuẩn hóa số trở lại: `ans-011` và `ans-048` vẫn bị chặn vì đọc
+   `2.000` thành `2`. Cần đổi `max_retries` hoặc thêm sửa lỗi để model bỏ năm
+   `2026` (hiện chỉ có 1 lần sinh lại).
 
 ## Cần người dùng quyết định
 
