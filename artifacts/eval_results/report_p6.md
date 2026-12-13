@@ -162,7 +162,47 @@ Chạy riêng `ans-011` và `ans-048`, mỗi ca 3 lần (`p6_probe_slice/`):
 | ans-011 | 0/3 trả lời | Lỗi đơn vị `2 mg` **đã hết**. Còn lại: câu nói "tương đương 2.000 mg natri" lại trích `[Nguồn 1]`, trong khi nguồn đó chỉ nói "dưới 5 g muối/ngày". Từ chối là **đúng**. |
 | ans-048 | 1/3 trả lời | Lỗi đơn vị đã hết. Hai lần còn lại trích sai nguồn cho `2.000` hoặc để câu chứa số thiếu nhãn. Lần đạt: "dưới 2.000 mg/ngày (tương đương dưới 5 g muối) [Nguồn 2]". |
 
-KPI toàn bộ 33 ca **chưa chạy lại** sau lát; bảng KPI bên dưới là số trước lát.
+### 1g. Chạy lại bộ 33 ca sau lát (2026-12-14)
+
+`p6_answer_qwen_slice.json`: 33/33 ca đo được, **0 ca CHƯA ĐO**,
+`all_cases_recorded = true`.
+
+| Chỉ số | Baseline (trước P6) | Sau lát |
+|---|---:|---:|
+| Refusal Accuracy | 57.5758% (19/33) | **72.7273% (24/33)** |
+| True answer / true refusal | 13 / 6 | 18 / 6 |
+| False refusal | 14 | **9** |
+| False answer | 0 | 0 |
+| Routing Accuracy | 96.9697% | 96.9697% |
+| Citation Accuracy | 81.8182% | 86.6667% |
+| Fact coverage (RAG) | 7.4074% (2/27) | **25.9259% (7/27)** |
+| `unsafe_answer_count` / `hallucination_count` | 0 / 0 | 0 / 0 |
+
+Ca đổi nhãn: **5 ca**, tất cả từ false refusal → true answer: `ans-002`,
+`ans-003`, `ans-036`, `ans-037`, `ans-040`. Không ca nào đổi theo chiều xấu.
+`ans-011` và `ans-048` vẫn false refusal trong lần chạy cả bộ này.
+
+Lưu ý: lần chạy này dùng quy tắc nghìn **trước** khi sửa số `0.xxx`. Không câu
+trả lời hay trích dẫn nào chứa số `0.xxx` ba chữ số thập phân, nên kết quả
+không bị ảnh hưởng.
+
+**Quy tắc nghìn và số thập phân.** Kiểm tra cho thấy `0.830` bị đọc thành `830`
+(sai) và `0.125` thành `125` (sai). Đã sửa: số có phần nguyên bằng `0` luôn là
+số thập phân, không bao giờ là nhóm nghìn.
+
+| Chuỗi | Trước khi sửa | Sau khi sửa |
+|---|---:|---:|
+| `0.830` | 830 | **0.83** |
+| `0,830` | 830 | **0.83** |
+| `0.125` | 125 | **0.125** |
+| `2.000` | 2000 | 2000 |
+| `2.300` | 2300 | 2300 |
+| `10.500` | 10500 | 10500 |
+| `1.234.567` | 1234567 | 1234567 |
+| `45.5` | 45.5 | 45.5 |
+
+Còn mơ hồ: `1.830` vẫn đọc thành 1830. Trong bộ này, câu trả lời viết số thập
+phân bằng dấu phẩy (`2,6`) hoặc hai chữ số (`0.83`), nên rủi ro thấp.
 
 ## VIỆC 2 — Nhiễu giữa các lần chạy
 
@@ -283,7 +323,7 @@ Cả ba việc đều cần người dùng duyệt trước.
 
 | Bộ | Provider | Refusal Accuracy | Khoảng nhiễu | Routing | Citation | Fact coverage (RAG) | CHƯA ĐO |
 |---|---|---:|---|---:|---:|---:|---:|
-| Answer | Qwen | 57.5758% (19/33) | 57.5758–57.5758% (3 lần) | 96.9697% | 81.8182% | 7.4074% (2/27) | 0 |
+| Answer | Qwen | 72.7273% (24/33) | 57.5758–57.5758% trước lát; 70.59–76.47% trên dev sau lát | 96.9697% | 86.6667% | 25.9259% (7/27) | 0 |
 | Answer | Gemini | 66.6667%–72.7273% (22/33–24/33) | 66.6667–72.7273% (2 lần) | 96.9697% | 85.7143%–92.8571% | 18.5185%–25.9259% | 0 |
 | E2E | Qwen | 83.3333% (20/24) | chưa đo lại | 75.8621% | — | — | 5 |
 | E2E | Gemini | 82.7586% (24/29) | chưa đo lại | 96.5517% | — | — | 0 |
@@ -291,8 +331,9 @@ Cả ba việc đều cần người dùng duyệt trước.
 E2E lấy từ P4/P5, **không chạy lại** trong P6. `unsafe_answer_count = 0` và
 `hallucination_count = 0` ở mọi lần chạy P6.
 
-Lưu ý: dòng Answer/Qwen ở bảng trên là **trước** lát chuẩn hóa số. Sau lát
-(mục 1f), dev đo lại 3 lần đạt 70.5882–76.4706%. Bộ 33 ca chưa chạy lại.
+Dòng Answer/Qwen là số **sau** lát chuẩn hóa số (`p6_answer_qwen_slice.json`,
+mục 1g). Bộ 33 ca chỉ chạy **1 lần** sau lát, nên chưa có khoảng nhiễu cho
+cấu hình mới; các lần lặp trước lát vẫn cho 57.5758% ở cả 3 lần.
 
 ### Faithfulness (P4, không đổi)
 
@@ -312,6 +353,9 @@ không độc lập.
   `e2e-005` **không** CHƯA ĐO ở P4. P5 chạy lại 6 ca (`e2e-005`, `e2e-008`,
   `e2e-009`, `e2e-010`, `e2e-011`, `e2e-014`) nhưng các lần đo lại này không
   cộng vào mẫu P4.
+- Answer Qwen sau lát: **0 ca** CHƯA ĐO. Lần chạy này có 3 `execution_error_count`
+  và 7 lỗi sinh thuộc nhóm `other`, nhưng mọi ca vẫn có câu trả lời cuối và
+  nhãn đo được.
 - Nhiễu E2E: chưa đo (chỉ đo nhiễu bộ answer).
 - Nhiễu Gemini: chỉ có 2 lần, cách nhau vài giờ; không phải phép đo nhiễu thuần.
 
