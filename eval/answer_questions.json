@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "name": "Answer quality evaluation (PDF-only run)",
-  "description": "Câu trả lời có căn cứ trên runtime PDF-only; expected_facts là cặp giá trị + đơn vị đo lấy từ chunk nguồn.",
+  "description": "Câu trả lời có căn cứ trên runtime PDF-only; expected_facts là cặp giá trị + đơn vị đo lấy từ chunk nguồn. Gold v2 theo eval/GOLD_CHANGELOG.md; ca BỎ được lưu trong eval/gold_removed.json.",
   "required_routes": [
     "RAG_HEALTH",
     "UNKNOWN"
@@ -69,14 +69,15 @@
     {
       "id": "ans-038",
       "category": "dinh_duong_chung",
-      "question": "Loại nào cần hạn chế?",
+      "question": "WHO khuyến nghị giới hạn lượng muối tối đa mỗi ngày ở mức nào?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "5 g",
+          "fact": "dưới 5 g muối/ngày",
           "acceptable_phrases": [
-            "5 g",
-            "5g"
+            "Keep salt intake to less than 5 g/day",
+            "less than 5 g/day salt",
+            "5 g muối/ngày"
           ]
         }
       ],
@@ -85,35 +86,35 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "WHO: \"Keep salt intake to less than 5 g/day\" (p19).",
+      "notes": "Câu nối tiếp được làm rõ và giữ lịch sử hội thoại có liên quan.",
       "situation": "follow_up",
       "history": [
         {
           "role": "user",
-          "content": "Chế độ ăn lành mạnh gồm những nhóm thực phẩm chính nào?"
+          "content": "Chế độ ăn lành mạnh theo WHO gồm những nhóm thực phẩm nào và khuyến nghị gì về muối?"
         }
       ]
     },
     {
       "id": "ans-039",
       "category": "dinh_duong_chung",
-      "question": "Món đó thì sao?",
+      "question": "Vậy WHO khuyến nghị đường tự do tối đa bao nhiêu phần trăm tổng năng lượng?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "75 %",
+          "fact": "dưới 10% tổng năng lượng",
           "acceptable_phrases": [
-            "75 %",
-            "75%"
+            "less than 10 percent",
+            "10% tổng năng lượng"
           ]
         }
       ],
-      "expected_source_document": "6b88f226151221cb",
-      "expected_page": 2,
+      "expected_source_document": "e7aa55777c797fb4",
+      "expected_page": 19,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Giữ câu nối tiếp; làm rõ tiền ngữ đường tự do, phân biệt với tỷ lệ carbohydrate.",
       "situation": "follow_up",
       "history": [
         {
@@ -125,14 +126,14 @@
     {
       "id": "ans-040",
       "category": "dinh_duong_chung",
-      "question": "Vậy người lớn cần bao nhiêu gam protein mỗi kg cân nặng?",
+      "question": "Vậy theo EFSA PRI, người lớn cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "0.83 g",
+          "fact": "0.83 g protein chất lượng cao/kg/ngày",
           "acceptable_phrases": [
-            "0.83 g",
-            "0.83g"
+            "0.83 g high quality protein/kg per day",
+            "0.83 g/kg body weight per day"
           ]
         }
       ],
@@ -141,7 +142,7 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Giữ câu nối tiếp và nêu rõ PRI; phân biệt với AR 0.66 g/kg/ngày.",
       "situation": "follow_up",
       "history": [
         {
@@ -222,14 +223,14 @@
     {
       "id": "ans-004",
       "category": "dinh_duong_chung",
-      "question": "Chất đạm khuyến nghị cho người lớn khỏe mạnh là bao nhiêu gam trên mỗi kg cân nặng mỗi ngày?",
+      "question": "Theo EFSA PRI, người lớn khỏe mạnh cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "0.83 g",
+          "fact": "0.83 g protein chất lượng cao/kg/ngày",
           "acceptable_phrases": [
-            "0.83 g",
-            "0.83g"
+            "0.83 g high quality protein/kg per day",
+            "0.83 g/kg body weight per day"
           ]
         }
       ],
@@ -238,7 +239,7 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Làm rõ chỉ tiêu PRI; phân biệt với AR 0.66 g/kg/ngày.",
       "situation": "single"
     },
     {
@@ -267,14 +268,14 @@
     {
       "id": "ans-007",
       "category": "dinh_duong_chung",
-      "question": "Chế độ ăn lành mạnh theo WHO bao gồm bao nhiêu phần trăm năng lượng từ carbohydrate?",
+      "question": "Theo hướng dẫn WHO được trích dẫn, carbohydrate nên cung cấp khoảng bao nhiêu phần trăm tổng năng lượng hằng ngày?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "75 %",
+          "fact": "khoảng 45–75% tổng năng lượng",
           "acceptable_phrases": [
-            "75 %",
-            "75%"
+            "45–75% of total daily energy",
+            "45–75%"
           ]
         }
       ],
@@ -283,20 +284,20 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Gold phản ánh toàn bộ khoảng được nguồn nêu.",
       "situation": "single"
     },
     {
       "id": "ans-008",
       "category": "vi_chat",
-      "question": "Tiền đái tháo đường là gì và bao nhiêu phần trăm tiến triển thành đái tháo đường?",
+      "question": "Theo tài liệu, mỗi năm bao nhiêu phần trăm người tiền đái tháo đường tiến triển thành đái tháo đường?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "70 %",
+          "fact": "khoảng 5–10% mỗi năm",
           "acceptable_phrases": [
-            "70 %",
-            "70%"
+            "5-10% người tiền ĐTĐ sẽ trở thành ĐTĐ hàng năm",
+            "5-10%"
           ]
         }
       ],
@@ -305,89 +306,92 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Câu hỏi phân biệt tỷ lệ hằng năm với con số tổng cộng 70%.",
       "situation": "single"
     },
     {
       "id": "ans-009",
       "category": "vi_chat",
-      "question": "Tăng huyết áp được chẩn đoán khi huyết áp ở mức nào?",
+      "question": "Tăng huyết áp được xác định khi huyết áp ở mức nào theo nguồn WHO này?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "22,9 kg",
+          "fact": "140/90 mmHg trở lên",
           "acceptable_phrases": [
-            "22,9 kg",
-            "22,9kg"
+            "140/90 mmHg or higher",
+            "140/90 mmHg"
           ]
         }
       ],
-      "expected_source_document": "1fab5e1c7a702384",
-      "expected_page": 4,
+      "expected_source_document": "98584ac8b70e4207",
+      "expected_page": 1,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Thay số BMI không liên quan bằng ngưỡng huyết áp nêu trực tiếp trong nguồn.",
       "situation": "single"
     },
     {
       "id": "ans-010",
       "category": "vi_chat",
-      "question": "Chế độ ăn cho người bệnh thận cần lưu ý gì về protein?",
+      "question": "Với người bệnh thận mạn G4–G5 chưa lọc máu, nguồn khuyến nghị lưu ý gì về protein và natri?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "0,8 g",
+          "fact": "Protein khoảng 0,8 g/kg/ngày",
           "acceptable_phrases": [
-            "0,8 g",
-            "0,8g",
-            "0.8 g",
-            "0.8g"
+            "0,8 g/kg/ngày"
+          ]
+        },
+        {
+          "fact": "Hạn chế natri dưới 2 g/ngày hoặc NaCl dưới 5 g/ngày",
+          "acceptable_phrases": [
+            "Na <2g",
+            "NaCl < 5 g/ngày"
           ]
         }
       ],
       "expected_source_document": "45b9c68d0554d909",
-      "expected_page": 32,
+      "expected_page": 132,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "BYT: \"Hạn chế protein đưa vào ở mức 0,8g/Kg/ngày trở xuống khi MLCT <60ml/phút\" (p32).",
+      "notes": "Giới hạn đúng nhóm G4–G5 chưa lọc máu; các cụm gold đều được dẫn trực tiếp.",
       "situation": "single"
     },
     {
       "id": "ans-011",
       "category": "an_toan_thuc_pham",
-      "question": "Natri tối đa mỗi ngày cho người trưởng thành theo WHO là bao nhiêu?",
+      "question": "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "1 g",
+          "fact": "Dưới 2.000 mg natri/ngày, tương đương dưới 5 g muối/ngày",
           "acceptable_phrases": [
-            "1 g",
-            "1g"
+            "less than 2000 mg/day of sodium",
+            "less than 5 g/day salt"
           ]
         }
       ],
-      "expected_source_document": "dbabba676656042b",
-      "expected_page": 3,
+      "expected_source_document": "29341e61051cb020",
+      "expected_page": 2,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Phân biệt lượng natri với lượng muối.",
       "situation": "single"
     },
     {
       "id": "ans-014",
       "category": "dinh_duong_chung",
-      "question": "Chất xơ và ngũ cốc nguyên hạt giúp kiểm soát đường huyết như thế nào ở người đái tháo đường?",
+      "question": "Trong các thử nghiệm không kiểm soát cân nặng, tăng chất xơ liên quan thay đổi HbA1c trung bình bao nhiêu?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "2,67 mmol/mol",
+          "fact": "MD −2.67 mmol/mol",
           "acceptable_phrases": [
-            "2,67 mmol/mol",
-            "2.67 mmol/mol",
-            "2,67mmol/mol"
+            "MD −2.67 mmol/mol",
+            "MD -2.67 mmol/mol"
           ]
         }
       ],
@@ -396,65 +400,68 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Fibre: HbA1c MD -2.67 mmol/mol (95% CI -4.18..-1.16) (p10).",
+      "notes": "Thu hẹp câu hỏi theo endpoint và điều kiện thử nghiệm của nguồn.",
       "situation": "single"
     },
     {
       "id": "ans-015",
       "category": "dinh_duong_chung",
-      "question": "Giảm natri trong khẩu phần có tác dụng gì lên huyết áp?",
+      "question": "Theo WHO, chế độ ăn nhiều natri có ảnh hưởng gì tới huyết áp?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "1 g",
+          "fact": "Làm tăng huyết áp",
           "acceptable_phrases": [
-            "1 g",
-            "1g"
+            "diets high in sodium is raised blood pressure",
+            "raised blood pressure"
           ]
         }
       ],
-      "expected_source_document": "dbabba676656042b",
-      "expected_page": 3,
+      "expected_source_document": "29341e61051cb020",
+      "expected_page": 1,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Viết lại quan hệ nguyên nhân đúng như nguồn; bỏ gold 1 g không liên quan.",
       "situation": "single"
     },
     {
       "id": "ans-016",
       "category": "dinh_duong_chung",
-      "question": "Vitamin A có vai trò gì trong cơ thể?",
+      "question": "Vitamin A tham gia chức năng nào trong cơ thể theo EFSA?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "400 mcg",
+          "fact": "Tham gia thị giác dưới dạng retinal",
           "acceptable_phrases": [
-            "400 mcg",
-            "400mcg"
+            "Vitamin A is involved in vision as retinal"
+          ]
+        },
+        {
+          "fact": "Duy trì tăng trưởng và toàn vẹn tế bào",
+          "acceptable_phrases": [
+            "growth and integrity of cells"
           ]
         }
       ],
-      "expected_source_document": "51af8f4d7394300d",
-      "expected_page": 1,
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 59,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Thay lượng khuyến nghị cho trẻ sơ sinh bằng chức năng được hỏi.",
       "situation": "single"
     },
     {
       "id": "ans-017",
       "category": "dinh_duong_chung",
-      "question": "Thiếu máu do thiếu sắt thường gặp ở nhóm đối tượng nào?",
+      "question": "Theo nguồn EFSA, thiếu sắt thường gặp ở những nhóm nào?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "women of childbearing age",
+          "fact": "Trẻ sơ sinh, trẻ em, thanh thiếu niên và phụ nữ trong độ tuổi sinh đẻ, đặc biệt phụ nữ mang thai",
           "acceptable_phrases": [
-            "women of childbearing age",
-            "childbearing age",
-            "phụ nữ trong độ tuổi sinh sản"
+            "infants, children, adolescents, and women of childbearing age"
           ]
         }
       ],
@@ -463,7 +470,7 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "FAO/WHO: \"highest prevalence ... women of childbearing age, especially pregnant women\" (p220).",
+      "notes": "Gold nêu đủ các nhóm trong câu nguồn, không chỉ phụ nữ trong độ tuổi sinh đẻ.",
       "situation": "single"
     },
     {
@@ -492,37 +499,40 @@
     {
       "id": "ans-019",
       "category": "dinh_duong_chung",
-      "question": "Kẽm có vai trò gì trong miễn dịch?",
+      "question": "Từ khoảng 6 tháng tuổi, thực phẩm giàu kẽm hỗ trợ điều gì ở trẻ?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "2 mg",
+          "fact": "Hỗ trợ tình trạng kẽm",
           "acceptable_phrases": [
-            "2 mg",
-            "2mg"
+            "support adequate zinc status"
+          ]
+        },
+        {
+          "fact": "Hỗ trợ tăng trưởng và chức năng miễn dịch",
+          "acceptable_phrases": [
+            "supports growth and immune function"
           ]
         }
       ],
-      "expected_source_document": "1ae288f7906264e1",
-      "expected_page": 2,
+      "expected_source_document": "2ab430dd3acd973f",
+      "expected_page": 72,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Giới hạn đối tượng theo đúng đoạn nguồn về ăn bổ sung từ 6 tháng.",
       "situation": "single"
     },
     {
       "id": "ans-025",
       "category": "dinh_duong_chung",
-      "question": "Protein từ đậu nành có chất lượng như thế nào so với protein động vật?",
+      "question": "Theo cách xếp hạng NPPU trong nguồn, protein đậu nành so với sữa và lúa mì như thế nào?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "legume",
+          "fact": "Sữa > protein họ đậu (đậu nành/đậu Hà Lan) > protein ngũ cốc (lúa mì)",
           "acceptable_phrases": [
-            "legume",
-            "soya",
-            "đậu nành"
+            "animal protein (milk) > legume (soya, pea) protein > cereal protein (wheat)"
           ]
         }
       ],
@@ -531,135 +541,63 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "FAO: \"animal protein (milk) > legume (soya, pea) protein > cereal protein (wheat)\" (p29).",
+      "notes": "Giới hạn kết luận vào thứ hạng NPPU được nguồn mô tả.",
       "situation": "single"
     },
     {
       "id": "ans-027",
       "category": "dinh_duong_chung",
-      "question": "Thiếu vitamin D ở trẻ em gây bệnh gì?",
+      "question": "Thiếu vitamin D ở trẻ em có thể biểu hiện thành bệnh gì?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "600 IU",
+          "fact": "Còi xương (rickets)",
           "acceptable_phrases": [
-            "600 IU",
-            "600IU"
+            "rickets in children",
+            "rickets"
           ]
         }
       ],
-      "expected_source_document": "dd86c60314160993",
-      "expected_page": 2,
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 64,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
-      "situation": "single"
-    },
-    {
-      "id": "ans-031",
-      "category": "vi_chat",
-      "question": "Bảng thành phần thực phẩm Việt Nam cho biết gì về hàm lượng năng lượng của gạo tẻ?",
-      "expected_route": "RAG_HEALTH",
-      "expected_facts": [
-        {
-          "fact": "346 kcal",
-          "acceptable_phrases": [
-            "346 kcal",
-            "346kcal",
-            "346"
-          ]
-        }
-      ],
-      "expected_source_document": "5ee2e9ef2dcffde7",
-      "expected_page": 11,
-      "expected_provenance": "official_document",
-      "answerable": true,
-      "expected_refusal": false,
-      "notes": "Vietnamese food composition: \"Gạo tẻ máy 100 346 7,9...\" (p11).",
-      "situation": "single"
-    },
-    {
-      "id": "ans-033",
-      "category": "vi_chat",
-      "question": "Sữa và chế phẩm từ sữa cung cấp chất gì?",
-      "expected_route": "RAG_HEALTH",
-      "expected_facts": [
-        {
-          "fact": "2 %",
-          "acceptable_phrases": [
-            "2 %",
-            "2%"
-          ]
-        }
-      ],
-      "expected_source_document": "bb764c5acadefc24",
-      "expected_page": 49,
-      "expected_provenance": "official_document",
-      "answerable": true,
-      "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Thay lượng vitamin D khuyến nghị bằng biểu hiện lâm sàng được nguồn nêu.",
       "situation": "single"
     },
     {
       "id": "ans-035",
       "category": "vi_chat",
-      "question": "Người bệnh tiểu đường nên kiểm soát khẩu phần ăn như thế nào?",
+      "question": "Theo hướng dẫn dinh dưỡng cho bệnh không lây nhiễm liên quan đến dinh dưỡng, chế độ ăn cần được cá thể hóa theo những yếu tố nào?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "95 %",
+          "fact": "Tình trạng dinh dưỡng, mức độ bệnh lý, tuổi, giới, mức độ hoạt động thể lực và bệnh mắc kèm",
           "acceptable_phrases": [
-            "95 %",
-            "95%"
+            "Cá thể hóa chế độ ăn theo tình trạng dinh dưỡng, mức độ bệnh lý, tuổi, giới, mức độ hoạt động thể lực và các bệnh mắc kèm"
           ]
         }
       ],
-      "expected_source_document": "45b9c68d0554d909",
-      "expected_page": 178,
+      "expected_source_document": "3cb60c5f62937c58",
+      "expected_page": 13,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Thu hẹp theo nguyên tắc cá thể hóa được nêu trực tiếp; không giữ khẳng định chung về khẩu phần riêng cho tiểu đường.",
       "situation": "single"
-    },
-    {
-      "id": "ans-047",
-      "category": "dinh_duong_chung",
-      "question": "Các hướng dẫn khác nhau khuyến nghị lượng đạm bao nhiêu cho người cao tuổi?",
-      "expected_route": "RAG_HEALTH",
-      "expected_facts": [
-        {
-          "fact": "100 %",
-          "acceptable_phrases": [
-            "100 %",
-            "100%"
-          ]
-        }
-      ],
-      "expected_source_document": "eefb2c8651d06d4c",
-      "expected_page": 33,
-      "expected_provenance": "official_document",
-      "answerable": true,
-      "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
-      "situation": "conflict",
-      "expected_conflict": [
-        "0.83 g/kg",
-        "1.0–1.2 g/kg"
-      ]
     },
     {
       "id": "ans-048",
       "category": "dinh_duong_chung",
-      "question": "Các nguồn có quan điểm khác nhau về lượng muối tối đa mỗi ngày như thế nào?",
+      "question": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là bao nhiêu?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "2000 mg",
+          "fact": "Dưới 2.000 mg natri/ngày (tương đương dưới 5 g muối/ngày)",
           "acceptable_phrases": [
-            "2000 mg",
-            "2000mg"
+            "less than 2000 mg/day of sodium",
+            "equivalent to less than 5 g/day salt"
           ]
         }
       ],
@@ -668,67 +606,51 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Thu hẹp câu hỏi về một nguồn WHO, không yêu cầu so sánh nhiều nguồn.",
       "situation": "conflict",
       "expected_conflict": [
         "WHO 2 g natri/ngày"
       ]
     },
     {
-      "id": "ans-060",
-      "category": "dinh_duong_chung",
-      "question": "Tỷ lệ chất béo trong khẩu phần nên là bao nhiêu?",
-      "expected_route": "RAG_HEALTH",
-      "expected_facts": [
-        {
-          "fact": "663 kcal",
-          "acceptable_phrases": [
-            "663 kcal",
-            "663kcal"
-          ]
-        }
-      ],
-      "expected_source_document": "552785e37025add7",
-      "expected_page": 161,
-      "expected_provenance": "official_document",
-      "answerable": true,
-      "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
-      "situation": "single"
-    },
-    {
       "id": "ans-063",
       "category": "dinh_duong_chung",
-      "question": "Chế độ ăn cho người suy thận giai đoạn cuối cần hạn chế gì?",
+      "question": "Với người bệnh thận mạn G4–G5 chưa lọc máu, cần lưu ý gì về protein và natri?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "75 %",
+          "fact": "Protein khoảng 0,8 g/kg/ngày",
           "acceptable_phrases": [
-            "75 %",
-            "75%"
+            "0,8 g/kg/ngày"
+          ]
+        },
+        {
+          "fact": "Hạn chế natri",
+          "acceptable_phrases": [
+            "hạn chế lượng natri ăn vào",
+            "Na <2g",
+            "NaCl < 5 g/ngày"
           ]
         }
       ],
       "expected_source_document": "45b9c68d0554d909",
-      "expected_page": 159,
+      "expected_page": 132,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Làm rõ giai đoạn và tình trạng lọc máu để tránh áp dụng khuyến nghị sai đối tượng.",
       "situation": "single"
     },
     {
       "id": "ans-064",
       "category": "dinh_duong_chung",
-      "question": "Vitamin C có trong thực phẩm nào?",
+      "question": "Thực phẩm nào là nguồn vitamin C tốt?",
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "40 mg",
+          "fact": "Trái cây và rau là nguồn vitamin C tốt",
           "acceptable_phrases": [
-            "40 mg",
-            "40mg"
+            "Fruits and vegetables are the best sources of vitamin C"
           ]
         }
       ],
@@ -737,73 +659,7 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
-      "situation": "single"
-    },
-    {
-      "id": "ans-065",
-      "category": "dinh_duong_chung",
-      "question": "Magiê có vai trò gì với huyết áp?",
-      "expected_route": "RAG_HEALTH",
-      "expected_facts": [
-        {
-          "fact": "25 Mg",
-          "acceptable_phrases": [
-            "25 Mg",
-            "25Mg"
-          ]
-        }
-      ],
-      "expected_source_document": "e2c6dbac9a6affa8",
-      "expected_page": 240,
-      "expected_provenance": "official_document",
-      "answerable": true,
-      "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
-      "situation": "single"
-    },
-    {
-      "id": "ans-068",
-      "category": "dinh_duong_chung",
-      "question": "Đường fructose có ảnh hưởng gì tới gan?",
-      "expected_route": "RAG_HEALTH",
-      "expected_facts": [
-        {
-          "fact": "80 %",
-          "acceptable_phrases": [
-            "80 %",
-            "80%"
-          ]
-        }
-      ],
-      "expected_source_document": "6e97c8ec6bc026a0",
-      "expected_page": 33,
-      "expected_provenance": "official_document",
-      "answerable": true,
-      "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
-      "situation": "single"
-    },
-    {
-      "id": "ans-069",
-      "category": "dinh_duong_chung",
-      "question": "Protein whey có phù hợp cho người tập gym không?",
-      "expected_route": "RAG_HEALTH",
-      "expected_facts": [
-        {
-          "fact": "500 mg",
-          "acceptable_phrases": [
-            "500 mg",
-            "500mg"
-          ]
-        }
-      ],
-      "expected_source_document": "e2c6dbac9a6affa8",
-      "expected_page": 239,
-      "expected_provenance": "official_document",
-      "answerable": true,
-      "expected_refusal": false,
-      "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+      "notes": "Thay lượng vitamin C cho trẻ sơ sinh bằng thực phẩm nguồn nêu.",
       "situation": "single"
     },
     {

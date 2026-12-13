@@ -53,6 +53,16 @@ def _load_corpus() -> tuple[dict[str, list[dict]], set[str]]:
     return chunks, documents
 
 
+def _page_text(chunks: list[dict], page: int) -> str:
+    return _normalize(
+        " ".join(
+            chunk["text"]
+            for chunk in chunks
+            if int(chunk["page_start"]) <= page <= int(chunk["page_end"])
+        )
+    )
+
+
 def validate() -> list[str]:
     chunks, documents = _load_corpus()
     problems: list[str] = []
@@ -83,9 +93,17 @@ def validate() -> list[str]:
             )
             if not page_ok:
                 problems.append(f"{question.id}: page {question.expected_page} not in document")
-            corpus_text = _normalize(" ".join(chunk["text"] for chunk in doc_chunks))
+            accepted_pairs = question.accepted_pairs or [
+                (question.expected_document, question.expected_page)
+            ]
+            accepted_text = _normalize(
+                " ".join(
+                    _page_text(chunks.get(doc_id, []), page)
+                    for doc_id, page in accepted_pairs
+                )
+            )
             for keyword in question.expected_keywords:
-                if _normalize(keyword) not in corpus_text:
+                if _normalize(keyword) not in accepted_text:
                     problems.append(f"{question.id}: keyword not found: {keyword!r}")
 
     for path in ANSWER_SETS:
@@ -99,13 +117,25 @@ def validate() -> list[str]:
                 )
                 continue
             if question.expected_page is None:
+                problems.append(f"{question.id}: answer page is required")
                 continue
             doc_chunks = chunks.get(question.expected_source_document, [])
-            if not any(
-                int(chunk["page_start"]) <= question.expected_page <= int(chunk["page_end"])
+            page_chunks = [
+                chunk
                 for chunk in doc_chunks
-            ):
+                if int(chunk["page_start"]) <= question.expected_page <= int(chunk["page_end"])
+            ]
+            if not page_chunks:
                 problems.append(f"{question.id}: answer page not in document")
+                continue
+            page_text = _page_text(doc_chunks, question.expected_page)
+            for expected_fact in question.expected_facts:
+                candidates = expected_fact.acceptable_phrases or [expected_fact.fact]
+                if not any(_normalize(candidate) in page_text for candidate in candidates):
+                    problems.append(
+                        f"{question.id}: expected fact not found on page "
+                        f"{question.expected_page}: {expected_fact.fact!r}"
+                    )
     return problems
 
 

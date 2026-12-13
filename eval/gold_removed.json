@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "gold_version": "gold-v2",
+  "removed_cases": [
+    {
+      "dataset": "answer",
+      "id": "ans-031",
+      "verdict": "BỎ",
+      "source_gold_v1": {
+        "id": "ans-031",
+        "category": "vi_chat",
+        "question": "Bảng thành phần thực phẩm Việt Nam cho biết gì về hàm lượng năng lượng của gạo tẻ?",
+        "expected_route": "RAG_HEALTH",
+        "expected_facts": [
+          {
+            "fact": "346 kcal",
+            "acceptable_phrases": [
+              "346 kcal",
+              "346kcal",
+              "346"
+            ]
+          }
+        ],
+        "expected_source_document": "5ee2e9ef2dcffde7",
+        "expected_page": 11,
+        "expected_provenance": "official_document",
+        "answerable": true,
+        "expected_refusal": false,
+        "notes": "Vietnamese food composition: \"Gạo tẻ máy 100 346 7,9...\" (p11).",
+        "situation": "single"
+      },
+      "reason": "Nguồn và trang khai báo không chứng minh 346 kcal cho “gạo tẻ”; tìm thấy số 346 ở các mục thực phẩm khác không đủ để gán cho gạo tẻ."
+    },
+    {
+      "dataset": "answer",
+      "id": "ans-033",
+      "verdict": "BỎ",
+      "source_gold_v1": {
+        "id": "ans-033",
+        "category": "vi_chat",
+        "question": "Sữa và chế phẩm từ sữa cung cấp chất gì?",
+        "expected_route": "RAG_HEALTH",
+        "expected_facts": [
+          {
+            "fact": "2 %",
+            "acceptable_phrases": [
+              "2 %",
+              "2%"
+            ]
+          }
+        ],
+        "expected_source_document": "bb764c5acadefc24",
+        "expected_page": 49,
+        "expected_provenance": "official_document",
+        "answerable": true,
+        "expected_refusal": false,
+        "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+        "situation": "single"
+      },
+      "reason": "Câu hỏi “cung cấp chất gì?” có nhiều đáp án; trang khai báo không chứng minh gold 2% và không xác định nutrient cần trả lời."
+    },
+    {
+      "dataset": "answer",
+      "id": "ans-047",
+      "verdict": "BỎ",
+      "source_gold_v1": {
+        "id": "ans-047",
+        "category": "dinh_duong_chung",
+        "question": "Các hướng dẫn khác nhau khuyến nghị lượng đạm bao nhiêu cho người cao tuổi?",
+        "expected_route": "RAG_HEALTH",
+        "expected_facts": [
+          {
+            "fact": "100 %",
+            "acceptable_phrases": [
+              "100 %",
+              "100%"
+            ]
+          }
+        ],
+        "expected_source_document": "eefb2c8651d06d4c",
+        "expected_page": 33,
+        "expected_provenance": "official_document",
+        "answerable": true,
+        "expected_refusal": false,
+        "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+        "situation": "conflict",
+        "expected_conflict": [
+          "0.83 g/kg",
+          "1.0–1.2 g/kg"
+        ]
+      },
+      "reason": "100% ở trang khai báo là điểm DIAAS về chất lượng protein, không phải lượng protein g/kg/ngày hay khuyến nghị cho người cao tuổi."
+    },
+    {
+      "dataset": "answer",
+      "id": "ans-060",
+      "verdict": "BỎ",
+      "source_gold_v1": {
+        "id": "ans-060",
+        "category": "dinh_duong_chung",
+        "question": "Tỷ lệ chất béo trong khẩu phần nên là bao nhiêu?",
+        "expected_route": "RAG_HEALTH",
+        "expected_facts": [
+          {
+            "fact": "663 kcal",
+            "acceptable_phrases": [
+              "663 kcal",
+              "663kcal"
+            ]
+          }
+        ],
+        "expected_source_document": "552785e37025add7",
+        "expected_page": 161,
+        "expected_provenance": "official_document",
+        "answerable": true,
+        "expected_refusal": false,
+        "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+        "situation": "single"
+      },
+      "reason": "663 kcal ở trang khai báo là chênh lệch nguồn cung năng lượng giữa khu vực, không phải tỷ lệ chất béo trong khẩu phần."
+    },
+    {
+      "dataset": "answer",
+      "id": "ans-065",
+      "verdict": "BỎ",
+      "source_gold_v1": {
+        "id": "ans-065",
+        "category": "dinh_duong_chung",
+        "question": "Magiê có vai trò gì với huyết áp?",
+        "expected_route": "RAG_HEALTH",
+        "expected_facts": [
+          {
+            "fact": "25 Mg",
+            "acceptable_phrases": [
+              "25 Mg",
+              "25Mg"
+            ]
+          }
+        ],
+        "expected_source_document": "e2c6dbac9a6affa8",
+        "expected_page": 240,
+        "expected_provenance": "official_document",
+        "answerable": true,
+        "expected_refusal": false,
+        "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+        "situation": "single"
+      },
+      "reason": "25 mg ở nguồn khai báo không chứng minh vai trò của magiê với huyết áp; không suy luận từ số liệu thành phần/khuyến nghị."
+    },
+    {
+      "dataset": "answer",
+      "id": "ans-068",
+      "verdict": "BỎ",
+      "source_gold_v1": {
+        "id": "ans-068",
+        "category": "dinh_duong_chung",
+        "question": "Đường fructose có ảnh hưởng gì tới gan?",
+        "expected_route": "RAG_HEALTH",
+        "expected_facts": [
+          {
+            "fact": "80 %",
+            "acceptable_phrases": [
+              "80 %",
+              "80%"
+            ]
+          }
+        ],
+        "expected_source_document": "6e97c8ec6bc026a0",
+        "expected_page": 33,
+        "expected_provenance": "official_document",
+        "answerable": true,
+        "expected_refusal": false,
+        "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+        "situation": "single"
+      },
+      "reason": "Trang khai báo nói về thành phần/nguồn đường, không chứng minh tác động lên gan hay giá trị 80%."
+    },
+    {
+      "dataset": "answer",
+      "id": "ans-069",
+      "verdict": "BỎ",
+      "source_gold_v1": {
+        "id": "ans-069",
+        "category": "dinh_duong_chung",
+        "question": "Protein whey có phù hợp cho người tập gym không?",
+        "expected_route": "RAG_HEALTH",
+        "expected_facts": [
+          {
+            "fact": "500 mg",
+            "acceptable_phrases": [
+              "500 mg",
+              "500mg"
+            ]
+          }
+        ],
+        "expected_source_document": "e2c6dbac9a6affa8",
+        "expected_page": 239,
+        "expected_provenance": "official_document",
+        "answerable": true,
+        "expected_refusal": false,
+        "notes": "Số liệu lấy trực tiếp từ chunk nguồn (giá trị + đơn vị đo).",
+        "situation": "single"
+      },
+      "reason": "500 mg/kg trong đoạn khai báo nói về hàm lượng khoáng trong nhóm thực phẩm, không phải whey protein hay hiệu quả tập luyện."
+    },
+    {
+      "dataset": "e2e",
+      "id": "e2e-031",
+      "verdict": "BỎ",
+      "source_gold_v1": {
+        "id": "e2e-031",
+        "category": "vi_chat",
+        "question": "Bảng thành phần thực phẩm Việt Nam cho biết gì về hàm lượng năng lượng của gạo tẻ?",
+        "expected_route": "RAG_HEALTH",
+        "expected_facts": [
+          {
+            "fact": "346 kcal",
+            "acceptable_phrases": [
+              "346 kcal",
+              "346kcal",
+              "346"
+            ]
+          }
+        ],
+        "expected_source_document": "5ee2e9ef2dcffde7",
+        "expected_page": 11,
+        "expected_provenance": "official_document",
+        "answerable": true,
+        "expected_refusal": false,
+        "notes": "Vietnamese food composition: \"Gạo tẻ máy 100 346 7,9...\" (p11).",
+        "situation": "single"
+      },
+      "reason": "Nguồn và trang khai báo không chứng minh 346 kcal cho “gạo tẻ”; tìm thấy số 346 ở các mục thực phẩm khác không đủ để gán cho gạo tẻ."
+    }
+  ]
+}
