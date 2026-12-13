@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-13T12:01:38.750857+00:00",
+  "retrieval": {
+    "recall_at_1": 0.54902,
+    "recall_at_3": 0.745098,
+    "recall_at_5": 0.823529,
+    "mrr": 0.65915,
+    "ndcg_at_5": 0.708106
+  },
+  "retrieval_by_provider": {
+    "qwen": {
+      "recall_at_1": 0.54902,
+      "recall_at_3": 0.745098,
+      "recall_at_5": 0.823529,
+      "mrr": 0.65915,
+      "ndcg_at_5": 0.708106
+    },
+    "gemini": {
+      "recall_at_1": 0.54902,
+      "recall_at_3": 0.745098,
+      "recall_at_5": 0.823529,
+      "mrr": 0.65915,
+      "ndcg_at_5": 0.708106
+    }
+  },
+  "models": {
+    "qwen": {
+      "model": "qwen3:4b-instruct",
+      "provider": "ollama",
+      "query_translation": {
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct",
+        "prompt_version": "query-translation-v1",
+        "cache": "sqlite",
+        "cache_path": "D:\\ChatBotTuVanDinhDuongVaSucKhoe\\_kb_workspace\\cache\\query_translations.sqlite3"
+      },
+      "runtime_flags": {
+        "hybrid": true,
+        "translation": true,
+        "query_expansion": true,
+        "reranker": true,
+        "reranker_score_threshold": null,
+        "rrf_k": 60
+      },
+      "translation_failed_count": 0,
+      "measurement_status_counts": {
+        "MEASURED": 32,
+        "CHƯA ĐO": 1
+      },
+      "faithfulness": 0.914815,
+      "answer_relevance": 0.331516,
+      "quality_backend": "ollama_judge",
+      "citation_accuracy": 0.888889,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 1.0,
+      "citation_page_match_rate": 0.888889,
+      "citation_contract_valid_rate": null,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.59375,
+      "rag_required_fact_coverage": 0.115385,
+      "hallucination_rate": 0.0,
+      "average_latency_ms": 68264.57,
+      "p95_latency_ms": 250343.55
+    },
+    "gemini": {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "gemini",
+      "query_translation": {
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct",
+        "prompt_version": "query-translation-v1",
+        "cache": "sqlite",
+        "cache_path": "D:\\ChatBotTuVanDinhDuongVaSucKhoe\\_kb_workspace\\cache\\query_translations.sqlite3"
+      },
+      "runtime_flags": {
+        "hybrid": true,
+        "translation": true,
+        "query_expansion": true,
+        "reranker": true,
+        "reranker_score_threshold": null,
+        "rrf_k": 60
+      },
+      "translation_failed_count": 0,
+      "measurement_status_counts": {
+        "MEASURED": 33,
+        "CHƯA ĐO": 0
+      },
+      "faithfulness": 0.935714,
+      "answer_relevance": 0.335454,
+      "quality_backend": "ollama_judge",
+      "citation_accuracy": 0.928571,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.928571,
+      "citation_page_match_rate": 1.0,
+      "citation_contract_valid_rate": null,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.666667,
+      "rag_required_fact_coverage": 0.185185,
+      "hallucination_rate": 0.0,
+      "average_latency_ms": 6579.205,
+      "p95_latency_ms": 16972.373
+    }
+  },
+  "query_translation": {
+    "provider": "ollama",
+    "model": "qwen3:4b-instruct",
+    "prompt_version": "query-translation-v1",
+    "cache": "sqlite",
+    "cache_path": "D:\\ChatBotTuVanDinhDuongVaSucKhoe\\_kb_workspace\\cache\\query_translations.sqlite3"
+  },
+  "manual_checks_required": [
+    "Thuật ngữ tiếng Anh trong ngoặc ở lần xuất hiện đầu tiên",
+    "Số liệu và đơn vị đo (mg/mcg/IU/kcal) phải khớp nguồn",
+    "Độ trôi chảy tiếng Việt trên 5 câu trả lời mẫu mỗi model"
+  ],
+  "warning": "Chỉ số chỉ hợp lệ khi mỗi provider được đánh giá trên cùng tập eval và cùng snapshot Chroma; không so sánh artifact của các lần index khác nhau."
+}

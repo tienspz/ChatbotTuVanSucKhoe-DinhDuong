@@ -1,0 +1,73 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-13T08:54:28.064935+00:00",
+  "backend": "no_scored_cases",
+  "configuration": {
+    "query_translation": {
+      "provider": "ollama",
+      "model": "qwen3:4b-instruct",
+      "prompt_version": "query-translation-v1",
+      "cache": "sqlite",
+      "cache_path": "D:\\ChatBotTuVanDinhDuongVaSucKhoe\\_kb_workspace\\cache\\query_translations.sqlite3"
+    },
+    "judge_provider": "ollama",
+    "judge_model": "qwen3:4b-instruct",
+    "answer_run_configuration": {
+      "llm_provider": "ollama",
+      "llm_model": "qwen3:4b-instruct",
+      "embedding_model": "intfloat/multilingual-e5-base",
+      "chroma_collection": "health_nutrition_kb",
+      "query_translation": {
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct",
+        "prompt_version": "query-translation-v1",
+        "cache": "sqlite",
+        "cache_path": "D:\\ChatBotTuVanDinhDuongVaSucKhoe\\_kb_workspace\\cache\\query_translations.sqlite3"
+      },
+      "evaluation_strict_translation": true,
+      "runtime_flags": {
+        "hybrid": true,
+        "translation": true,
+        "query_expansion": true,
+        "reranker": true,
+        "reranker_score_threshold": null,
+        "rrf_k": 60
+      }
+    },
+    "faithfulness_coverage": "0/1"
+  },
+  "dataset": "eval/answer_questions.json",
+  "answers": "artifacts/eval_results/answer_qwen_gold_v2_p4_baseline.json",
+  "method": {
+    "faithfulness": "per-sentence entailment by the local qwen3:4b-instruct judge over the chunks the answer actually cites (resolved from chunks.jsonl); local numeric checks as fallback",
+    "faithfulness_denominator": "answerable cases with a real answer; refusal and recovery messages are counted separately, not scored; unmeasured translations and missing/error answers are reported without assigning a score",
+    "answer_relevance": "0.5 * gold-fact coverage + 0.5 * query-term overlap"
+  },
+  "summary": {
+    "faithfulness": null,
+    "answer_relevance": null,
+    "answer_relevance_including_refusals": 0.0,
+    "sample_count": 1,
+    "measured_case_count": 1,
+    "evaluated_cases": 0,
+    "answerable_denominator": 1,
+    "faithfulness_coverage": 0.0,
+    "excluded_refusal_or_recovery": 1,
+    "excluded_translation_failed": 0,
+    "excluded_without_answer_or_execution_error": 0,
+    "policy_disclaimers_removed": 0,
+    "evidence_truncated_case_count": 0,
+    "evidence_scope_counts": {},
+    "backend": "no_scored_cases"
+  },
+  "cases": [
+    {
+      "id": "ans-001",
+      "question": "WHO khuyến nghị giới hạn muối ở mức nào để phòng bệnh không lây nhiễm?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "policy_disclaimers_removed": false,
+      "answer_relevance": 0.0
+    }
+  ]
+}
