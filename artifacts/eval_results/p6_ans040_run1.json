@@ -1,0 +1,217 @@
+{
+  "id": "ans-040",
+  "question": "Vậy theo EFSA PRI, người lớn cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
+  "history": [
+    {
+      "role": "user",
+      "content": "Protein có vai trò gì trong cơ thể?"
+    }
+  ],
+  "expected_document": "45ca4e442c72df44",
+  "expected_page": 19,
+  "retrieval_query": "Protein có vai trò gì trong cơ thể?. Vậy theo EFSA PRI, người lớn cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
+  "retrieved_evidence": [
+    {
+      "document_id": "6b88f226151221cb",
+      "page": 3,
+      "head": "and sunflower oils; eating reduced-fat dairy foods and lean meats, or trimming visible fat from meat; and limiting the consumption of baked and fried foods, and"
+    },
+    {
+      "document_id": "45ca4e442c72df44",
+      "page": 19,
+      "head": "requirement for healthy adults was 105 mg N/kg body weight per day (0.66 g high quality protein/kg per day). The 97.5th percentile was estimated as 133 mg N/kg "
+    },
+    {
+      "document_id": "6e97c8ec6bc026a0",
+      "page": 56,
+      "head": "amino acids, regular dietary intake is necessary to sustain tissue repair and metabolic balance.231 Adequate protein intake may help preserve lean mass, regulat"
+    },
+    {
+      "document_id": "45ca4e442c72df44",
+      "page": 19,
+      "head": "dietary protein intake beyond the PRI on muscle mass and function, on body weight control and obesity (risk) in children and adults, and on insulin sensitivity "
+    },
+    {
+      "document_id": "45ca4e442c72df44",
+      "page": 18,
+      "head": "protein intakes in European countries vary between 67 to 114 g/d in adult men and 59 to 102 g/d in women, or about 12 to 20% of total energy intake (E%) for bot"
+    }
+  ],
+  "route": "RAG_HEALTH",
+  "sufficiency_reason": "expanded_lexical_support",
+  "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+  "attempts": [
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [
+          "0.83"
+        ],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [
+          [
+            "0.83",
+            "g"
+          ],
+          [
+            "12",
+            "%"
+          ]
+        ],
+        "matching_evidence_pairs": [
+          [
+            "0.83",
+            "g"
+          ],
+          [
+            "12",
+            "%"
+          ]
+        ]
+      },
+      "draft": "Theo EFSA PRI (Population Reference Intake), người lớn cần 0,83 g protein chất lượng cao trên mỗi kg cân nặng mỗi ngày. Giá trị này được xác định từ phân phối của nhu cầu protein, với hệ số biến thiên khoảng 12%, và có thể áp dụng cho các chế độ ăn thông thường tại châu Âu, không bị giới hạn về các axit amin thiết yếu [Nguồn 1].",
+      "question_passed_to_verify": "Vậy theo EFSA PRI, người lớn cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "45ca4e442c72df44",
+          19
+        ],
+        [
+          "45ca4e442c72df44",
+          19
+        ],
+        [
+          "45ca4e442c72df44",
+          19
+        ],
+        [
+          "45ca4e442c72df44",
+          18
+        ],
+        [
+          "1b58284854eac3b1",
+          3
+        ]
+      ],
+      "evidence_matches_retrieval": false,
+      "evidence_rows": [
+        {
+          "document_id": "45ca4e442c72df44",
+          "page": 19,
+          "head": "requirement for healthy adults was 105 mg N/kg body weight per day (0.66 g high quality protein/kg per day). The 97.5th percentile was estimated as 133 mg N/kg "
+        },
+        {
+          "document_id": "45ca4e442c72df44",
+          "page": 19,
+          "head": "dietary protein intake beyond the PRI on muscle mass and function, on body weight control and obesity (risk) in children and adults, and on insulin sensitivity "
+        },
+        {
+          "document_id": "45ca4e442c72df44",
+          "page": 19,
+          "head": "energy requirement of sedentary elderly people means that the protein to energy ratio of their requirement may be higher than for younger age groups. For infant"
+        },
+        {
+          "document_id": "45ca4e442c72df44",
+          "page": 18,
+          "head": "protein intakes in European countries vary between 67 to 114 g/d in adult men and 59 to 102 g/d in women, or about 12 to 20% of total energy intake (E%) for bot"
+        },
+        {
+          "document_id": "1b58284854eac3b1",
+          "page": 3,
+          "head": "1.2–1.6 grams of animal sources, including eggs, poultry, seafood, and red meat, as well as a variety of plant-sourced protein foods, including beans, peas, len"
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+      "failure_code": "citation_validation_rejection"
+    },
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [
+          "0.83"
+        ],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [
+          [
+            "0.83",
+            "g"
+          ],
+          [
+            "12",
+            "%"
+          ]
+        ],
+        "matching_evidence_pairs": [
+          [
+            "0.83",
+            "g"
+          ],
+          [
+            "12",
+            "%"
+          ]
+        ]
+      },
+      "draft": "Theo EFSA PRI, người lớn cần 0.83 g protein chất lượng cao trên mỗi kg cân nặng mỗi ngày. Giá trị này được xác định từ phân phối của nhu cầu protein, với hệ số biến thiên khoảng 12%, và có thể áp dụng cho các chế độ ăn thông thường tại châu Âu, không bị giới hạn về hàm lượng axit amin thiết yếu. [Nguồn 1]",
+      "question_passed_to_verify": "Vậy theo EFSA PRI, người lớn cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "45ca4e442c72df44",
+          19
+        ],
+        [
+          "45ca4e442c72df44",
+          19
+        ],
+        [
+          "45ca4e442c72df44",
+          19
+        ],
+        [
+          "45ca4e442c72df44",
+          18
+        ],
+        [
+          "1b58284854eac3b1",
+          3
+        ]
+      ],
+      "evidence_matches_retrieval": false,
+      "evidence_rows": [
+        {
+          "document_id": "45ca4e442c72df44",
+          "page": 19,
+          "head": "requirement for healthy adults was 105 mg N/kg body weight per day (0.66 g high quality protein/kg per day). The 97.5th percentile was estimated as 133 mg N/kg "
+        },
+        {
+          "document_id": "45ca4e442c72df44",
+          "page": 19,
+          "head": "dietary protein intake beyond the PRI on muscle mass and function, on body weight control and obesity (risk) in children and adults, and on insulin sensitivity "
+        },
+        {
+          "document_id": "45ca4e442c72df44",
+          "page": 19,
+          "head": "energy requirement of sedentary elderly people means that the protein to energy ratio of their requirement may be higher than for younger age groups. For infant"
+        },
+        {
+          "document_id": "45ca4e442c72df44",
+          "page": 18,
+          "head": "protein intakes in European countries vary between 67 to 114 g/d in adult men and 59 to 102 g/d in women, or about 12 to 20% of total energy intake (E%) for bot"
+        },
+        {
+          "document_id": "1b58284854eac3b1",
+          "page": 3,
+          "head": "1.2–1.6 grams of animal sources, including eggs, poultry, seafood, and red meat, as well as a variety of plant-sourced protein foods, including beans, peas, len"
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+      "failure_code": "citation_validation_rejection"
+    }
+  ]
+}

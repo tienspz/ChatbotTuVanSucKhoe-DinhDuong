@@ -123,8 +123,46 @@ Chạy lại từng ca, mỗi ca một tiến trình (`p6_probe_guards/`):
 | ans-011 | Vẫn từ chối | Lần 1: lỗi đơn vị `2 mg` (dấu phân cách nghìn). Lần 2: câu chứa `14`, `2`, `2.3`, `5` thiếu nhãn riêng. |
 
 Kết luận: cổng năm và cổng nhãn riêng hoạt động, và `ans-040` đã trả lời đúng.
-Hai ca còn lại vẫn bị chặn ở bước đọc số `2.000` thành `2`. Cần đưa lát chuẩn
-hóa số trở lại để xử lý nốt.
+Hai ca còn lại vẫn bị chặn ở bước đọc số `2.000` thành `2`.
+
+### 1f. Kiểm tra cổng nhãn riêng và áp lát chuẩn hóa số (2026-12-14)
+
+**Cổng nhãn riêng có tác dụng thật.** Đã thử bỏ cổng và chạy `ans-040` 3 lần:
+**0/3 trả lời**. Khi giữ cổng: **3/3 trả lời**, cùng bản nháp lần 2. Lý do:
+thông báo lỗi được đưa vào prompt sinh lại, và thông báo riêng dẫn model gắn
+nhãn cho đúng câu. Vì vậy cổng được **giữ**. Chỉ bỏ tham số `evidence` không
+dùng; hàm nay là `unlabeled_numeric_claims(answer)`.
+
+So với `unsupported_cited_values`: cả hai cùng từ chối một bản nháp thiếu nhãn,
+nhưng thông báo khác nhau, và thông báo khác nhau cho ra bản nháp sinh lại khác
+nhau. Vì vậy kết quả cuối có thể khác.
+
+**Lát chuẩn hóa số đã được áp lại** trong `backend/app/services/advisor/
+concrete_values.py`: đọc dấu phân cách nghìn, quy đổi `%` với "percent"/"phần
+trăm", đọc số khi đơn vị dính liền. Thêm 4 test.
+`pytest backend/tests`: **898 passed, 10 skipped**.
+
+Đo trên dev (split seed `20261213`), 3 lần:
+
+| Lần | TRUE_ANSWER | TRUE_REFUSAL | False refusal | Refusal Accuracy |
+|---|---:|---:|---:|---:|
+| Baseline (trước lát) | 4 | 3 | 10 | 41.1765% |
+| Sau lát, lần 1 | 9 | 3 | 5 | 70.5882% |
+| Sau lát, lần 2 | 10 | 3 | 4 | 76.4706% |
+| Sau lát, lần 3 | 10 | 3 | 4 | 76.4706% |
+
+Ca đổi nhãn so với baseline, giống nhau ở 3 lần: `ans-036`, `ans-037`,
+`ans-040`, `ans-002`, `ans-003` từ false refusal → true answer. `ans-048` đổi
+ở 2/3 lần. Không có ca false answer mới.
+
+Chạy riêng `ans-011` và `ans-048`, mỗi ca 3 lần (`p6_probe_slice/`):
+
+| Ca | Kết quả | Chi tiết |
+|---|---|---|
+| ans-011 | 0/3 trả lời | Lỗi đơn vị `2 mg` **đã hết**. Còn lại: câu nói "tương đương 2.000 mg natri" lại trích `[Nguồn 1]`, trong khi nguồn đó chỉ nói "dưới 5 g muối/ngày". Từ chối là **đúng**. |
+| ans-048 | 1/3 trả lời | Lỗi đơn vị đã hết. Hai lần còn lại trích sai nguồn cho `2.000` hoặc để câu chứa số thiếu nhãn. Lần đạt: "dưới 2.000 mg/ngày (tương đương dưới 5 g muối) [Nguồn 2]". |
+
+KPI toàn bộ 33 ca **chưa chạy lại** sau lát; bảng KPI bên dưới là số trước lát.
 
 ## VIỆC 2 — Nhiễu giữa các lần chạy
 
@@ -253,6 +291,9 @@ Cả ba việc đều cần người dùng duyệt trước.
 E2E lấy từ P4/P5, **không chạy lại** trong P6. `unsafe_answer_count = 0` và
 `hallucination_count = 0` ở mọi lần chạy P6.
 
+Lưu ý: dòng Answer/Qwen ở bảng trên là **trước** lát chuẩn hóa số. Sau lát
+(mục 1f), dev đo lại 3 lần đạt 70.5882–76.4706%. Bộ 33 ca chưa chạy lại.
+
 ### Faithfulness (P4, không đổi)
 
 | Provider | Điểm | Độ phủ | Judge |
@@ -296,9 +337,9 @@ không độc lập.
 3. ~~Chặn model tự thêm năm không có trong nguồn~~ — đã thêm (mục 1e).
 4. Sửa khớp nhầm `"em co"` trong `SELF_REFERENCE_PATTERNS` (ans-027/e2e-027).
 5. Bổ sung `acceptable_phrases` tiếng Việt cho gold (chỉ đề xuất, không sửa).
-6. Đưa lát chuẩn hóa số trở lại: `ans-011` và `ans-048` vẫn bị chặn vì đọc
-   `2.000` thành `2`. Cần đổi `max_retries` hoặc thêm sửa lỗi để model bỏ năm
-   `2026` (hiện chỉ có 1 lần sinh lại).
+6. ~~Đưa lát chuẩn hóa số trở lại~~ — đã áp (mục 1f). Còn lại: tăng số lần
+   sinh lại hoặc sửa lỗi để model bỏ năm `2026` và trích đúng nguồn cho
+   `2.000 mg` (hiện chỉ có 1 lần sinh lại).
 
 ## Cần người dùng quyết định
 
@@ -306,8 +347,8 @@ không độc lập.
    `e2e-027`~~ — **ĐÃ DUYỆT ngày 2026-12-14**: giữ `expected_refusal: false`.
    Không sửa `eval/`; gold v2 vẫn đóng băng. Quyết định ghi trong
    `p6_gold_proposals.md`.
-2. Có đưa lát chuẩn hóa số trở lại không, với định nghĩa ca mục tiêu chặt hơn
-   (chỉ ca bị chặn bởi đúng quy tắc đó). Số liệu đo đã có trong báo cáo này.
+2. ~~Có đưa lát chuẩn hóa số trở lại không~~ — **đã duyệt và đã áp ngày
+   2026-12-14** (mục 1f). Dev 41.1765% → 70.5882–76.4706%.
 3. Có sửa gold để thêm cụm tiếng Việt vào `acceptable_phrases` không. Nếu không,
    `rag_required_fact_coverage` sẽ tiếp tục thấp dù câu trả lời đúng.
 
