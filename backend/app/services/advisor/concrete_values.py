@@ -11,7 +11,8 @@ CONCRETE_VALUE_PATTERN = re.compile(
     r"(?<![\w])\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)?(?:\s*%)?(?![\w])"
 )
 # "2.000" and "2,300" use a thousands separator; "0.83" and "2.6" do not.
-THOUSANDS_PATTERN = re.compile(r"^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$")
+# A leading zero ("0.830") is always a decimal, never a thousands group.
+THOUSANDS_PATTERN = re.compile(r"^(?!0[.,])\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$")
 # Sources write "400g" where an answer writes "400 g"; read the value anyway.
 GLUED_UNIT_PATTERN = re.compile(
     r"(?<=\d)(?=(?:mmol|mg|mcg|µg|ug|kg|kcal|kj|iu|ml|g|l)\b)", re.IGNORECASE

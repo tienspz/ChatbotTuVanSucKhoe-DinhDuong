@@ -293,5 +293,13 @@ def test_numeric_sentence_without_its_own_label_is_rejected() -> None:
             _two_sources(),
         )
 
-    # ``unsupported_cited_values`` already rejects an unlabeled claim.
     assert "nhãn nguồn riêng" in str(excinfo.value)
+
+
+def test_leading_zero_decimal_is_not_read_as_thousands() -> None:
+    from app.services.advisor.concrete_values import normalize_concrete_value
+
+    assert normalize_concrete_value("0.830") == "0.83"
+    assert normalize_concrete_value("0,830") == "0.83"
+    assert normalize_concrete_value("0.125") == "0.125"
+    assert normalize_concrete_value("2.000") == "2000"
