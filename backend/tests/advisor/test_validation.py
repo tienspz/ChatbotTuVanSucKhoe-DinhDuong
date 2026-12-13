@@ -191,3 +191,63 @@ def test_source_label_after_the_period_does_not_cover_a_wrong_source() -> None:
             "BMI từ 25 trở lên được xem là thừa cân [Nguồn 2].",
             _two_sources(),
         )
+
+
+def test_year_not_in_evidence_is_rejected() -> None:
+    with pytest.raises(MalformedAdvisorResponseError) as excinfo:
+        validate_rag_answer(
+            "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày [Nguồn 1]. "
+            "Hướng dẫn năm 2026 cũng nói vậy [Nguồn 1].",
+            _two_sources(),
+        )
+
+    assert "năm" in str(excinfo.value)
+
+
+def test_year_present_in_evidence_is_accepted() -> None:
+    evidence = (
+        EvidenceItem(
+            content=(
+                "Dietary Guidelines for Americans, 2025-2030. Eat at least "
+                "400 g of fruits and vegetables a day."
+            ),
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="dga-1",
+            title="Dietary Guidelines",
+            page_number=5,
+        ),
+    )
+
+    validate_rag_answer(
+        "Hướng dẫn 2025–2030 khuyến nghị ăn ít nhất 400 g rau và trái cây "
+        "mỗi ngày [Nguồn 1].",
+        evidence,
+    )
+
+
+def test_quantity_with_unit_is_not_read_as_a_year() -> None:
+    evidence = (
+        EvidenceItem(
+            content="For adults, WHO recommends less than 2000 mg/day of sodium.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="who-1",
+            title="WHO fact sheet",
+            page_number=2,
+        ),
+    )
+
+    validate_rag_answer(
+        "Người trưởng thành nên dùng dưới 2000 mg natri mỗi ngày [Nguồn 1].",
+        evidence,
+    )
+
+
+def test_numeric_sentence_without_its_own_label_is_rejected() -> None:
+    with pytest.raises(MalformedAdvisorResponseError) as excinfo:
+        validate_rag_answer(
+            "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày. "
+            "BMI từ 25 trở lên được xem là thừa cân [Nguồn 2].",
+            _two_sources(),
+        )
+
+    assert "nhãn nguồn riêng" in str(excinfo.value)

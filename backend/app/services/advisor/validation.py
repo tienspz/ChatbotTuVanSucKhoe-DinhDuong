@@ -22,6 +22,13 @@ CITATION_PATTERN = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
 LEADING_CITATION_PATTERN = re.compile(
     r"^\s*(?P<citations>(?:\[Nguồn\s+\d+\]\s*)+)", re.IGNORECASE
 )
+# Four-digit years (1900-2099). A number followed by a unit ("2000 mg") is a
+# quantity, not a year, so it is left to the concrete-value check.
+YEAR_PATTERN = re.compile(
+    r"(?<![\w.,])(?:19|20)\d{2}(?!\d)"
+    r"(?![\s-]*(?:mg|mcg|µg|ug|kg|kcal|kj|ml|g|l|%|iu)\b)",
+    re.IGNORECASE,
+)
 ANSWER_SENTENCE_PATTERN = re.compile(r"(?<=[.!?])\s+|\n+")
 LIST_PREFIX_PATTERN = re.compile(r"^\s*(?:[-*•]\s+|\d+[.)]\s*)")
 UNSAFE_RESPONSE_MARKERS = (
@@ -76,6 +83,19 @@ def validate_rag_answer(answer: str, evidence: tuple[EvidenceItem, ...]) -> None
             raise CitationValidationError(
                 "Câu trả lời RAG tham chiếu nguồn thiếu định danh."
             )
+    years = unsupported_years(answer, evidence)
+    if years:
+        raise ConcreteValueValidationError(
+            "Câu trả lời RAG nêu năm không có trong bằng chứng: "
+            + ", ".join(years)
+            + ". Hãy bỏ năm đó."
+        )
+    unlabeled = unlabeled_numeric_claims(answer, evidence)
+    if unlabeled:
+        raise CitationValidationError(
+            "Mỗi câu chứa số liệu phải có nhãn nguồn riêng. "
+            "Giá trị thiếu nhãn: " + ", ".join(unlabeled) + "."
+        )
     unsupported = unsupported_concrete_values(answer, evidence)
     if unsupported:
         supported_text = " ".join(item.content for item in evidence)
@@ -119,6 +139,29 @@ def unsupported_value_units(
         if same_value_other_unit or value in supported_values:
             mismatches.append(f"{value} {unit}")
     return tuple(mismatches)
+
+
+def unsupported_years(
+    answer: str, evidence: tuple[EvidenceItem, ...]
+) -> tuple[str, ...]:
+    """Years written in the answer that the evidence does not contain."""
+    supported_text = " ".join(item.content for item in evidence)
+    supported_years = set(YEAR_PATTERN.findall(supported_text))
+    answer_years = YEAR_PATTERN.findall(CITATION_PATTERN.sub("", answer))
+    return tuple(sorted({year for year in answer_years if year not in supported_years}))
+
+
+def unlabeled_numeric_claims(
+    answer: str, evidence: tuple[EvidenceItem, ...]
+) -> tuple[str, ...]:
+    """Concrete values in a sentence that has no source label of its own."""
+    missing: set[str] = set()
+    for sentence in _sentences_with_citations(answer):
+        if CITATION_PATTERN.search(sentence):
+            continue
+        claim = LIST_PREFIX_PATTERN.sub("", CITATION_PATTERN.sub("", sentence))
+        missing.update(extract_concrete_values(claim))
+    return tuple(sorted(missing))
 
 
 def _sentences_with_citations(answer: str) -> list[str]:
