@@ -68,12 +68,38 @@ Gemini `gemini-3.5-flash-lite`:
 | G2a | `concrete_values.py`: đọc dấu phân cách nghìn ("2.000" = 2000) | ans-011, ans-048 (Qwen) | Xác thực |
 | G2b | `concrete_values.py`: `%` so với "percent"/"phần trăm" | ans-002 (Qwen) | Xác thực |
 | G2c | `concrete_values.py`: đơn vị dính liền trong nguồn ("400g", "80g") | ans-003 (Qwen) | Xác thực |
-| G2d | Gắn nhãn nguồn sai chỗ (nhãn sau dấu chấm / trích nhóm khác) | ans-040 (Qwen) | Xác thực |
+| G2d | Gắn nhãn nguồn sai chỗ: câu chứa số liệu không có nhãn, hoặc trích nhóm nguồn không chứa số liệu | ans-011, ans-040 (Qwen) | Xác thực |
 | G2e | Model tự từ chối sau cổng sufficiency; câu từ chối không có nhãn nguồn | ans-010, ans-063 (Gemini) | Xác thực |
 | G2f | Dao động giữa các lần chạy (không phải lỗi validator) | ans-036 (Gemini) | Xác thực |
 
 `ans-036`, `ans-010`, `ans-063` không còn là "CHƯA ĐO" ở mức mã lỗi.
 `report_p5.md` đã được đính chính ở mục trace G2.
+
+### 1d. Sửa quy tắc nhãn sau dấu chấm (2026-12-14)
+
+Đã sửa `unsupported_cited_values` trong `backend/app/services/advisor/validation.py`:
+hãn đứng ngay sau dấu chấm của câu vẫn được tính cho câu đứng trước. Ví dụ
+"…dưới 5 g muối. [Nguồn 2] Tuy nhiên…" nay gắn `[Nguồn 2]` cho câu chứa
+"5 g muối". Hàm mới `_sentences_with_citations` tách phần này ra để kiểm thử.
+
+Thêm 2 test hồi quy trong `backend/tests/advisor/test_validation.py`:
+
+- Nhãn sau dấu chấm hợp lệ cho số liệu của câu trước → chấp nhận.
+- Nhãn sau dấu chấm trích **sai** nguồn → vẫn bị từ chối (không nới lỏng).
+
+`pytest backend/tests`: **890 passed, 10 skipped**.
+
+Chạy lại từng ca, mỗi ca một tiến trình (`p6_probe_citation/`):
+
+| Ca | Kết quả | Còn lại |
+|---|---|---|
+| ans-011 | Vẫn từ chối | Lần 1: `2000` **không còn** bị đánh là thiếu nguồn; còn `2025`/`2030` vì model trích `[Nguồn 3]` nhưng cụm "2025–2030" nằm ở `[Nguồn 5]`; còn lỗi đơn vị `2 mg` do lát chuẩn hóa số đã revert. Lần 2: model tự thêm năm `2026`. |
+| ans-040 | Vẫn từ chối | Câu chứa `0,83 g` không có nhãn; nhãn `[Nguồn 1]` nằm ở cuối câu **sau**, nên không phải dạng "nhãn ngay sau dấu chấm" và không được tính. |
+
+Kết luận: quy tắc mới đúng và an toàn, nhưng hai ca này còn lỗi **do model**
+(trích sai nguồn, tự thêm năm, bỏ nhãn ở câu chứa số liệu). Không đổi KPI.
+Hai việc còn lại: chặn năm không có trong nguồn, và yêu cầu mỗi câu chứa số
+liệu phải có nhãn riêng.
 
 ## VIỆC 2 — Nhiễu giữa các lần chạy
 
@@ -182,8 +208,8 @@ chỗ. Đề xuất cho giai đoạn sau:
 
 1. Đưa lát chuẩn hóa số trở lại, nhưng định nghĩa ca mục tiêu là ca **chỉ** bị
    chặn bởi quy tắc chuẩn hóa đó, và đo trên dev trước.
-2. Sửa quy tắc gắn nhãn nguồn: nhãn đặt ngay sau dấu chấm của câu vẫn phải được
-   tính cho câu đó. Đây là lỗi của validator, không phải của model.
+2. ~~Sửa quy tắc gắn nhãn nguồn: nhãn đặt ngay sau dấu chấm của câu vẫn phải
+   được tính cho câu đó~~ — **đã sửa ngày 2026-12-14**, xem mục 1d.
 3. Thêm kiểm tra để model không tự thêm năm không có trong nguồn.
 
 Cả ba việc đều cần người dùng duyệt trước.
@@ -240,7 +266,8 @@ không độc lập.
 ### Việc để lại cho tương lai
 
 1. Lát chuẩn hóa số (đã đo, đã revert) — xem đề xuất ở VIỆC 4.
-2. Quy tắc gắn nhãn nguồn khi nhãn đứng sau dấu chấm.
+2. ~~Quy tắc gắn nhãn nguồn khi nhãn đứng sau dấu chấm~~ — đã sửa (mục 1d).
+   Còn lại: bắt mỗi câu chứa số liệu phải có nhãn riêng.
 3. Chặn model tự thêm năm không có trong nguồn.
 4. Sửa khớp nhầm `"em co"` trong `SELF_REFERENCE_PATTERNS` (ans-027/e2e-027).
 5. Bổ sung `acceptable_phrases` tiếng Việt cho gold (chỉ đề xuất, không sửa).
