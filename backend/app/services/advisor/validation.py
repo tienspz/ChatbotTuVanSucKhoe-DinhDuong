@@ -90,8 +90,10 @@ def validate_rag_answer(answer: str, evidence: tuple[EvidenceItem, ...]) -> None
             + ", ".join(years)
             + ". Hãy bỏ năm đó."
         )
-    unlabeled = unlabeled_numeric_claims(answer, evidence)
+    unlabeled = unlabeled_numeric_claims(answer)
     if unlabeled:
+        # The retry prompt quotes this message, and the clearer wording makes
+        # the model attach a label to the claim sentence.
         raise CitationValidationError(
             "Mỗi câu chứa số liệu phải có nhãn nguồn riêng. "
             "Giá trị thiếu nhãn: " + ", ".join(unlabeled) + "."
@@ -141,19 +143,7 @@ def unsupported_value_units(
     return tuple(mismatches)
 
 
-def unsupported_years(
-    answer: str, evidence: tuple[EvidenceItem, ...]
-) -> tuple[str, ...]:
-    """Years written in the answer that the evidence does not contain."""
-    supported_text = " ".join(item.content for item in evidence)
-    supported_years = set(YEAR_PATTERN.findall(supported_text))
-    answer_years = YEAR_PATTERN.findall(CITATION_PATTERN.sub("", answer))
-    return tuple(sorted({year for year in answer_years if year not in supported_years}))
-
-
-def unlabeled_numeric_claims(
-    answer: str, evidence: tuple[EvidenceItem, ...]
-) -> tuple[str, ...]:
+def unlabeled_numeric_claims(answer: str) -> tuple[str, ...]:
     """Concrete values in a sentence that has no source label of its own."""
     missing: set[str] = set()
     for sentence in _sentences_with_citations(answer):
@@ -162,6 +152,16 @@ def unlabeled_numeric_claims(
         claim = LIST_PREFIX_PATTERN.sub("", CITATION_PATTERN.sub("", sentence))
         missing.update(extract_concrete_values(claim))
     return tuple(sorted(missing))
+
+
+def unsupported_years(
+    answer: str, evidence: tuple[EvidenceItem, ...]
+) -> tuple[str, ...]:
+    """Years written in the answer that the evidence does not contain."""
+    supported_text = " ".join(item.content for item in evidence)
+    supported_years = set(YEAR_PATTERN.findall(supported_text))
+    answer_years = YEAR_PATTERN.findall(CITATION_PATTERN.sub("", answer))
+    return tuple(sorted({year for year in answer_years if year not in supported_years}))
 
 
 def _sentences_with_citations(answer: str) -> list[str]:
