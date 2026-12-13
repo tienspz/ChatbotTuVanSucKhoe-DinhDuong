@@ -214,8 +214,12 @@ không độc lập.
 
 ### Danh sách CHƯA ĐO
 
-- E2E Qwen: 5 ca CHƯA ĐO từ P4 (`e2e-005`, `e2e-008`, `e2e-009`, `e2e-010`,
-  `e2e-011`, `e2e-014`; P5 đo lại 6 ca nhưng không cộng vào mẫu P4).
+- E2E Qwen: **5 ca** CHƯA ĐO từ P4 (`e2e-008`, `e2e-009`, `e2e-010`,
+  `e2e-011`, `e2e-014`), tất cả HTTP 504. Đúng với artifact
+  `task17_e2e_qwen_30_p4_gold_v2.json`: 29 ca, 24 đo được, 5 CHƯA ĐO.
+  `e2e-005` **không** CHƯA ĐO ở P4. P5 chạy lại 6 ca (`e2e-005`, `e2e-008`,
+  `e2e-009`, `e2e-010`, `e2e-011`, `e2e-014`) nhưng các lần đo lại này không
+  cộng vào mẫu P4.
 - Nhiễu E2E: chưa đo (chỉ đo nhiễu bộ answer).
 - Nhiễu Gemini: chỉ có 2 lần, cách nhau vài giờ; không phải phép đo nhiễu thuần.
 
