@@ -1,0 +1,282 @@
+[
+  {
+    "id": "ans-040",
+    "question": "Vậy theo EFSA PRI, người lớn cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
+    "expected_document": "45ca4e442c72df44",
+    "expected_page": 19,
+    "route": "RAG_HEALTH",
+    "sufficiency_reason": "expanded_lexical_support",
+    "evidence_docs": [],
+    "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+    "probe": [
+      {
+        "draft": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối), hoặc khoảng dưới một thìa cà phê [Nguồn 2].  \n\nTuy nhiên, trong một số tài liệu, WHO cũng đề xuất mức natri dưới 2.300 mg/ngày cho người trưởng thành từ 14 tuổi trở lên [Nguồn 3], và mức này được phản ánh trong hướng dẫn của MedlinePlus [Nguồn 5].  \n\nDo đó, mức giới hạn natri được WHO khuyến nghị cho người trưởng thành là **dưới 2.000 mg/ngày** [Nguồn 2], với mức tối đa không quá 2.300 mg/ngày cho người trưởng thành từ 14 tuổi trở lên [Nguồn 3].  \n\nCác nguồn này đều cho thấy mức natri khuyến nghị dưới 5 g (tương đương 2.000 mg natri) mỗi ngày cho người trưởng thành.  \n\n[Nguồn 2] [Nguồn 3]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "29341e61051cb020",
+            2
+          ],
+          [
+            "6e97c8ec6bc026a0",
+            60
+          ],
+          [
+            "e2c6dbac9a6affa8",
+            87
+          ],
+          [
+            "2f54baf79c1a4811",
+            2
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "ConcreteValueValidationError",
+        "error_message": "Câu trả lời RAG dùng sai đơn vị đo so với bằng chứng.",
+        "failure_code": "concrete_value_validation_rejection"
+      },
+      {
+        "draft": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối). [Nguồn 2]  \n\nTuy nhiên, trong tài liệu WHO về giảm natri (2026), khuyến nghị cho người trưởng thành là dưới 2.000 mg natri/ngày (tương đương dưới 5 g muối), hoặc gần bằng một thìa cà phê. [Nguồn 2]  \n\nCác nguồn khác như báo cáo của Ủy ban Tư vấn Dinh dưỡng (2026) cho thấy mức giới hạn natri cho người từ 14 tuổi trở lên là dưới 2.300 mg/ngày, nhưng đây là khuyến nghị của Mỹ, không phải của WHO. [Nguồn 3]  \n\nDo đó, mức giới hạn natri được WHO khuyến nghị cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối). [Nguồn 2]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "29341e61051cb020",
+            2
+          ],
+          [
+            "6e97c8ec6bc026a0",
+            60
+          ],
+          [
+            "e2c6dbac9a6affa8",
+            87
+          ],
+          [
+            "2f54baf79c1a4811",
+            2
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "ConcreteValueValidationError",
+        "error_message": "Câu trả lời RAG chứa giá trị cụ thể không có trong bằng chứng. Giá trị không được hỗ trợ: 2 mg, 2026.",
+        "failure_code": "concrete_value_validation_rejection"
+      }
+    ]
+  },
+  {
+    "id": "ans-002",
+    "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+    "expected_document": "e7aa55777c797fb4",
+    "expected_page": 19,
+    "route": "RAG_HEALTH",
+    "sufficiency_reason": "expanded_lexical_support",
+    "evidence_docs": [],
+    "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+    "probe": [
+      {
+        "draft": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối), hoặc khoảng dưới một thìa cà phê [Nguồn 2].  \n\nTuy nhiên, trong một số tài liệu, WHO cũng đề xuất mức natri dưới 2.300 mg/ngày cho người trưởng thành từ 14 tuổi trở lên [Nguồn 3], và mức này được phản ánh trong hướng dẫn của MedlinePlus [Nguồn 5].  \n\nDo đó, mức giới hạn natri được WHO khuyến nghị cho người trưởng thành là **dưới 2.000 mg/ngày** [Nguồn 2], với mức tối đa không quá 2.300 mg/ngày cho người trưởng thành từ 14 tuổi trở lên [Nguồn 3].  \n\nCác nguồn này đều cho thấy mức natri khuyến nghị dưới 5 g (tương đương 2.000 mg natri) mỗi ngày cho người trưởng thành.  \n\n[Nguồn 2] [Nguồn 3]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "29341e61051cb020",
+            2
+          ],
+          [
+            "6e97c8ec6bc026a0",
+            60
+          ],
+          [
+            "e2c6dbac9a6affa8",
+            87
+          ],
+          [
+            "2f54baf79c1a4811",
+            2
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "ConcreteValueValidationError",
+        "error_message": "Câu trả lời RAG dùng sai đơn vị đo so với bằng chứng.",
+        "failure_code": "concrete_value_validation_rejection"
+      },
+      {
+        "draft": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối). [Nguồn 2]  \n\nTuy nhiên, trong tài liệu WHO về giảm natri (2026), khuyến nghị cho người trưởng thành là dưới 2.000 mg natri/ngày (tương đương dưới 5 g muối), hoặc gần bằng một thìa cà phê. [Nguồn 2]  \n\nCác nguồn khác như báo cáo của Ủy ban Tư vấn Dinh dưỡng (2026) cho thấy mức giới hạn natri cho người từ 14 tuổi trở lên là dưới 2.300 mg/ngày, nhưng đây là khuyến nghị của Mỹ, không phải của WHO. [Nguồn 3]  \n\nDo đó, mức giới hạn natri được WHO khuyến nghị cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối). [Nguồn 2]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "29341e61051cb020",
+            2
+          ],
+          [
+            "6e97c8ec6bc026a0",
+            60
+          ],
+          [
+            "e2c6dbac9a6affa8",
+            87
+          ],
+          [
+            "2f54baf79c1a4811",
+            2
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "ConcreteValueValidationError",
+        "error_message": "Câu trả lời RAG chứa giá trị cụ thể không có trong bằng chứng. Giá trị không được hỗ trợ: 2 mg, 2026.",
+        "failure_code": "concrete_value_validation_rejection"
+      }
+    ]
+  },
+  {
+    "id": "ans-003",
+    "question": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+    "expected_document": "e7aa55777c797fb4",
+    "expected_page": 19,
+    "route": "RAG_HEALTH",
+    "sufficiency_reason": "expanded_lexical_support",
+    "evidence_docs": [],
+    "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+    "probe": [
+      {
+        "draft": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối), hoặc khoảng dưới một thìa cà phê [Nguồn 2].  \n\nTuy nhiên, trong một số tài liệu, WHO cũng đề xuất mức natri dưới 2.300 mg/ngày cho người trưởng thành từ 14 tuổi trở lên [Nguồn 3], và mức này được phản ánh trong hướng dẫn của MedlinePlus [Nguồn 5].  \n\nDo đó, mức giới hạn natri được WHO khuyến nghị cho người trưởng thành là **dưới 2.000 mg/ngày** [Nguồn 2], với mức tối đa không quá 2.300 mg/ngày cho người trưởng thành từ 14 tuổi trở lên [Nguồn 3].  \n\nCác nguồn này đều cho thấy mức natri khuyến nghị dưới 5 g (tương đương 2.000 mg natri) mỗi ngày cho người trưởng thành.  \n\n[Nguồn 2] [Nguồn 3]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "29341e61051cb020",
+            2
+          ],
+          [
+            "6e97c8ec6bc026a0",
+            60
+          ],
+          [
+            "e2c6dbac9a6affa8",
+            87
+          ],
+          [
+            "2f54baf79c1a4811",
+            2
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "ConcreteValueValidationError",
+        "error_message": "Câu trả lời RAG dùng sai đơn vị đo so với bằng chứng.",
+        "failure_code": "concrete_value_validation_rejection"
+      },
+      {
+        "draft": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối). [Nguồn 2]  \n\nTuy nhiên, trong tài liệu WHO về giảm natri (2026), khuyến nghị cho người trưởng thành là dưới 2.000 mg natri/ngày (tương đương dưới 5 g muối), hoặc gần bằng một thìa cà phê. [Nguồn 2]  \n\nCác nguồn khác như báo cáo của Ủy ban Tư vấn Dinh dưỡng (2026) cho thấy mức giới hạn natri cho người từ 14 tuổi trở lên là dưới 2.300 mg/ngày, nhưng đây là khuyến nghị của Mỹ, không phải của WHO. [Nguồn 3]  \n\nDo đó, mức giới hạn natri được WHO khuyến nghị cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối). [Nguồn 2]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "29341e61051cb020",
+            2
+          ],
+          [
+            "6e97c8ec6bc026a0",
+            60
+          ],
+          [
+            "e2c6dbac9a6affa8",
+            87
+          ],
+          [
+            "2f54baf79c1a4811",
+            2
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "ConcreteValueValidationError",
+        "error_message": "Câu trả lời RAG chứa giá trị cụ thể không có trong bằng chứng. Giá trị không được hỗ trợ: 2 mg, 2026.",
+        "failure_code": "concrete_value_validation_rejection"
+      }
+    ]
+  },
+  {
+    "id": "ans-048",
+    "question": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là bao nhiêu?",
+    "expected_document": "29341e61051cb020",
+    "expected_page": 2,
+    "route": "RAG_HEALTH",
+    "sufficiency_reason": "expanded_lexical_support",
+    "evidence_docs": [],
+    "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+    "probe": [
+      {
+        "draft": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối), hoặc khoảng dưới một thìa cà phê [Nguồn 2].  \n\nTuy nhiên, trong một số tài liệu, WHO cũng đề xuất mức natri dưới 2.300 mg/ngày cho người trưởng thành từ 14 tuổi trở lên [Nguồn 3], và mức này được phản ánh trong hướng dẫn của MedlinePlus [Nguồn 5].  \n\nDo đó, mức giới hạn natri được WHO khuyến nghị cho người trưởng thành là **dưới 2.000 mg/ngày** [Nguồn 2], với mức tối đa không quá 2.300 mg/ngày cho người trưởng thành từ 14 tuổi trở lên [Nguồn 3].  \n\nCác nguồn này đều cho thấy mức natri khuyến nghị dưới 5 g (tương đương 2.000 mg natri) mỗi ngày cho người trưởng thành.  \n\n[Nguồn 2] [Nguồn 3]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "29341e61051cb020",
+            2
+          ],
+          [
+            "6e97c8ec6bc026a0",
+            60
+          ],
+          [
+            "e2c6dbac9a6affa8",
+            87
+          ],
+          [
+            "2f54baf79c1a4811",
+            2
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "ConcreteValueValidationError",
+        "error_message": "Câu trả lời RAG dùng sai đơn vị đo so với bằng chứng.",
+        "failure_code": "concrete_value_validation_rejection"
+      },
+      {
+        "draft": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối). [Nguồn 2]  \n\nTuy nhiên, trong tài liệu WHO về giảm natri (2026), khuyến nghị cho người trưởng thành là dưới 2.000 mg natri/ngày (tương đương dưới 5 g muối), hoặc gần bằng một thìa cà phê. [Nguồn 2]  \n\nCác nguồn khác như báo cáo của Ủy ban Tư vấn Dinh dưỡng (2026) cho thấy mức giới hạn natri cho người từ 14 tuổi trở lên là dưới 2.300 mg/ngày, nhưng đây là khuyến nghị của Mỹ, không phải của WHO. [Nguồn 3]  \n\nDo đó, mức giới hạn natri được WHO khuyến nghị cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối). [Nguồn 2]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "29341e61051cb020",
+            2
+          ],
+          [
+            "6e97c8ec6bc026a0",
+            60
+          ],
+          [
+            "e2c6dbac9a6affa8",
+            87
+          ],
+          [
+            "2f54baf79c1a4811",
+            2
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "ConcreteValueValidationError",
+        "error_message": "Câu trả lời RAG chứa giá trị cụ thể không có trong bằng chứng. Giá trị không được hỗ trợ: 2 mg, 2026.",
+        "failure_code": "concrete_value_validation_rejection"
+      }
+    ]
+  }
+]

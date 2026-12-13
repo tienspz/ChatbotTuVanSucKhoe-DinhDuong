@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ans-040",
+    "question": "Vậy theo EFSA PRI, người lớn cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
+    "expected_document": "45ca4e442c72df44",
+    "expected_page": 19,
+    "route": "RAG_HEALTH",
+    "sufficiency_reason": "expanded_lexical_support",
+    "evidence_docs": [],
+    "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+    "probe": [
+      {
+        "draft": "Hãy hạn chế đường tự do dưới 10% tổng năng lượng [Nguồn 1].",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "552785e37025add7",
+            87
+          ],
+          [
+            "6b88f226151221cb",
+            2
+          ],
+          [
+            "2ab430dd3acd973f",
+            55
+          ],
+          [
+            "2ab430dd3acd973f",
+            139
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "CitationValidationError",
+        "error_message": "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+        "failure_code": "citation_validation_rejection"
+      },
+      {
+        "draft": "Lượng đường tự do tối đa nên chiếm không quá 10 phần trăm năng lượng tổng thể. Việc hạn chế đường tự do xuống dưới 5 phần trăm của tổng năng lượng có thể mang lại lợi ích sức khỏe thêm. [Nguồn 1] [Nguồn 3]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "552785e37025add7",
+            87
+          ],
+          [
+            "6b88f226151221cb",
+            2
+          ],
+          [
+            "2ab430dd3acd973f",
+            55
+          ],
+          [
+            "2ab430dd3acd973f",
+            139
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "CitationValidationError",
+        "error_message": "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+        "failure_code": "citation_validation_rejection"
+      }
+    ]
+  },
+  {
+    "id": "ans-002",
+    "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+    "expected_document": "e7aa55777c797fb4",
+    "expected_page": 19,
+    "route": "RAG_HEALTH",
+    "sufficiency_reason": "expanded_lexical_support",
+    "evidence_docs": [],
+    "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+    "probe": [
+      {
+        "draft": "Hãy hạn chế đường tự do dưới 10% tổng năng lượng [Nguồn 1].",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "552785e37025add7",
+            87
+          ],
+          [
+            "6b88f226151221cb",
+            2
+          ],
+          [
+            "2ab430dd3acd973f",
+            55
+          ],
+          [
+            "2ab430dd3acd973f",
+            139
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "CitationValidationError",
+        "error_message": "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+        "failure_code": "citation_validation_rejection"
+      },
+      {
+        "draft": "Lượng đường tự do tối đa nên chiếm không quá 10 phần trăm năng lượng tổng thể. Việc hạn chế đường tự do xuống dưới 5 phần trăm của tổng năng lượng có thể mang lại lợi ích sức khỏe thêm. [Nguồn 1] [Nguồn 3]",
+        "evidence": [
+          [
+            "e7aa55777c797fb4",
+            19
+          ],
+          [
+            "552785e37025add7",
+            87
+          ],
+          [
+            "6b88f226151221cb",
+            2
+          ],
+          [
+            "2ab430dd3acd973f",
+            55
+          ],
+          [
+            "2ab430dd3acd973f",
+            139
+          ]
+        ],
+        "verify": "raised",
+        "error_type": "CitationValidationError",
+        "error_message": "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+        "failure_code": "citation_validation_rejection"
+      }
+    ]
+  }
+]
