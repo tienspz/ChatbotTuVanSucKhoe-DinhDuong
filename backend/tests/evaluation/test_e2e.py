@@ -126,6 +126,75 @@ def test_rag_answer_requires_configured_provider():
     assert not result["overall_pass"]
 
 
+def test_fixed_refusal_records_selected_model_without_claiming_generation_attestation():
+    rag_question = question(
+        id="fixed-refusal",
+        expected_route="RAG_HEALTH",
+        expected_source_document="nutrition-basics",
+        expected_provenance="derived_from_official_web",
+    )
+    payload = response(
+        answer=INSUFFICIENT_EVIDENCE_MESSAGE,
+        route="RAG_HEALTH",
+        provider=None,
+        model=None,
+        sources=[],
+    )
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(
+                200,
+                json=payload,
+                headers={"X-Request-ID": "3812a519-0131-40ec-a822-a41c908f922f"},
+            )
+        )
+    ) as client:
+        result = evaluate_e2e.submit_case(
+            client,
+            "http://127.0.0.1:8000",
+            rag_question,
+            RAG_ORACLE,
+            settings(),
+            refusal_messages=(INSUFFICIENT_EVIDENCE_MESSAGE,),
+        )
+
+    assert result["requested_provider"] == "gemini"
+    assert result["requested_model"] == "gemini-3.1-flash-lite"
+    assert result["provider_model_attestation"]["selection_source"] == "explicit_request_model_id"
+    assert result["provider_model_attestation"]["response_provider"] is None
+    assert result["provider_model_attestation"]["response_model"] is None
+    assert result["provider_model_attestation"]["generation_provider_attested"] is False
+    assert result["llm_called"] is False
+    assert result["overall_pass"] is False
+
+
+def test_http_error_records_explicit_provider_and_model_selection():
+    rag_question = question(
+        id="rate-limited",
+        expected_route="RAG_HEALTH",
+        expected_source_document="nutrition-basics",
+        expected_provenance="derived_from_official_web",
+    )
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(429, json={"detail": "rate limited"})
+        )
+    ) as client:
+        result = evaluate_e2e.submit_case(
+            client,
+            "http://127.0.0.1:8000",
+            rag_question,
+            RAG_ORACLE,
+            settings(),
+        )
+
+    assert result["requested_provider"] == "gemini"
+    assert result["requested_model"] == "gemini-3.1-flash-lite"
+    assert result["provider"] is None
+    assert result["model"] is None
+    assert result["error_category"] == "provider"
+
+
 def test_exact_source_backed_extractive_rag_answer_accepts_null_provider():
     rag_question = question(
         id="extractive-salt",

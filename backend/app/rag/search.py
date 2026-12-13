@@ -7,6 +7,7 @@ translation is supplied, the English translation (Reciprocal Rank Fusion).
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -279,13 +280,14 @@ def hybrid_search(
     where: dict[str, Any] | None = None,
     persist_directory: Path = CHROMA_DIR,
     collection_name: str = COLLECTION_NAME,
+    diagnostics: dict[str, Any] | None = None,
 ) -> list[dict]:
     """Fuse dense E5 and BM25 rankings with Reciprocal Rank Fusion."""
     text = (query or "").strip()
     if len(text) < 2 or k <= 0:
         return []
     if not HYBRID_ENABLED:
-        return search(
+        results = search(
             text,
             k,
             language=language,
@@ -295,6 +297,14 @@ def hybrid_search(
             persist_directory=persist_directory,
             collection_name=collection_name,
         )
+        if diagnostics is not None:
+            diagnostics.update(
+                {
+                    "hybrid_enabled": False,
+                    "final_top_k": _diagnostic_hits(results),
+                }
+            )
+        return results
     available = collection_count(
         persist_directory=persist_directory,
         collection_name=collection_name,
@@ -396,18 +406,65 @@ def hybrid_search(
 
     fused_scores: dict[str, float] = {}
     by_id: dict[str, dict[str, Any]] = {}
+    contributions: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for branch, ranking in rankings:
         weight = float(weights.get(branch, 1.0))
         if weight <= 0:
             continue
         for position, hit in enumerate(ranking, start=1):
             chunk_id = hit["chunk_id"]
-            fused_scores[chunk_id] = fused_scores.get(chunk_id, 0.0) + weight / (
-                RRF_K + position
+            contribution = weight / (RRF_K + position)
+            fused_scores[chunk_id] = fused_scores.get(chunk_id, 0.0) + contribution
+            contributions[chunk_id].append(
+                {
+                    "branch": branch,
+                    "rank": position,
+                    "branch_score": hit.get("score"),
+                    "weight": weight,
+                    "rrf_contribution": contribution,
+                }
             )
             if chunk_id not in by_id:
                 by_id[chunk_id] = hit
     ordered = sorted(fused_scores.items(), key=lambda item: (-item[1], item[0]))
+    if diagnostics is not None:
+        diagnostics.update(
+            {
+                "hybrid_enabled": True,
+                "branches": {
+                    branch: [
+                        {
+                            "rank": rank,
+                            "chunk_id": hit["chunk_id"],
+                            "document_id": (
+                                hit.get("metadata", {}).get("document_id")
+                                or hit.get("metadata", {}).get("doc_id")
+                            ),
+                            "page_start": hit.get("metadata", {}).get("page_start"),
+                            "page_end": hit.get("metadata", {}).get("page_end"),
+                            "score": hit.get("score"),
+                        }
+                        for rank, hit in enumerate(ranking, start=1)
+                    ]
+                    for branch, ranking in rankings
+                },
+                "rrf_ranked": [
+                    {
+                        "rank": rank,
+                        "chunk_id": chunk_id,
+                        "document_id": (
+                            by_id[chunk_id].get("metadata", {}).get("document_id")
+                            or by_id[chunk_id].get("metadata", {}).get("doc_id")
+                        ),
+                        "page_start": by_id[chunk_id].get("metadata", {}).get("page_start"),
+                        "page_end": by_id[chunk_id].get("metadata", {}).get("page_end"),
+                        "rrf_score": score,
+                        "contributions": contributions[chunk_id],
+                    }
+                    for rank, (chunk_id, score) in enumerate(ordered, start=1)
+                ],
+            }
+        )
     fused = [
         (chunk_id, {**by_id[chunk_id], "score": score})
         for chunk_id, score in ordered
@@ -433,11 +490,43 @@ def hybrid_search(
             exact = _exact_phrase_results(
                 exact_phrases, where_filter, k
             )
-            return _merge_exact(exact, merged, k)
+            final = _merge_exact(exact, merged, k)
+            if diagnostics is not None:
+                diagnostics["final_top_k"] = _diagnostic_hits(final)
+            return final
         reranked = rerank(rerank_query or text, results, top_k=k)
         for hit in reranked:
             hit["metadata"]["rerank_score"] = hit["rerank_score"]
         exact = _exact_phrase_results(exact_phrases, where_filter, k)
-        return _merge_exact(exact, reranked, k)
+        final = _merge_exact(exact, reranked, k)
+        if diagnostics is not None:
+            diagnostics["final_top_k"] = _diagnostic_hits(final)
+        return final
     exact = _exact_phrase_results(exact_phrases, where_filter, k)
-    return _merge_exact(exact, results, k)
+    final = _merge_exact(exact, results, k)
+    if diagnostics is not None:
+        diagnostics["final_top_k"] = _diagnostic_hits(final)
+    return final
+
+
+def _diagnostic_hits(results: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    diagnostic_hits: list[dict[str, Any]] = []
+    for item in results:
+        metadata = item.get("metadata") or {}
+        rerank_score = item.get("rerank_score")
+        if rerank_score is None:
+            rerank_score = metadata.get("rerank_score")
+        diagnostic_hits.append(
+            {
+                "rank": item.get("rank"),
+                "chunk_id": metadata.get("chunk_id"),
+                "document_id": (
+                    metadata.get("document_id") or metadata.get("doc_id")
+                ),
+                "page_start": metadata.get("page_start"),
+                "page_end": metadata.get("page_end"),
+                "rrf_score": item.get("score"),
+                "rerank_score": rerank_score,
+            }
+        )
+    return diagnostic_hits

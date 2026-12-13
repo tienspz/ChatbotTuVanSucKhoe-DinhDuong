@@ -10,8 +10,15 @@ from collections.abc import Callable
 from app.rag.config import (
     CHROMA_DIR,
     COLLECTION_NAME,
+    EMBED_MODEL,
+    HYBRID_ENABLED,
     QUERY_EXPANSION_ENABLED,
+    QUERY_EXPANSION_WEIGHT,
     QUERY_TRANSLATION_ENABLED,
+    RERANK_ENABLED,
+    RERANKER_MODEL,
+    RERANKER_SCORE_THRESHOLD,
+    RRF_K,
 )
 from app.rag.search import hybrid_search as rag_hybrid_search
 from app.rag.search import search as rag_search
@@ -25,6 +32,7 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_core.tools import tool
 from pydantic import Field
 
+from app.services.advisor.errors import AdvisorRateLimitError
 from app.services.vector_store.errors import VectorStoreError
 from app.services.vector_store.models import VectorSearchResult
 
@@ -39,6 +47,7 @@ class RagKnowledgeSearchService:
         persist_directory: Path = CHROMA_DIR,
         collection_name: str = COLLECTION_NAME,
         translator: Callable[[str], str] | None = None,
+        diagnostics_enabled: bool = False,
     ) -> None:
         if default_top_k <= 0:
             raise ValueError("default_top_k must be greater than zero")
@@ -47,6 +56,12 @@ class RagKnowledgeSearchService:
         self._collection_name = collection_name
         self._translator = translator
         self._translation_cache: dict[str, str | None] = {}
+        self._translation_errors: dict[str, str | None] = {}
+        self._translation_rate_limits: dict[str, bool] = {}
+        self._diagnostics_enabled = diagnostics_enabled
+        self.last_diagnostics: dict[str, Any] | None = None
+        self.last_translation_error_type: str | None = None
+        self.last_translation_rate_limited = False
 
     def search(
         self,
@@ -66,6 +81,7 @@ class RagKnowledgeSearchService:
         ) == 0:
             raise VectorStoreError("The new Chroma collection is empty")
         try:
+            self.last_diagnostics = None
             translated = self.translate_query(query)
             extras = (
                 expand_retrieval_queries(query)[1:]
@@ -77,6 +93,33 @@ class RagKnowledgeSearchService:
                 if QUERY_EXPANSION_ENABLED
                 else ()
             )
+            diagnostics: dict[str, Any] | None = None
+            if self._diagnostics_enabled:
+                diagnostics = {
+                    "query": query,
+                    "translated_query": translated,
+                    "translation_error_type": self.last_translation_error_type,
+                    "translation_rate_limited": self.last_translation_rate_limited,
+                    "expansion_queries": list(extras),
+                    "exact_phrases": list(
+                        exact_match_phrases(query)
+                        if QUERY_EXPANSION_ENABLED
+                        else ()
+                    ),
+                    "configuration": {
+                        "query_translation_enabled": QUERY_TRANSLATION_ENABLED,
+                        "translator_available": self._translator is not None,
+                        "query_expansion_enabled": QUERY_EXPANSION_ENABLED,
+                        "query_expansion_weight": QUERY_EXPANSION_WEIGHT,
+                        "hybrid_enabled": HYBRID_ENABLED,
+                        "reranker_enabled": RERANK_ENABLED,
+                        "reranker_model": RERANKER_MODEL,
+                        "reranker_score_threshold": RERANKER_SCORE_THRESHOLD,
+                        "embedding_model": EMBED_MODEL,
+                        "collection_name": self._collection_name,
+                        "rrf_k": RRF_K,
+                    },
+                }
             if translated:
                 hits = rag_hybrid_search(
                     query,
@@ -90,6 +133,7 @@ class RagKnowledgeSearchService:
                     where=where,
                     persist_directory=self._persist_directory,
                     collection_name=self._collection_name,
+                    **({"diagnostics": diagnostics} if diagnostics is not None else {}),
                 )
             else:
                 hits = rag_hybrid_search(
@@ -103,7 +147,10 @@ class RagKnowledgeSearchService:
                     where=where,
                     persist_directory=self._persist_directory,
                     collection_name=self._collection_name,
+                    **({"diagnostics": diagnostics} if diagnostics is not None else {}),
                 )
+            if diagnostics is not None:
+                self.last_diagnostics = diagnostics
         except Exception as exc:
             raise VectorStoreError(
                 f"New knowledge-base search failed: {type(exc).__name__}"
@@ -116,21 +163,36 @@ class RagKnowledgeSearchService:
         Translation failures never break retrieval: the dense branch still runs
         and the caller simply loses the keyword boost.
         """
+        self.last_translation_error_type = None
+        self.last_translation_rate_limited = False
         if not QUERY_TRANSLATION_ENABLED or self._translator is None:
             return None
         key = query.strip()
         if not key:
             return None
         if key in self._translation_cache:
+            self.last_translation_error_type = self._translation_errors.get(key)
+            self.last_translation_rate_limited = self._translation_rate_limits.get(
+                key, False
+            )
             return self._translation_cache[key]
         try:
             translated = self._translator(key)
-        except Exception:
+        except Exception as exc:
             translated = None
+            self.last_translation_error_type = type(exc).__name__
+            self.last_translation_rate_limited = (
+                isinstance(exc, AdvisorRateLimitError)
+                or getattr(exc, "status_code", None) == 429
+                or getattr(exc, "code", None) == 429
+                or "429" in str(exc)
+            )
         translated = (translated or "").strip() or None
         if translated and translated.casefold() == key.casefold():
             translated = None
         self._translation_cache[key] = translated
+        self._translation_errors[key] = self.last_translation_error_type
+        self._translation_rate_limits[key] = self.last_translation_rate_limited
         return translated
 
     @staticmethod

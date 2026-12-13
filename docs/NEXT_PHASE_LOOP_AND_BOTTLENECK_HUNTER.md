@@ -1,5 +1,40 @@
 # Kế hoạch Đóng mốc Tuần 14 (Rework Loop & Bottleneck Hunter)
 
+## Định nghĩa nhãn `evidence_sufficiency`
+
+Trong kết quả `evaluate_answers.py`, `failure_causes` là phân loại sau khi
+advisor đã trả lời; nhãn **không phải log xác nhận cổng runtime sufficiency đã
+chặn**. Evaluator gắn `evidence_sufficiency` khi câu answerable bị từ chối ở
+đúng route kỳ vọng, hoặc khi câu unanswerable không bị từ chối ở đúng route kỳ
+vọng. Muốn kết luận cổng runtime nào chặn, phải đọc `sufficiency_reason` của
+advisor (`insufficient_evidence_support`, `below_reranker_threshold`, v.v.) từ
+trace chẩn đoán; không suy ra điều đó chỉ từ nhãn evaluator.
+
+## Quy ước telemetry P3
+
+- `diagnose_case.py --retrieval-only` chạy retrieval/sufficiency không gọi
+  answer generator; `--output` lưu checkpoint nguyên tử, `--resume` chỉ chấp nhận
+  đúng dataset hash/provider/model/run mode, bỏ qua ca đã đo thành công và thử
+  lại ca chưa đo thành công (`CHUA DO` hoặc `ERROR`).
+  HTTP 429 khi dịch được ghi cờ riêng, không được tính là phép đo đầy đủ.
+- `retrieval.branches` lưu rank/score theo nhánh dense/BM25; `rrf_ranked` lưu
+  RRF score và thành phần đóng góp; `final_top_k` lưu doc/page, RRF score và
+  rerank score sau hợp nhất. Trace còn lưu truy vấn đã rewrite, bản dịch,
+  expansion thực tế, embedding, collection và cờ cấu hình.
+- `sufficiency` lưu lý do runtime, `EvidenceItem.relevance_score` được so với
+  `MIN_SEMANTIC_SUPPORT_SCORE` (0.72), rerank score và ngưỡng nếu được bật.
+  Relevance thường là RRF nhưng exact-phrase hits được gán score `1.0` và
+  `rerank_score=10.0` (điểm ưu tiên cố định, không phải điểm cross-encoder);
+  kiểm tra reason để biết nhánh semantic có thực sự được xét hay không.
+  `RERANKER_SCORE_THRESHOLD = null` nghĩa là cổng reranker threshold không áp
+  dụng; không có nghĩa reranker bị tắt.
+- `provider_model_attestation` của E2E tách provider/model được chọn trong
+  `model_id` request khỏi provider/model trả về bởi generation. Từ chối cố định
+  lưu lựa chọn request, nhưng actual generation provider/model vẫn null và
+  không được tính là đã attested.
+- Chế độ trace là opt-in; regression tests so sánh nguyên kết quả retrieval khi
+  bật/tắt trace để bảo đảm không đổi ranking hoặc đầu ra.
+
 ## Bổ sung xác nhận P1 và chẩn đoán P2 — 2026-12-13
 
 - Môi trường đo: Python 3.12.13; Ollama 0.40.21 / `qwen3:4b-instruct`; Gemini `gemini-3.5-flash-lite`. TASKS trước đây ghi Gemini 3.1; đã đồng bộ tài liệu, không đổi runtime model.
@@ -9,6 +44,16 @@
 - `diagnose_case.py` chạy đủ 22 ca Qwen. Trong lần tái hiện P2, 21 ca vượt sufficiency bằng hỗ trợ từ vựng/ngữ nghĩa; `ans-025` vẫn bị `insufficient_evidence_support` dù trang gold có trong top-5. Đây là tái hiện hiện tại, không thay thế kết quả P1. Gemini bị HTTP 429 ngay ca đầu; per-case diagnostic Gemini **CHƯA ĐO**.
 - Đo lại riêng `e2e-019`, `e2e-025`, `e2e-027` lưu tại `artifacts/eval_results/task17_e2e_gemini_retry3_p2.json`: `e2e-019` vẫn 429 sau 2 retry/120 giây; `e2e-025` và `e2e-027` HTTP 200 nhưng đều false refusal; chỉ `e2e-027` attested provider/model. Không gộp vào artifact 30 ca P1.
 - Gold review đề xuất 40 answer + 30 E2E nằm ở `gold_review.md`; chưa sửa `eval/`. Đề xuất loại/sửa chỉ được áp dụng sau khi người dùng duyệt.
+
+## Checkpoint P3 telemetry — 2026-12-13
+
+- Không có lựa chọn duyệt gold cụ thể; answer/E2E/retrieval datasets vẫn là gold v1. Không tạo gold-v2 KPI hoặc sửa bất kỳ file nào trong `eval/`.
+- Qwen trace đo đủ 19/19 ca Gemini-miss/Qwen-hit. `expanded_lexical_support` cho qua 19/19; semantic threshold 0.72 được xét 0/19 và `RERANKER_SCORE_THRESHOLD=null` vô hiệu hóa riêng cổng reranker threshold.
+- Gemini trace chạy tuần tự; sau pause/retry 60 giây, chỉ 6/19 ca có bản dịch và retrieval đầy đủ; 13/19 giữ `CHUA DO` vì `AdvisorRateLimitError`/HTTP 429. Trên 6 ca đủ đo, semantic threshold được xét 0/6 và cả 6 qua lexical support.
+- Cấu hình embedding/collection và retrieval flags khớp giữa hai trace; provider/model dịch khác theo pin. Các 429 không phải bằng chứng rằng embedding hoặc ranking bị cấu hình sai.
+- Phân loại có bằng chứng hiện tại: 3 ca P1 miss không tái hiện trong Gemini P3 (`ret-004`, `ret-005`, `ret-006`); 3 ca có mismatch gold trực tiếp (`ret-017`, `ret-020`, `ret-029`); 13 ca còn lại chưa gán nguyên nhân vì translation quota. Chi tiết từng ca ở `artifacts/eval_results/report_p3.md`; đề xuất rà gold ở `retrieval_gold_review.md`.
+- Thay đổi telemetry không can thiệp ranking/answer; regression tests so kết quả retrieval bật/tắt diagnostics. Lỗi instrumentation phân loại typed `AdvisorRateLimitError` thành `ERROR` đã được sửa và tái hiện bằng test trước/sau.
+- Lát đề xuất duy nhất cho P4: tách query translator dùng chung, được pin độc lập với provider sinh đáp án; chỉ thử trên `eval/retrieval_questions_dev.json` trước khi dùng retrieval eval làm holdout. Chưa thực hiện.
 
 ## Checkpoint 2026-12-12 sau TASK-016/TASK-017 implementation
 

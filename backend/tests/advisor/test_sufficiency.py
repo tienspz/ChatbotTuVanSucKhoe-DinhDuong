@@ -1,5 +1,8 @@
+import pytest
+
 from app.services.advisor.models import EvidenceItem, EvidenceType
 from app.services.advisor.sufficiency import BaselineEvidenceSufficiencyPolicy
+from scripts.eval.diagnose_case import _is_rate_limited, _sufficiency_trace
 
 
 def _evidence(text: str, score: float | None = None) -> tuple[EvidenceItem, ...]:
@@ -88,3 +91,28 @@ def test_end_stage_kidney_question_requires_evidence_for_requested_stage() -> No
 
     assert not decision.sufficient
     assert decision.reason == "unsupported_specificity:giai doan cuoi"
+
+
+def test_diagnostic_reports_exact_semantic_score_comparison() -> None:
+    trace = _sufficiency_trace(
+        "Nhu cầu dinh dưỡng là gì?",
+        _evidence("Nutrition requirements differ by age.", 0.73),
+        translated_question=None,
+        reason="high_semantic_support",
+    )
+
+    assert trace["decision_branch"] == "relevance_score_threshold_pass"
+    assert trace["semantic_threshold"] == 0.72
+    assert trace["relevance_scores_compared"] == [0.73]
+    assert trace["semantic_scores_at_or_above_threshold"] == [0.73]
+    assert trace["semantic_score_comparison_reached"] is True
+    assert trace["semantic_score_pass"] is True
+    assert trace["reranker_gate_enabled"] is False
+
+
+@pytest.mark.parametrize(
+    ("exception", "expected"),
+    [(RuntimeError("provider returned HTTP 429"), True), (RuntimeError("timeout"), False)],
+)
+def test_diagnostic_marks_rate_limit_cases_for_resume(exception, expected) -> None:
+    assert _is_rate_limited(exception) is expected

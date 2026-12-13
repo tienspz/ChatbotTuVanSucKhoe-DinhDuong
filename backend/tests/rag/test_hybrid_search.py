@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from app.rag import search as search_module
@@ -36,6 +38,7 @@ CHUNKS = [
         "page_end": 1,
     },
 ]
+ORIGINAL_DENSE_HITS = search_module._dense_hits
 
 
 def _hit(chunk, score=0.5):
@@ -101,6 +104,35 @@ def test_hybrid_search_fuses_dense_and_bm25_with_rrf():
     assert all("metadata" in item and "citation" in item for item in results)
 
 
+def test_optional_diagnostics_preserve_retrieval_results_and_record_branch_scores():
+    query = "salt intake 5 g/day"
+    expected = search_module.hybrid_search(query, k=3)
+    diagnostics = {}
+
+    observed = search_module.hybrid_search(query, k=3, diagnostics=diagnostics)
+
+    assert observed == expected
+    assert set(diagnostics["branches"]) == {"dense_vi", "bm25_vi"}
+    assert diagnostics["branches"]["dense_vi"][0]["rank"] == 1
+    assert diagnostics["rrf_ranked"][0]["rrf_score"] > 0
+    assert diagnostics["rrf_ranked"][0]["contributions"]
+    assert diagnostics["final_top_k"] == [
+        {
+            "rank": item["rank"],
+            "chunk_id": item["metadata"]["chunk_id"],
+            "document_id": (
+                item["metadata"].get("document_id")
+                or item["metadata"].get("doc_id")
+            ),
+            "page_start": item["metadata"]["page_start"],
+            "page_end": item["metadata"]["page_end"],
+            "rrf_score": item["score"],
+            "rerank_score": None,
+        }
+        for item in observed
+    ]
+
+
 def test_hybrid_search_uses_translated_query_for_english_corpus():
     results = search_module.hybrid_search(
         "hạn chế muối bao nhiêu mỗi ngày", k=3, translated_query="salt intake limit per day"
@@ -118,3 +150,69 @@ def test_hybrid_search_degrades_to_dense_when_bm25_is_empty(monkeypatch):
     results = search_module.hybrid_search("lọc máu chu kỳ", k=2)
 
     assert results
+
+
+def test_dense_search_returns_results_without_telemetry(monkeypatch):
+    class FakeCollection:
+        def query(self, **kwargs):
+            assert kwargs["n_results"] == 1
+            return {
+                "ids": [["chunk-a"]],
+                "documents": [["salt guidance"]],
+                "metadatas": [[
+                    {
+                        "chunk_id": "chunk-a",
+                        "doc_id": "doc-a",
+                        "page_start": 3,
+                        "page_end": 3,
+                        "language": "en",
+                    }
+                ]],
+                "distances": [[0.25]],
+            }
+
+    monkeypatch.setattr(
+        search_module, "get_chroma_collection", lambda **_: FakeCollection()
+    )
+    monkeypatch.setattr(search_module, "encode_query", lambda _: [0.1, 0.2])
+    monkeypatch.setattr(search_module, "_dense_hits", ORIGINAL_DENSE_HITS)
+
+    results = search_module.search(
+        "salt guidance",
+        k=1,
+        persist_directory=Path("test-db"),
+        collection_name="test-collection",
+    )
+
+    assert len(results) == 1
+    assert results[0]["text"] == "salt guidance"
+    assert results[0]["score"] == 0.75
+    assert results[0]["metadata"]["chunk_id"] == "chunk-a"
+
+
+def test_dense_only_hybrid_path_returns_same_results_with_diagnostics(monkeypatch):
+    expected = [
+        {
+            "rank": 1,
+            "score": 0.75,
+            "text": "salt guidance",
+            "citation": "Salt guidance (en), tr. 3-3",
+            "metadata": {
+                "chunk_id": "chunk-a",
+                "doc_id": "doc-a",
+                "page_start": 3,
+                "page_end": 3,
+            },
+        }
+    ]
+    monkeypatch.setattr(search_module, "HYBRID_ENABLED", False)
+    monkeypatch.setattr(search_module, "search", lambda *_args, **_kwargs: expected)
+    diagnostics = {}
+
+    results = search_module.hybrid_search(
+        "salt guidance", k=1, diagnostics=diagnostics
+    )
+
+    assert results == expected
+    assert diagnostics["hybrid_enabled"] is False
+    assert diagnostics["final_top_k"][0]["chunk_id"] == "chunk-a"

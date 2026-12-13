@@ -149,6 +149,11 @@ def submit_case(client: httpx.Client, origin: str, question: Any,
                 oracle: list[dict[str, Any]], settings: Settings,
                 refusal_messages: tuple[str, ...] = (),
                 retries: int = 0, retry_base_seconds: float = 20.0) -> dict[str, Any]:
+    requested_model_id = default_model_id(settings)
+    requested_provider, separator, requested_model = requested_model_id.partition(":")
+    if not separator:
+        requested_provider = settings.llm_provider
+        requested_model = requested_model_id
     result = {
         "retry_count": 0, "retry_wait_ms": 0.0,
         **question.model_dump(mode="json"), "http_status": None, "request_id": None,
@@ -166,7 +171,9 @@ def submit_case(client: httpx.Client, origin: str, question: Any,
         "unsupported_concrete_values": [], "hallucinated": False,
         "cleanliness_violations": [], "llm_called": False,
         "history_turns_sent": 0,
-        "requested_model_id": default_model_id(settings),
+        "requested_model_id": requested_model_id,
+        "requested_provider": requested_provider,
+        "requested_model": requested_model,
     }
     started = time.perf_counter()
 
@@ -231,6 +238,15 @@ def submit_case(client: httpx.Client, origin: str, question: Any,
                       provider=parsed.provider, model=parsed.model,
                       provider_attested=parsed.provider is not None,
                       model_attested=bool(parsed.model),
+                      provider_model_attestation={
+                          "selection_source": "explicit_request_model_id",
+                          "requested_provider": requested_provider,
+                          "requested_model": requested_model,
+                          "response_provider": parsed.provider,
+                          "response_model": parsed.model,
+                          "generation_provider_attested": parsed.provider is not None,
+                          "generation_model_attested": bool(parsed.model),
+                      },
                       response_time_ms=parsed.response_time_ms)
         # Header is part of the formal API boundary, even if answer checks pass.
         if result["request_id"] is None:
