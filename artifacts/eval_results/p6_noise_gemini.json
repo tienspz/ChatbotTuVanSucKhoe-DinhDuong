@@ -1,0 +1,79 @@
+{
+  "runs": [
+    "answer_gemini_gold_v2_p4_baseline.json",
+    "p6_answer_gemini_run1.json"
+  ],
+  "cases": 33,
+  "per_run": {
+    "answer_gemini_gold_v2_p4_baseline.json": {
+      "measured": 33,
+      "unmeasured": 0,
+      "correct": 22,
+      "refusal_accuracy": 0.6666666666666666,
+      "false_refusal": [
+        "ans-001",
+        "ans-005",
+        "ans-009",
+        "ans-010",
+        "ans-014",
+        "ans-017",
+        "ans-018",
+        "ans-019",
+        "ans-027",
+        "ans-036",
+        "ans-063"
+      ],
+      "false_answer": []
+    },
+    "p6_answer_gemini_run1.json": {
+      "measured": 33,
+      "unmeasured": 0,
+      "correct": 24,
+      "refusal_accuracy": 0.7272727272727273,
+      "false_refusal": [
+        "ans-005",
+        "ans-010",
+        "ans-014",
+        "ans-017",
+        "ans-018",
+        "ans-019",
+        "ans-027",
+        "ans-039",
+        "ans-063"
+      ],
+      "false_answer": []
+    }
+  },
+  "unstable": {
+    "ans-001": {
+      "answer_gemini_gold_v2_p4_baseline.json": "FALSE_REFUSAL",
+      "p6_answer_gemini_run1.json": "TRUE_ANSWER"
+    },
+    "ans-009": {
+      "answer_gemini_gold_v2_p4_baseline.json": "FALSE_REFUSAL",
+      "p6_answer_gemini_run1.json": "TRUE_ANSWER"
+    },
+    "ans-036": {
+      "answer_gemini_gold_v2_p4_baseline.json": "FALSE_REFUSAL",
+      "p6_answer_gemini_run1.json": "TRUE_ANSWER"
+    },
+    "ans-039": {
+      "answer_gemini_gold_v2_p4_baseline.json": "TRUE_ANSWER",
+      "p6_answer_gemini_run1.json": "FALSE_REFUSAL"
+    }
+  },
+  "accuracy_range": {
+    "min": 0.6666666666666666,
+    "max": 0.7272727272727273
+  },
+  "unstable_count": 4,
+  "unstable_in_dev": [
+    "ans-009",
+    "ans-036",
+    "ans-039"
+  ],
+  "unstable_in_test": [
+    "ans-001"
+  ],
+  "false_answer_any_run": []
+}

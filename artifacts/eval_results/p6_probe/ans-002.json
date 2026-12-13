@@ -1,0 +1,186 @@
+{
+  "id": "ans-002",
+  "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+  "history": [],
+  "expected_document": "e7aa55777c797fb4",
+  "expected_page": 19,
+  "retrieval_query": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+  "retrieved_evidence": [
+    {
+      "document_id": "e7aa55777c797fb4",
+      "page": 19,
+      "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+    },
+    {
+      "document_id": "552785e37025add7",
+      "page": 87,
+      "head": "of age the composition of dietary fat should aim at reducing the risk of NRCD: saturated fatty acid intake should not exceed 8% total energy, trans fatty acids "
+    },
+    {
+      "document_id": "6b88f226151221cb",
+      "page": 2,
+      "head": "fibre as found in foods, with lesser amounts for children under 10: at least 15 or 21 grams for children 2–5 or 6–9 years of age, respectively.  Sugars The cons"
+    },
+    {
+      "document_id": "2ab430dd3acd973f",
+      "page": 55,
+      "head": "2,000 calories per day (based on age, sex, and physical activity level) has less than 7 percent of calories available for added sugars. Individuals who need 2,8"
+    },
+    {
+      "document_id": "6e97c8ec6bc026a0",
+      "page": 33,
+      "head": "of about 22 teaspoons per day, or approximately 14% of total food energy.104 This modest decline in added sugars since 1999 has been accompanied by a correspond"
+    }
+  ],
+  "route": "RAG_HEALTH",
+  "sufficiency_reason": "expanded_lexical_support",
+  "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+  "attempts": [
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [
+          "10%"
+        ],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [
+          [
+            "10",
+            "%"
+          ]
+        ],
+        "matching_evidence_pairs": [
+          [
+            "10",
+            "%"
+          ]
+        ]
+      },
+      "draft": "Hãy hạn chế đường tự do dưới 10% tổng năng lượng [Nguồn 1].",
+      "question_passed_to_verify": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "552785e37025add7",
+          87
+        ],
+        [
+          "6b88f226151221cb",
+          2
+        ],
+        [
+          "2ab430dd3acd973f",
+          55
+        ],
+        [
+          "2ab430dd3acd973f",
+          139
+        ]
+      ],
+      "evidence_matches_retrieval": false,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "552785e37025add7",
+          "page": 87,
+          "head": "of age the composition of dietary fat should aim at reducing the risk of NRCD: saturated fatty acid intake should not exceed 8% total energy, trans fatty acids "
+        },
+        {
+          "document_id": "6b88f226151221cb",
+          "page": 2,
+          "head": "fibre as found in foods, with lesser amounts for children under 10: at least 15 or 21 grams for children 2–5 or 6–9 years of age, respectively.  Sugars The cons"
+        },
+        {
+          "document_id": "2ab430dd3acd973f",
+          "page": 55,
+          "head": "2,000 calories per day (based on age, sex, and physical activity level) has less than 7 percent of calories available for added sugars. Individuals who need 2,8"
+        },
+        {
+          "document_id": "2ab430dd3acd973f",
+          "page": 139,
+          "head": "Sodium Added Sugars Limit: 10% of total energy Saturated Fat Limit: 10% of total energy Sodium Limit: 2,300 mg Females Females Females Males 54% 58%  Males 80% "
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+      "failure_code": "citation_validation_rejection"
+    },
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [
+          "10"
+        ],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [],
+        "matching_evidence_pairs": []
+      },
+      "draft": "Lượng đường tự do tối đa nên chiếm không quá 10 phần trăm năng lượng tổng thể. Việc hạn chế đường tự do xuống dưới 5 phần trăm của tổng năng lượng có thể mang lại lợi ích sức khỏe thêm. [Nguồn 1] [Nguồn 3]",
+      "question_passed_to_verify": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "552785e37025add7",
+          87
+        ],
+        [
+          "6b88f226151221cb",
+          2
+        ],
+        [
+          "2ab430dd3acd973f",
+          55
+        ],
+        [
+          "2ab430dd3acd973f",
+          139
+        ]
+      ],
+      "evidence_matches_retrieval": false,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "552785e37025add7",
+          "page": 87,
+          "head": "of age the composition of dietary fat should aim at reducing the risk of NRCD: saturated fatty acid intake should not exceed 8% total energy, trans fatty acids "
+        },
+        {
+          "document_id": "6b88f226151221cb",
+          "page": 2,
+          "head": "fibre as found in foods, with lesser amounts for children under 10: at least 15 or 21 grams for children 2–5 or 6–9 years of age, respectively.  Sugars The cons"
+        },
+        {
+          "document_id": "2ab430dd3acd973f",
+          "page": 55,
+          "head": "2,000 calories per day (based on age, sex, and physical activity level) has less than 7 percent of calories available for added sugars. Individuals who need 2,8"
+        },
+        {
+          "document_id": "2ab430dd3acd973f",
+          "page": 139,
+          "head": "Sodium Added Sugars Limit: 10% of total energy Saturated Fat Limit: 10% of total energy Sodium Limit: 2,300 mg Females Females Females Males 54% 58%  Males 80% "
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn.",
+      "failure_code": "citation_validation_rejection"
+    }
+  ]
+}

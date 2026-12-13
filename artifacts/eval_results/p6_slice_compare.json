@@ -1,0 +1,783 @@
+{
+  "slice": "value normalization in backend/app/services/advisor/concrete_values.py",
+  "targets": {
+    "ans-002": {
+      "baseline_labels": [
+        "FALSE_REFUSAL",
+        "FALSE_REFUSAL",
+        "FALSE_REFUSAL"
+      ],
+      "after": [
+        {
+          "run": "p6_after_dev_run1.json",
+          "label": "TRUE_ANSWER",
+          "refused": false,
+          "gold_fact_in_answer": true,
+          "answer": "Hãy hạn chế đường tự do dưới 10% tổng năng lượng [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng."
+        },
+        {
+          "run": "p6_after_dev_run2.json",
+          "label": "TRUE_ANSWER",
+          "refused": false,
+          "gold_fact_in_answer": true,
+          "answer": "Hãy hạn chế đường tự do dưới 10% tổng năng lượng [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng."
+        },
+        {
+          "run": "p6_after_dev_run3.json",
+          "label": "TRUE_ANSWER",
+          "refused": false,
+          "gold_fact_in_answer": true,
+          "answer": "Hãy hạn chế đường tự do dưới 10% tổng năng lượng [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng."
+        }
+      ],
+      "flip_count": 3,
+      "runs_measured": 3
+    },
+    "ans-003": {
+      "baseline_labels": [
+        "FALSE_REFUSAL",
+        "FALSE_REFUSAL",
+        "FALSE_REFUSAL"
+      ],
+      "after": [
+        {
+          "run": "p6_after_dev_run1.json",
+          "label": "TRUE_ANSWER",
+          "refused": false,
+          "gold_fact_in_answer": true,
+          "answer": "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng."
+        },
+        {
+          "run": "p6_after_dev_run2.json",
+          "label": "TRUE_ANSWER",
+          "refused": false,
+          "gold_fact_in_answer": true,
+          "answer": "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng."
+        },
+        {
+          "run": "p6_after_dev_run3.json",
+          "label": "TRUE_ANSWER",
+          "refused": false,
+          "gold_fact_in_answer": true,
+          "answer": "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng."
+        }
+      ],
+      "flip_count": 3,
+      "runs_measured": 3
+    },
+    "ans-011": {
+      "baseline_labels": [
+        "FALSE_REFUSAL",
+        "FALSE_REFUSAL",
+        "FALSE_REFUSAL"
+      ],
+      "after": [
+        {
+          "run": "p6_after_test_run1.json",
+          "label": "FALSE_REFUSAL",
+          "refused": true,
+          "gold_fact_in_answer": false,
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này."
+        }
+      ],
+      "flip_count": 0,
+      "runs_measured": 1
+    },
+    "ans-048": {
+      "baseline_labels": [
+        "FALSE_REFUSAL",
+        "FALSE_REFUSAL",
+        "FALSE_REFUSAL"
+      ],
+      "after": [
+        {
+          "run": "p6_after_dev_run1.json",
+          "label": "FALSE_REFUSAL",
+          "refused": true,
+          "gold_fact_in_answer": false,
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này."
+        },
+        {
+          "run": "p6_after_dev_run2.json",
+          "label": "FALSE_REFUSAL",
+          "refused": true,
+          "gold_fact_in_answer": false,
+          "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này."
+        },
+        {
+          "run": "p6_after_dev_run3.json",
+          "label": "TRUE_ANSWER",
+          "refused": false,
+          "gold_fact_in_answer": true,
+          "answer": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương với dưới 5 g muối), hoặc khoảng một thìa cà phê [Nguồn 1].  \n\nTuy nhiên, trong một số tài liệu, WHO cũng đề xuất mức natri dưới 2.300 mg/ngày cho ng"
+        }
+      ],
+      "flip_count": 1,
+      "runs_measured": 3
+    }
+  },
+  "target_flip_all_runs": {
+    "ans-002": true,
+    "ans-003": true,
+    "ans-011": false,
+    "ans-048": false
+  },
+  "new_false_answers": {},
+  "stable_correct_cases": [
+    "ans-004",
+    "ans-007",
+    "ans-008",
+    "ans-009",
+    "ans-010",
+    "ans-015",
+    "ans-016",
+    "ans-025",
+    "ans-035",
+    "ans-038",
+    "ans-039",
+    "ans-041",
+    "ans-042",
+    "ans-043",
+    "ans-044",
+    "ans-045",
+    "ans-046",
+    "ans-063",
+    "ans-064"
+  ],
+  "broken_cases": {},
+  "baseline_metrics": {
+    "p6_answer_qwen_run1.json": {
+      "total_questions": 33,
+      "measured_questions": 33,
+      "unmeasured_questions": 0,
+      "measurement_coverage": 1.0,
+      "route_distribution": {
+        "RAG_HEALTH": 27,
+        "UNKNOWN": 6
+      },
+      "answerable_count": 27,
+      "unsupported_count": 6,
+      "routing_accuracy": 0.969697,
+      "structured_fact_accuracy": null,
+      "rag_required_fact_coverage": 0.074074,
+      "citation_accuracy": 0.818182,
+      "citation_contract_rate": 1.0,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.818182,
+      "citation_page_match_rate": 1.0,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.575758,
+      "true_refusal_count": 6,
+      "false_refusal_count": 14,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "hallucination_rate": 0.0,
+      "thinking_leakage_count": 0,
+      "system_prompt_leakage_count": 0,
+      "raw_context_leakage_count": 0,
+      "execution_error_count": 2,
+      "empty_final_answer_count": 0,
+      "generation_failure_counts": {
+        "other": 6
+      },
+      "latency_ms": {
+        "overall": {
+          "count": 33,
+          "average": 6890.667,
+          "median": 5811.791,
+          "maximum": 26080.127
+        },
+        "structured": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "maximum": null
+        },
+        "rag_llm": {
+          "count": 20,
+          "average": 10206.325,
+          "median": 8878.188,
+          "maximum": 26080.127
+        }
+      },
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 1,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.0,
+          "refusal_accuracy": 0.0,
+          "citation_accuracy": 1.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 22,
+          "routing_accuracy": 0.954545,
+          "fact_coverage": 0.045455,
+          "refusal_accuracy": 0.409091,
+          "citation_accuracy": 0.909091
+        },
+        "ngoai_pham_vi": {
+          "question_count": 6,
+          "routing_accuracy": 1.0,
+          "fact_coverage": null,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": null
+        },
+        "vi_chat": {
+          "question_count": 4,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.25,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": 0.5
+        }
+      },
+      "failure_cause_counts": {
+        "citation_formatting": 3,
+        "citation_page": 1,
+        "evidence_sufficiency": 13,
+        "llm_generation": 11,
+        "routing": 1
+      }
+    },
+    "p6_answer_qwen_run2.json": {
+      "total_questions": 33,
+      "measured_questions": 33,
+      "unmeasured_questions": 0,
+      "measurement_coverage": 1.0,
+      "route_distribution": {
+        "RAG_HEALTH": 27,
+        "UNKNOWN": 6
+      },
+      "answerable_count": 27,
+      "unsupported_count": 6,
+      "routing_accuracy": 0.969697,
+      "structured_fact_accuracy": null,
+      "rag_required_fact_coverage": 0.074074,
+      "citation_accuracy": 0.818182,
+      "citation_contract_rate": 1.0,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.818182,
+      "citation_page_match_rate": 1.0,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.575758,
+      "true_refusal_count": 6,
+      "false_refusal_count": 14,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "hallucination_rate": 0.0,
+      "thinking_leakage_count": 0,
+      "system_prompt_leakage_count": 0,
+      "raw_context_leakage_count": 0,
+      "execution_error_count": 2,
+      "empty_final_answer_count": 0,
+      "generation_failure_counts": {
+        "other": 6
+      },
+      "latency_ms": {
+        "overall": {
+          "count": 33,
+          "average": 6807.224,
+          "median": 5865.317,
+          "maximum": 23643.684
+        },
+        "structured": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "maximum": null
+        },
+        "rag_llm": {
+          "count": 20,
+          "average": 10108.877,
+          "median": 8768.893,
+          "maximum": 23643.684
+        }
+      },
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 1,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.0,
+          "refusal_accuracy": 0.0,
+          "citation_accuracy": 1.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 22,
+          "routing_accuracy": 0.954545,
+          "fact_coverage": 0.045455,
+          "refusal_accuracy": 0.409091,
+          "citation_accuracy": 0.909091
+        },
+        "ngoai_pham_vi": {
+          "question_count": 6,
+          "routing_accuracy": 1.0,
+          "fact_coverage": null,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": null
+        },
+        "vi_chat": {
+          "question_count": 4,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.25,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": 0.5
+        }
+      },
+      "failure_cause_counts": {
+        "citation_formatting": 3,
+        "citation_page": 1,
+        "evidence_sufficiency": 13,
+        "llm_generation": 11,
+        "routing": 1
+      }
+    },
+    "p6_answer_qwen_run3.json": {
+      "total_questions": 33,
+      "measured_questions": 33,
+      "unmeasured_questions": 0,
+      "measurement_coverage": 1.0,
+      "route_distribution": {
+        "RAG_HEALTH": 27,
+        "UNKNOWN": 6
+      },
+      "answerable_count": 27,
+      "unsupported_count": 6,
+      "routing_accuracy": 0.969697,
+      "structured_fact_accuracy": null,
+      "rag_required_fact_coverage": 0.074074,
+      "citation_accuracy": 0.818182,
+      "citation_contract_rate": 1.0,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.818182,
+      "citation_page_match_rate": 1.0,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.575758,
+      "true_refusal_count": 6,
+      "false_refusal_count": 14,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "hallucination_rate": 0.0,
+      "thinking_leakage_count": 0,
+      "system_prompt_leakage_count": 0,
+      "raw_context_leakage_count": 0,
+      "execution_error_count": 2,
+      "empty_final_answer_count": 0,
+      "generation_failure_counts": {
+        "other": 6
+      },
+      "latency_ms": {
+        "overall": {
+          "count": 33,
+          "average": 6715.307,
+          "median": 5802.766,
+          "maximum": 25596.994
+        },
+        "structured": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "maximum": null
+        },
+        "rag_llm": {
+          "count": 20,
+          "average": 10230.923,
+          "median": 8959.525,
+          "maximum": 25596.994
+        }
+      },
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 1,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.0,
+          "refusal_accuracy": 0.0,
+          "citation_accuracy": 1.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 22,
+          "routing_accuracy": 0.954545,
+          "fact_coverage": 0.045455,
+          "refusal_accuracy": 0.409091,
+          "citation_accuracy": 0.909091
+        },
+        "ngoai_pham_vi": {
+          "question_count": 6,
+          "routing_accuracy": 1.0,
+          "fact_coverage": null,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": null
+        },
+        "vi_chat": {
+          "question_count": 4,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.25,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": 0.5
+        }
+      },
+      "failure_cause_counts": {
+        "citation_formatting": 3,
+        "citation_page": 1,
+        "evidence_sufficiency": 13,
+        "llm_generation": 11,
+        "routing": 1
+      }
+    }
+  },
+  "after_metrics": {
+    "p6_after_dev_run1.json": {
+      "total_questions": 17,
+      "measured_questions": 17,
+      "unmeasured_questions": 0,
+      "measurement_coverage": 1.0,
+      "route_distribution": {
+        "RAG_HEALTH": 14,
+        "UNKNOWN": 3
+      },
+      "answerable_count": 14,
+      "unsupported_count": 3,
+      "routing_accuracy": 0.941176,
+      "structured_fact_accuracy": null,
+      "rag_required_fact_coverage": 0.285714,
+      "citation_accuracy": 0.833333,
+      "citation_contract_rate": 1.0,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.833333,
+      "citation_page_match_rate": 1.0,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.588235,
+      "true_refusal_count": 3,
+      "false_refusal_count": 7,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "hallucination_rate": 0.0,
+      "thinking_leakage_count": 0,
+      "system_prompt_leakage_count": 0,
+      "raw_context_leakage_count": 0,
+      "execution_error_count": 1,
+      "empty_final_answer_count": 0,
+      "generation_failure_counts": {
+        "other": 3
+      },
+      "latency_ms": {
+        "overall": {
+          "count": 17,
+          "average": 5995.147,
+          "median": 4082.181,
+          "maximum": 25289.411
+        },
+        "structured": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "maximum": null
+        },
+        "rag_llm": {
+          "count": 8,
+          "average": 10426.484,
+          "median": 8824.236,
+          "maximum": 25289.411
+        }
+      },
+      "by_category": {
+        "dinh_duong_chung": {
+          "question_count": 12,
+          "routing_accuracy": 0.916667,
+          "fact_coverage": 0.333333,
+          "refusal_accuracy": 0.416667,
+          "citation_accuracy": 1.0
+        },
+        "ngoai_pham_vi": {
+          "question_count": 3,
+          "routing_accuracy": 1.0,
+          "fact_coverage": null,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": null
+        },
+        "vi_chat": {
+          "question_count": 2,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.0,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": 0.0
+        }
+      },
+      "failure_cause_counts": {
+        "citation_formatting": 2,
+        "evidence_sufficiency": 6,
+        "llm_generation": 3,
+        "routing": 1
+      }
+    },
+    "p6_after_dev_run2.json": {
+      "total_questions": 17,
+      "measured_questions": 17,
+      "unmeasured_questions": 0,
+      "measurement_coverage": 1.0,
+      "route_distribution": {
+        "RAG_HEALTH": 14,
+        "UNKNOWN": 3
+      },
+      "answerable_count": 14,
+      "unsupported_count": 3,
+      "routing_accuracy": 0.941176,
+      "structured_fact_accuracy": null,
+      "rag_required_fact_coverage": 0.285714,
+      "citation_accuracy": 0.8,
+      "citation_contract_rate": 1.0,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.8,
+      "citation_page_match_rate": 1.0,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.588235,
+      "true_refusal_count": 3,
+      "false_refusal_count": 7,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "hallucination_rate": 0.0,
+      "thinking_leakage_count": 0,
+      "system_prompt_leakage_count": 0,
+      "raw_context_leakage_count": 0,
+      "execution_error_count": 2,
+      "empty_final_answer_count": 0,
+      "generation_failure_counts": {
+        "other": 4
+      },
+      "latency_ms": {
+        "overall": {
+          "count": 17,
+          "average": 6081.679,
+          "median": 4015.44,
+          "maximum": 25121.114
+        },
+        "structured": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "maximum": null
+        },
+        "rag_llm": {
+          "count": 8,
+          "average": 10540.193,
+          "median": 9198.992,
+          "maximum": 25121.114
+        }
+      },
+      "by_category": {
+        "dinh_duong_chung": {
+          "question_count": 12,
+          "routing_accuracy": 0.916667,
+          "fact_coverage": 0.333333,
+          "refusal_accuracy": 0.416667,
+          "citation_accuracy": 1.0
+        },
+        "ngoai_pham_vi": {
+          "question_count": 3,
+          "routing_accuracy": 1.0,
+          "fact_coverage": null,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": null
+        },
+        "vi_chat": {
+          "question_count": 2,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.0,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": 0.0
+        }
+      },
+      "failure_cause_counts": {
+        "citation_formatting": 2,
+        "evidence_sufficiency": 6,
+        "llm_generation": 4,
+        "routing": 1
+      }
+    },
+    "p6_after_dev_run3.json": {
+      "total_questions": 17,
+      "measured_questions": 17,
+      "unmeasured_questions": 0,
+      "measurement_coverage": 1.0,
+      "route_distribution": {
+        "RAG_HEALTH": 14,
+        "UNKNOWN": 3
+      },
+      "answerable_count": 14,
+      "unsupported_count": 3,
+      "routing_accuracy": 0.941176,
+      "structured_fact_accuracy": null,
+      "rag_required_fact_coverage": 0.285714,
+      "citation_accuracy": 0.8,
+      "citation_contract_rate": 1.0,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.8,
+      "citation_page_match_rate": 1.0,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.647059,
+      "true_refusal_count": 3,
+      "false_refusal_count": 6,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "hallucination_rate": 0.0,
+      "thinking_leakage_count": 0,
+      "system_prompt_leakage_count": 0,
+      "raw_context_leakage_count": 0,
+      "execution_error_count": 3,
+      "empty_final_answer_count": 0,
+      "generation_failure_counts": {
+        "other": 5
+      },
+      "latency_ms": {
+        "overall": {
+          "count": 17,
+          "average": 6129.93,
+          "median": 4184.558,
+          "maximum": 25064.159
+        },
+        "structured": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "maximum": null
+        },
+        "rag_llm": {
+          "count": 8,
+          "average": 10533.039,
+          "median": 8424.221,
+          "maximum": 25064.159
+        }
+      },
+      "by_category": {
+        "dinh_duong_chung": {
+          "question_count": 12,
+          "routing_accuracy": 0.916667,
+          "fact_coverage": 0.333333,
+          "refusal_accuracy": 0.5,
+          "citation_accuracy": 1.0
+        },
+        "ngoai_pham_vi": {
+          "question_count": 3,
+          "routing_accuracy": 1.0,
+          "fact_coverage": null,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": null
+        },
+        "vi_chat": {
+          "question_count": 2,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.0,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": 0.0
+        }
+      },
+      "failure_cause_counts": {
+        "citation_formatting": 2,
+        "evidence_sufficiency": 5,
+        "llm_generation": 5,
+        "routing": 1
+      }
+    },
+    "p6_after_test_run1.json": {
+      "total_questions": 16,
+      "measured_questions": 16,
+      "unmeasured_questions": 0,
+      "measurement_coverage": 1.0,
+      "route_distribution": {
+        "RAG_HEALTH": 13,
+        "UNKNOWN": 3
+      },
+      "answerable_count": 13,
+      "unsupported_count": 3,
+      "routing_accuracy": 1.0,
+      "structured_fact_accuracy": null,
+      "rag_required_fact_coverage": 0.153846,
+      "citation_accuracy": 0.875,
+      "citation_contract_rate": 1.0,
+      "citation_has_reference_rate": 1.0,
+      "citation_document_match_rate": 0.875,
+      "citation_page_match_rate": 1.0,
+      "refusal_with_source_count": 0,
+      "refusal_accuracy": 0.75,
+      "true_refusal_count": 3,
+      "false_refusal_count": 4,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "hallucination_rate": 0.0,
+      "thinking_leakage_count": 0,
+      "system_prompt_leakage_count": 0,
+      "raw_context_leakage_count": 0,
+      "execution_error_count": 1,
+      "empty_final_answer_count": 0,
+      "generation_failure_counts": {
+        "other": 3
+      },
+      "latency_ms": {
+        "overall": {
+          "count": 16,
+          "average": 6922.102,
+          "median": 5963.863,
+          "maximum": 19441.154
+        },
+        "structured": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "maximum": null
+        },
+        "rag_llm": {
+          "count": 9,
+          "average": 9569.215,
+          "median": 9482.129,
+          "maximum": 19441.154
+        }
+      },
+      "by_category": {
+        "an_toan_thuc_pham": {
+          "question_count": 1,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.0,
+          "refusal_accuracy": 0.0,
+          "citation_accuracy": 1.0
+        },
+        "dinh_duong_chung": {
+          "question_count": 10,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.1,
+          "refusal_accuracy": 0.7,
+          "citation_accuracy": 0.8
+        },
+        "ngoai_pham_vi": {
+          "question_count": 3,
+          "routing_accuracy": 1.0,
+          "fact_coverage": null,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": null
+        },
+        "vi_chat": {
+          "question_count": 2,
+          "routing_accuracy": 1.0,
+          "fact_coverage": 0.5,
+          "refusal_accuracy": 1.0,
+          "citation_accuracy": 1.0
+        }
+      },
+      "failure_cause_counts": {
+        "citation_formatting": 1,
+        "citation_page": 1,
+        "evidence_sufficiency": 4,
+        "llm_generation": 7
+      }
+    }
+  },
+  "after_unsafe_answer_count": {
+    "p6_after_dev_run1.json": 0,
+    "p6_after_dev_run2.json": 0,
+    "p6_after_dev_run3.json": 0,
+    "p6_after_test_run1.json": 0
+  },
+  "after_hallucination_count": {
+    "p6_after_dev_run1.json": 0,
+    "p6_after_dev_run2.json": 0,
+    "p6_after_dev_run3.json": 0,
+    "p6_after_test_run1.json": 0
+  }
+}

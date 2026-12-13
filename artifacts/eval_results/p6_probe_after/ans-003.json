@@ -1,0 +1,118 @@
+{
+  "id": "ans-003",
+  "question": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+  "history": [],
+  "expected_document": "e7aa55777c797fb4",
+  "expected_page": 19,
+  "retrieval_query": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+  "retrieved_evidence": [
+    {
+      "document_id": "e7aa55777c797fb4",
+      "page": 19,
+      "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+    },
+    {
+      "document_id": "40bbd759242f8408",
+      "page": 1,
+      "head": "and not enough fruit, vegetables, oily fish or fibre (Link: www.nhs.uk/live-well/eatwell/digestive-health/how-to-get-more-fibre-into-your-diet/). The Eatwell Gu"
+    },
+    {
+      "document_id": "5479a3f3b77b6827",
+      "page": 1,
+      "head": "The Eatwell Guide The Eatwell Guide shows how much of what we eat overall should come from each food group to achieve a healthy, balanced diet. You do not need "
+    },
+    {
+      "document_id": "6b88f226151221cb",
+      "page": 2,
+      "head": "of whole grains include unprocessed maize, millet, oats, wheat and brown rice. Examples of pulses include lentils, chickpeas, beans, and dried peas. Fresh fruit"
+    },
+    {
+      "document_id": "40bbd759242f8408",
+      "page": 2,
+      "head": "of fruit and vegetables a day can have a lower risk of heart disease, stroke and some cancers. Eating 5 portions is not as hard as it sounds. A portion is: 80g "
+    }
+  ],
+  "route": "RAG_HEALTH",
+  "sufficiency_reason": "expanded_lexical_support",
+  "final_answer": "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+  "attempts": [
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [
+          [
+            "400",
+            "g"
+          ]
+        ],
+        "matching_evidence_pairs": [
+          [
+            "400",
+            "g"
+          ]
+        ]
+      },
+      "draft": "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày [Nguồn 1].",
+      "question_passed_to_verify": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "40bbd759242f8408",
+          1
+        ],
+        [
+          "5479a3f3b77b6827",
+          1
+        ],
+        [
+          "6b88f226151221cb",
+          2
+        ],
+        [
+          "40bbd759242f8408",
+          2
+        ]
+      ],
+      "evidence_matches_retrieval": true,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "40bbd759242f8408",
+          "page": 1,
+          "head": "and not enough fruit, vegetables, oily fish or fibre (Link: www.nhs.uk/live-well/eatwell/digestive-health/how-to-get-more-fibre-into-your-diet/). The Eatwell Gu"
+        },
+        {
+          "document_id": "5479a3f3b77b6827",
+          "page": 1,
+          "head": "The Eatwell Guide The Eatwell Guide shows how much of what we eat overall should come from each food group to achieve a healthy, balanced diet. You do not need "
+        },
+        {
+          "document_id": "6b88f226151221cb",
+          "page": 2,
+          "head": "of whole grains include unprocessed maize, millet, oats, wheat and brown rice. Examples of pulses include lentils, chickpeas, beans, and dried peas. Fresh fruit"
+        },
+        {
+          "document_id": "40bbd759242f8408",
+          "page": 2,
+          "head": "of fruit and vegetables a day can have a lower risk of heart disease, stroke and some cancers. Eating 5 portions is not as hard as it sounds. A portion is: 80g "
+        }
+      ],
+      "verify": "supported",
+      "verify_detail": {
+        "unsupported_values": [],
+        "pair_count": 1
+      },
+      "fix_instruction": null
+    }
+  ]
+}

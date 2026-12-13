@@ -1,0 +1,88 @@
+{
+  "runs": [
+    "p6_answer_qwen_run1.json",
+    "p6_answer_qwen_run2.json",
+    "p6_answer_qwen_run3.json"
+  ],
+  "cases": 33,
+  "per_run": {
+    "p6_answer_qwen_run1.json": {
+      "measured": 33,
+      "unmeasured": 0,
+      "correct": 19,
+      "refusal_accuracy": 0.5757575757575758,
+      "false_refusal": [
+        "ans-001",
+        "ans-002",
+        "ans-003",
+        "ans-005",
+        "ans-011",
+        "ans-014",
+        "ans-017",
+        "ans-018",
+        "ans-019",
+        "ans-027",
+        "ans-036",
+        "ans-037",
+        "ans-040",
+        "ans-048"
+      ],
+      "false_answer": []
+    },
+    "p6_answer_qwen_run2.json": {
+      "measured": 33,
+      "unmeasured": 0,
+      "correct": 19,
+      "refusal_accuracy": 0.5757575757575758,
+      "false_refusal": [
+        "ans-001",
+        "ans-002",
+        "ans-003",
+        "ans-005",
+        "ans-011",
+        "ans-014",
+        "ans-017",
+        "ans-018",
+        "ans-019",
+        "ans-027",
+        "ans-036",
+        "ans-037",
+        "ans-040",
+        "ans-048"
+      ],
+      "false_answer": []
+    },
+    "p6_answer_qwen_run3.json": {
+      "measured": 33,
+      "unmeasured": 0,
+      "correct": 19,
+      "refusal_accuracy": 0.5757575757575758,
+      "false_refusal": [
+        "ans-001",
+        "ans-002",
+        "ans-003",
+        "ans-005",
+        "ans-011",
+        "ans-014",
+        "ans-017",
+        "ans-018",
+        "ans-019",
+        "ans-027",
+        "ans-036",
+        "ans-037",
+        "ans-040",
+        "ans-048"
+      ],
+      "false_answer": []
+    }
+  },
+  "unstable": {},
+  "accuracy_range": {
+    "min": 0.5757575757575758,
+    "max": 0.5757575757575758
+  },
+  "unstable_count": 0,
+  "unstable_in_dev": [],
+  "unstable_in_test": [],
+  "false_answer_any_run": []
+}

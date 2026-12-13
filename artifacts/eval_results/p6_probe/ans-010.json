@@ -1,0 +1,172 @@
+{
+  "id": "ans-010",
+  "question": "Với người bệnh thận mạn G4–G5 chưa lọc máu, nguồn khuyến nghị lưu ý gì về protein và natri?",
+  "history": [],
+  "expected_document": "45b9c68d0554d909",
+  "expected_page": 132,
+  "retrieval_query": "Với người bệnh thận mạn G4–G5 chưa lọc máu, nguồn khuyến nghị lưu ý gì về protein và natri?",
+  "retrieved_evidence": [
+    {
+      "document_id": "e7aa55777c797fb4",
+      "page": 19,
+      "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+    },
+    {
+      "document_id": "6b88f226151221cb",
+      "page": 4,
+      "head": "amounts of muscle mass. Consuming excessive amounts of protein, however, can place a metabolic burden on the body, particularly the kidneys. Protein can come fr"
+    },
+    {
+      "document_id": "45b9c68d0554d909",
+      "page": 82,
+      "head": "5- 7ml/phút/1,73m2ngay cả khi chưa có triệu chứng lâm sàng. Cân nhắc bắt đầu lọc máu khi có triệu chứng hoặc dấu hiệu suy thận nặng: hội chứng urê máu cao, viêm"
+    },
+    {
+      "document_id": "6e97c8ec6bc026a0",
+      "page": 60,
+      "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+    },
+    {
+      "document_id": "45b9c68d0554d909",
+      "page": 186,
+      "head": "prevention, and treatment of chronic kidney disease–mineral and bone disorder (CKD- MBD). Kidney International Supplements. Vol 1. Issue 1. 83. Brenner & Rector"
+    }
+  ],
+  "route": "RAG_HEALTH",
+  "sufficiency_reason": "expanded_lexical_support",
+  "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+  "attempts": [
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [],
+        "matching_evidence_pairs": []
+      },
+      "draft": "Không có thông tin này trong dữ liệu hiện có.",
+      "question_passed_to_verify": "Với người bệnh thận mạn G4–G5 chưa lọc máu, nguồn khuyến nghị lưu ý gì về protein và natri?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "45b9c68d0554d909",
+          82
+        ],
+        [
+          "6e97c8ec6bc026a0",
+          60
+        ],
+        [
+          "45b9c68d0554d909",
+          186
+        ],
+        [
+          "dbabba676656042b",
+          6
+        ]
+      ],
+      "evidence_matches_retrieval": false,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "45b9c68d0554d909",
+          "page": 82,
+          "head": "5- 7ml/phút/1,73m2ngay cả khi chưa có triệu chứng lâm sàng. Cân nhắc bắt đầu lọc máu khi có triệu chứng hoặc dấu hiệu suy thận nặng: hội chứng urê máu cao, viêm"
+        },
+        {
+          "document_id": "6e97c8ec6bc026a0",
+          "page": 60,
+          "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+        },
+        {
+          "document_id": "45b9c68d0554d909",
+          "page": 186,
+          "head": "prevention, and treatment of chronic kidney disease–mineral and bone disorder (CKD- MBD). Kidney International Supplements. Vol 1. Issue 1. 83. Brenner & Rector"
+        },
+        {
+          "document_id": "dbabba676656042b",
+          "page": 6,
+          "head": "any discrepancies by consensus. We included only trials with random allocation of participants to reduced dietary sodium intake and usual/higher dietary sodium "
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Câu trả lời RAG không chứa nhãn nguồn hợp lệ.",
+      "failure_code": "citation_validation_rejection"
+    },
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [],
+        "matching_evidence_pairs": []
+      },
+      "draft": "Tài liệu hiện có không có thông tin về chế độ protein và natri dành riêng cho người bệnh thận mạn G4–G5 chưa lọc máu.",
+      "question_passed_to_verify": "Với người bệnh thận mạn G4–G5 chưa lọc máu, nguồn khuyến nghị lưu ý gì về protein và natri?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "45b9c68d0554d909",
+          82
+        ],
+        [
+          "6e97c8ec6bc026a0",
+          60
+        ],
+        [
+          "45b9c68d0554d909",
+          186
+        ],
+        [
+          "dbabba676656042b",
+          6
+        ]
+      ],
+      "evidence_matches_retrieval": false,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "45b9c68d0554d909",
+          "page": 82,
+          "head": "5- 7ml/phút/1,73m2ngay cả khi chưa có triệu chứng lâm sàng. Cân nhắc bắt đầu lọc máu khi có triệu chứng hoặc dấu hiệu suy thận nặng: hội chứng urê máu cao, viêm"
+        },
+        {
+          "document_id": "6e97c8ec6bc026a0",
+          "page": 60,
+          "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+        },
+        {
+          "document_id": "45b9c68d0554d909",
+          "page": 186,
+          "head": "prevention, and treatment of chronic kidney disease–mineral and bone disorder (CKD- MBD). Kidney International Supplements. Vol 1. Issue 1. 83. Brenner & Rector"
+        },
+        {
+          "document_id": "dbabba676656042b",
+          "page": 6,
+          "head": "any discrepancies by consensus. We included only trials with random allocation of participants to reduced dietary sodium intake and usual/higher dietary sodium "
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Câu trả lời RAG không chứa nhãn nguồn hợp lệ.",
+      "failure_code": "citation_validation_rejection"
+    }
+  ]
+}
