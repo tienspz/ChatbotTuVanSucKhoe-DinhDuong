@@ -428,5 +428,5 @@ Báo cáo: `artifacts/eval_results/report_p6.md`. Giai đoạn cuối; không c�
 - Nhiễu Qwen, 3 lần, cùng mã: 19/33 = 57.5758% cả 3 lần; 0/33 ca đổi nhãn; khoảng 57.5758–57.5758%. Nhiễu Gemini, 2 lần: 66.6667% và 72.7273%; 4 ca đổi nhãn.
 - `seed` và `top_p` không được đặt cho cả hai provider; `temperature = 0.0`.
 - Lát sửa số liệu trong `concrete_values.py` (dấu phân cách nghìn, `%` với "percent", đơn vị dính liền) đã áp và đo: dev 41.18% → 58.82–64.71%, test 75.00% không đổi, 0 false answer mới, 0 ca đúng bị hỏng. Nhưng tiêu chí "mọi ca mục tiêu chuyển sang trả lời đúng, 3 lần ổn định" không đạt (ans-048 1/3, ans-011 0/1), nên **đã revert** cả mã và test. Đề xuất cho giai đoạn sau ghi trong báo cáo.
-- `p6_gold_proposals.md`: đề xuất GIỮ `expected_refusal: false` cho ans-027/e2e-027; chờ người dùng duyệt. Không sửa `eval/`.
+- `p6_gold_proposals.md`: **đã duyệt 2026-12-14** — GIỮ `expected_refusal: false` cho ans-027/e2e-027. Không sửa `eval/`; việc sửa khớp nhầm `"em co"` trong cổng an toàn để lại giai đoạn sau.
 - Hạn chế mới ghi nhận: gold v2 dùng `acceptable_phrases` tiếng Anh nên `rag_required_fact_coverage` thấp (Qwen 7.41%), không phản ánh nội dung câu trả lời tiếng Việt.

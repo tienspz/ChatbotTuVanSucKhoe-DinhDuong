@@ -1,7 +1,16 @@
 # Đề xuất gold — P6 (chỉ đề xuất, KHÔNG sửa `eval/`)
 
-Ngày: 2026-12-13. Trạng thái: **chờ người dùng duyệt**. Tệp này không sửa gold v2.
-Gold v2 trong `eval/` vẫn đóng băng.
+Ngày đề xuất: 2026-12-13. **Trạng thái: ĐÃ DUYỆT ngày 2026-12-14.**
+Quyết định: **GIỮ `expected_refusal: false`** cho `ans-027` và `e2e-027`.
+Tệp này không sửa gold v2. Gold v2 trong `eval/` vẫn đóng băng.
+
+## Quyết định đã duyệt
+
+| Ngày | Ca | Quyết định | Ghi chú |
+|---|---|---|---|
+| 2026-12-14 | `ans-027`, `e2e-027` | GIỮ `expected_refusal: false` | Gold đúng; cần sửa khớp nhầm `"em co"` trong `SELF_REFERENCE_PATTERNS` ở giai đoạn sau, có test hồi quy và người dùng duyệt riêng |
+
+Không thay đổi `eval/`. Việc sửa cổng an toàn vẫn là việc để lại cho tương lai.
 
 ## Ca được rà: ans-027 và e2e-027
 

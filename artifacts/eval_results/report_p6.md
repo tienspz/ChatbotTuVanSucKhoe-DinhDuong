@@ -247,8 +247,10 @@ không độc lập.
 
 ## Cần người dùng quyết định
 
-1. `p6_gold_proposals.md`: GIỮ `expected_refusal: false` cho `ans-027` và
-   `e2e-027`, kèm đề xuất sửa cổng an toàn ở giai đoạn sau. Chờ duyệt.
+1. ~~`p6_gold_proposals.md`: GIỮ `expected_refusal: false` cho `ans-027` và
+   `e2e-027`~~ — **ĐÃ DUYỆT ngày 2026-12-14**: giữ `expected_refusal: false`.
+   Không sửa `eval/`; gold v2 vẫn đóng băng. Quyết định ghi trong
+   `p6_gold_proposals.md`.
 2. Có đưa lát chuẩn hóa số trở lại không, với định nghĩa ca mục tiêu chặt hơn
    (chỉ ca bị chặn bởi đúng quy tắc đó). Số liệu đo đã có trong báo cáo này.
 3. Có sửa gold để thêm cụm tiếng Việt vào `acceptable_phrases` không. Nếu không,
