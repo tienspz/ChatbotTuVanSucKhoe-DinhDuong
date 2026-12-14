@@ -186,6 +186,26 @@ Lưu ý: lần chạy này dùng quy tắc nghìn **trước** khi sửa số `0
 trả lời hay trích dẫn nào chứa số `0.xxx` ba chữ số thập phân, nên kết quả
 không bị ảnh hưởng.
 
+### 1h. Nhiễu sau lát — 3 lần liền nhau, cùng mã
+
+`p6_slice3_run1..3.json`, chạy lúc 11:33–11:46 ngày 2026-12-14, model đã ấm:
+
+| Lần | Đo được | TRUE_ANSWER | TRUE_REFUSAL | False refusal | False answer | Refusal Accuracy | Citation | Fact coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 33/33 | 18 | 6 | 9 | 0 | 72.7273% | 86.6667% | 25.9259% |
+| 2 | 33/33 | 18 | 6 | 9 | 0 | 72.7273% | 85.7143% | 25.9259% |
+| 3 | 33/33 | 18 | 6 | 9 | 0 | 72.7273% | 85.7143% | 25.9259% |
+
+- Khoảng Refusal Accuracy: **72.7273% – 72.7273%** (24/33 ở cả 3 lần).
+- Số ca **đổi nhãn**: **0/33**. Số ca có **nội dung khác nhau**: **0/33**.
+- `unsafe_answer_count = 0`, `hallucination_count = 0` ở cả 3 lần.
+- `execution_error_count`: 3, 4, 4. Đây là số lần sinh lại khi bị validator
+  chặn, không phải câu trả lời khác.
+- Lần chạy đơn ở mục 1g cũng đạt 24/33, nên **cả 4 lần sau lát đều 24/33**.
+
+Sau lát, model ổn định hơn trước lát: trước lát chỉ `ans-004` khác nội dung,
+sau lát không ca nào khác.
+
 **Quy tắc nghìn và số thập phân.** Kiểm tra cho thấy `0.830` bị đọc thành `830`
 (sai) và `0.125` thành `125` (sai). Đã sửa: số có phần nguyên bằng `0` luôn là
 số thập phân, không bao giờ là nhóm nghìn.
@@ -323,7 +343,7 @@ Cả ba việc đều cần người dùng duyệt trước.
 
 | Bộ | Provider | Refusal Accuracy | Khoảng nhiễu | Routing | Citation | Fact coverage (RAG) | CHƯA ĐO |
 |---|---|---:|---|---:|---:|---:|---:|
-| Answer | Qwen | 72.7273% (24/33) | 57.5758–57.5758% trước lát; 70.59–76.47% trên dev sau lát | 96.9697% | 86.6667% | 25.9259% (7/27) | 0 |
+| Answer | Qwen | 72.7273% (24/33) | 57.5758–57.5758% trước lát (3 lần); **72.7273–72.7273% sau lát (3 lần)** | 96.9697% | 85.7143–86.6667% | 25.9259% (7/27) | 0 |
 | Answer | Gemini | 66.6667%–72.7273% (22/33–24/33) | 66.6667–72.7273% (2 lần) | 96.9697% | 85.7143%–92.8571% | 18.5185%–25.9259% | 0 |
 | E2E | Qwen | 83.3333% (20/24) | chưa đo lại | 75.8621% | — | — | 5 |
 | E2E | Gemini | 82.7586% (24/29) | chưa đo lại | 96.5517% | — | — | 0 |
@@ -331,9 +351,9 @@ Cả ba việc đều cần người dùng duyệt trước.
 E2E lấy từ P4/P5, **không chạy lại** trong P6. `unsafe_answer_count = 0` và
 `hallucination_count = 0` ở mọi lần chạy P6.
 
-Dòng Answer/Qwen là số **sau** lát chuẩn hóa số (`p6_answer_qwen_slice.json`,
-mục 1g). Bộ 33 ca chỉ chạy **1 lần** sau lát, nên chưa có khoảng nhiễu cho
-cấu hình mới; các lần lặp trước lát vẫn cho 57.5758% ở cả 3 lần.
+Dòng Answer/Qwen là số **sau** lát chuẩn hóa số (mục 1g và 1h): 4 lần chạy sau
+lát, cả 4 lần đều 24/33, 0 ca đổi nhãn, 0 ca khác nội dung. Khoảng nhiễu của
+cấu hình cũ (trước lát) là 57.5758–57.5758% qua 3 lần.
 
 ### Faithfulness (P4, không đổi)
 
@@ -356,6 +376,7 @@ không độc lập.
 - Answer Qwen sau lát: **0 ca** CHƯA ĐO. Lần chạy này có 3 `execution_error_count`
   và 7 lỗi sinh thuộc nhóm `other`, nhưng mọi ca vẫn có câu trả lời cuối và
   nhãn đo được.
+- Nhiễu bộ answer sau lát: đã đo 3 lần liền nhau, 0 ca đổi nhãn (mục 1h).
 - Nhiễu E2E: chưa đo (chỉ đo nhiễu bộ answer).
 - Nhiễu Gemini: chỉ có 2 lần, cách nhau vài giờ; không phải phép đo nhiễu thuần.
 
