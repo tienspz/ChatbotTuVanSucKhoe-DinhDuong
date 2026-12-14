@@ -34,6 +34,8 @@ export default function ChatPage() {
   const [conversationId, setConversationId] = useState(() => {
     try { return localStorage.getItem(CONVERSATION_STORAGE_KEY) || ''; } catch { return ''; }
   });
+  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
+  const [sidebarHidden, setSidebarHidden] = useState(false);
   const [conversations, setConversations] = useState([]);
   const [conversationListError, setConversationListError] = useState('');
   const [conversationReloadKey, setConversationReloadKey] = useState(0);
@@ -60,7 +62,9 @@ export default function ChatPage() {
   const controller = useRef(null);
   const inputRef = useRef(null);
   const bottomRef = useRef(null);
-  const historyRef = useRef(null);
+  const historyToggleRef = useRef(null);
+  const latestAssistantMessage = [...messages].reverse().find(message =>
+    message.role === 'assistant' && message.status !== 'error');
 
   useEffect(() => () => controller.current?.abort(), []);
 
@@ -150,13 +154,18 @@ export default function ChatPage() {
   }, [suggestionsReloadKey]);
 
   useEffect(() => {
-    if (!openHistoryActions && !conversationDialog) return undefined;
+    if (!openHistoryActions && !conversationDialog && !historyDrawerOpen) return undefined;
     function handlePointerDown(event) {
-      if (event.target instanceof Element && event.target.closest('.conversation-history-item')) return;
+      if (event.target instanceof Element && event.target.closest('.sidebar-conversation')) return;
       setOpenHistoryActions('');
     }
     function handleKeyDown(event) {
       if (event.key !== 'Escape') return;
+      if (historyDrawerOpen) {
+        historyToggleRef.current?.focus();
+        setHistoryDrawerOpen(false);
+        return;
+      }
       if (conversationDialog) {
         if (!dialogPending) {
           setConversationDialog(null);
@@ -172,7 +181,7 @@ export default function ChatPage() {
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [openHistoryActions, conversationDialog, dialogPending]);
+  }, [openHistoryActions, conversationDialog, dialogPending, historyDrawerOpen]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -206,6 +215,7 @@ export default function ChatPage() {
 
   function startNewConversation() {
     stopActiveRequest();
+    setHistoryDrawerOpen(false);
     setConversationId('');
     setMessages([]);
     setValue('');
@@ -214,8 +224,8 @@ export default function ChatPage() {
   }
 
   function openConversation(conversation) {
+    setHistoryDrawerOpen(false);
     setOpenHistoryActions('');
-    if (historyRef.current) historyRef.current.open = false;
     if (conversation.id === conversationId) return;
     setMessages([]);
     setConversationId(conversation.id);
@@ -397,102 +407,117 @@ export default function ChatPage() {
           background={background}
           onBackgroundChange={setBackground}
         />
-        {messages.length > 0 && (
-          <MotionButton type="button" className="btn-clear-chat" onClick={startNewConversation} title="Bắt đầu một cuộc trò chuyện mới">
-            Chat mới
-          </MotionButton>
-        )}
+
       </div>
     </div></header>
-    <main className="chat-layout">
-      <div className="chat-toolbar">
-        <div className="scope"><span className="scope-dot" aria-hidden="true" />Dinh dưỡng · Sức khỏe cộng đồng</div>
-        <details className="conversation-history" ref={historyRef} onToggle={event => {
-          if (event.currentTarget.open) {
-            setConversationReloadKey(current => current + 1);
-          } else {
-            setOpenHistoryActions('');
-          }
-        }}>
-          <summary>Lịch sử ({conversations.length})</summary>
-          <div className="conversation-history-panel">
-            {conversationListError && <p role="status">{conversationListError}</p>}
-            {!conversationListError && !conversations.length && <p>Chưa có cuộc trò chuyện đã lưu.</p>}
-            {conversations.length > 0 && <div className="conversation-history-clear">
-              <button type="button" className="danger" onClick={openDeleteAllDialog}>
-                Xóa toàn bộ lịch sử
-              </button>
-            </div>}
-            {conversations.map(conversation => {
-              const active = conversation.id === conversationId;
-              const menuOpen = openHistoryActions === conversation.id;
-              return <div key={conversation.id} className={`conversation-history-item${active ? ' active' : ''}`}>
-                <button type="button" className="conversation-select"
-                  aria-current={active ? 'true' : undefined}
-                  onClick={() => openConversation(conversation)}>
-                  <strong>{conversation.title}</strong><span>{Math.ceil(conversation.messageCount / 2)} lượt hỏi đáp</span>
-                </button>
-                <button type="button" className="conversation-actions-trigger"
-                  aria-label={`Tùy chọn cho cuộc trò chuyện ${conversation.title}`}
-                  aria-haspopup="menu" aria-expanded={menuOpen}
-                  onClick={event => {
-                    event.stopPropagation();
-                    setOpenHistoryActions(current => current === conversation.id ? '' : conversation.id);
-                  }}>
-                  <span aria-hidden="true">⋯</span>
-                </button>
-                {menuOpen && <div className="conversation-actions" role="menu">
-                  <button type="button" role="menuitem" onClick={() => openRenameDialog(conversation)}>Đổi tên</button>
-                  <button type="button" role="menuitem" className="danger" onClick={() => openDeleteDialog(conversation)}>Xóa cuộc trò chuyện</button>
-                </div>}
-              </div>;
-            })}
-          </div>
-        </details>
-      </div>
-      <div className="chat-content-grid">
-        <div className="chat-main-column">
-          {!messages.length && <section className="welcome">
-            <span className="eyebrow">TRA CỨU THÔNG TIN VỀ SỨC KHỎE VÀ DINH DƯỠNG</span>
-            <h1>Bạn đang quan tâm điều gì?</h1>
-            <p>Hỏi về dinh dưỡng hoặc sức khỏe. Câu trả lời dựa trên PDF trong ChromaDB và kèm nguồn để bạn tham khảo.</p>
-            <ExampleQuestions
-              onSelect={submitQuestion}
-              suggestions={suggestions}
-              suggestionsLoading={suggestionsLoading}
-              suggestionsError={suggestionsError}
-              onRefreshSuggestions={() => setSuggestionsReloadKey(current => current + 1)}
-              disabled={pending}
-            />
-          </section>}
-          {(messages.length > 0 || pending) && <section className="conversation" aria-label="Cuộc trao đổi" aria-live="polite" aria-busy={pending}>
-            <AnimatePresence initial={false} mode="popLayout">
-              {messages.map(message => <motion.div key={message.id}
-                initial={{ opacity: 0, y: reduceMotion ? 0 : motionTokens.distance.xs }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: reduceMotion ? 0 : -motionTokens.distance.xs }}
-                transition={motionTransition(reduceMotion, 'gentle')}>
-                <ChatMessage message={message} />
-              </motion.div>)}
-              {pending && <LoadingMessage key="chat-loading" longWait={longWait} />}
-            </AnimatePresence>
-            <div ref={bottomRef} />
-          </section>}
+    <div className={`workspace-shell${historyDrawerOpen ? ' history-open' : ''}${sidebarHidden ? ' sidebar-hidden' : ''}`}>
+      {historyDrawerOpen && <button type="button" className="history-backdrop" aria-label="Đóng lịch sử"
+        onClick={() => {
+          historyToggleRef.current?.focus();
+          setHistoryDrawerOpen(false);
+        }} />}
+      <aside id="history-sidebar" className="conversation-sidebar" aria-label="Lịch sử cuộc trò chuyện">
+        <div className="sidebar-heading">
+          <div><span className="sidebar-kicker">KHÔNG GIAN CỦA BẠN</span><h2>Trò chuyện</h2></div>
+          <button type="button" className="sidebar-close" aria-label="Ẩn không gian của bạn"
+            onClick={() => {
+              historyToggleRef.current?.focus();
+              setHistoryDrawerOpen(false);
+              setSidebarHidden(true);
+            }}>×</button>
         </div>
-      </div>
-      <div className="composer-wrap"><ChatComposer value={value} onChange={setValue} onSubmit={submit} pending={pending}
-        maxLength={maxLength} inputRef={inputRef} onCancel={() => controller.current?.abort()}
-        models={models} selectedModelId={selectedModelId}
-        onModelChange={modelId => {
-          setSelectedModelId(modelId);
-          try { localStorage.setItem(MODEL_STORAGE_KEY, modelId); } catch {}
-        }}
-        modelsLoading={modelsLoading} modelError={modelError}
-        onRetryModels={() => setModelReloadKey(current => current + 1)} />
-        <p className="disclaimer">Thông tin mang tính tham khảo, không thay thế chẩn đoán hoặc điều trị y tế.</p>
-      </div>
-    </main>
-    {conversationDialog && <div className="conversation-dialog-backdrop"
+        <MotionButton type="button" id="sidebar-new-chat" className="sidebar-new-chat" onClick={startNewConversation}>
+          <span aria-hidden="true">＋</span> Cuộc trò chuyện mới
+        </MotionButton>
+        <div className="sidebar-list-heading"><span>Gần đây</span><span>{conversations.length}</span></div>
+        {conversationListError && <p className="sidebar-empty" role="status">{conversationListError}</p>}
+        <div className="sidebar-conversations">
+          {conversations.map(conversation => {
+            const active = conversation.id === conversationId;
+            const menuOpen = openHistoryActions === conversation.id;
+            return <div key={conversation.id} className={`sidebar-conversation${active ? ' active' : ''}`}>
+              <button type="button" className="sidebar-conversation-select"
+                aria-current={active ? 'true' : undefined} onClick={() => openConversation(conversation)}>
+                <strong>{conversation.title}</strong>
+                <span>{Math.ceil(conversation.messageCount / 2)} lượt hỏi đáp</span>
+              </button>
+              <button type="button" className="sidebar-conversation-menu"
+                aria-label={`Tùy chọn cho cuộc trò chuyện ${conversation.title}`}
+                aria-haspopup="menu" aria-expanded={menuOpen}
+                onClick={event => {
+                  event.stopPropagation();
+                  setOpenHistoryActions(current => current === conversation.id ? '' : conversation.id);
+                }}>···</button>
+              {menuOpen && <div className="sidebar-actions" role="menu">
+                <button type="button" role="menuitem" onClick={() => openRenameDialog(conversation)}>Đổi tên</button>
+                <button type="button" role="menuitem" className="danger" onClick={() => openDeleteDialog(conversation)}>Xóa cuộc trò chuyện</button>
+              </div>}
+            </div>;
+          })}
+        </div>
+        {conversations.length > 0 && <button type="button" className="sidebar-clear-history" onClick={openDeleteAllDialog}>
+          Xóa toàn bộ lịch sử
+        </button>}
+      </aside>
+      <main className="chat-layout">
+        <div className="chat-toolbar">
+          <button ref={historyToggleRef} type="button" className="toolbar-history-toggle" aria-controls="history-sidebar" aria-expanded={!sidebarHidden || historyDrawerOpen}
+            onKeyDown={event => {
+              if (historyDrawerOpen && event.key === 'Tab' && !event.shiftKey) {
+                event.preventDefault();
+                document.getElementById('sidebar-new-chat')?.focus();
+              }
+            }}
+            onClick={() => {
+              setConversationReloadKey(current => current + 1);
+              if (window.matchMedia('(max-width: 820px)').matches) setHistoryDrawerOpen(true);
+              setSidebarHidden(false);
+            }}><span aria-hidden="true">☰</span> {sidebarHidden ? 'Hiện không gian' : 'Lịch sử'}</button>
+          <div className="scope"><span className="scope-dot" aria-hidden="true" />Dinh dưỡng · Sức khỏe cộng đồng</div>
+        </div>
+        <div className="chat-content-grid">
+          <div className="chat-main-column">
+            {!messages.length && <section className="welcome">
+              <span className="eyebrow">TRA CỨU THÔNG TIN SỨC KHỎE VÀ DINH DƯỠNG</span>
+              <h1>Bạn đang quan tâm điều gì?</h1>
+              <p>Hỏi về dinh dưỡng hoặc sức khỏe. Câu trả lời dựa trên tài liệu PDF và kèm nguồn để bạn tham khảo.</p>
+              <ExampleQuestions
+                onSelect={submitQuestion}
+                suggestions={suggestions}
+                suggestionsLoading={suggestionsLoading}
+                suggestionsError={suggestionsError}
+                onRefreshSuggestions={() => setSuggestionsReloadKey(current => current + 1)}
+                disabled={pending}
+              />
+            </section>}
+            {(messages.length > 0 || pending) && <section className="conversation" aria-label="Cuộc trao đổi" aria-live="polite" aria-busy={pending}>
+              <AnimatePresence initial={false} mode="popLayout">
+                {messages.map(message => <motion.div key={message.id}
+                  initial={{ opacity: 0, y: reduceMotion ? 0 : motionTokens.distance.xs }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: reduceMotion ? 0 : -motionTokens.distance.xs }}
+                  transition={motionTransition(reduceMotion, 'gentle')}>
+                  <ChatMessage message={message} />
+                </motion.div>)}
+                {pending && <LoadingMessage key="chat-loading" longWait={longWait} />}
+              </AnimatePresence>
+              <div ref={bottomRef} />
+            </section>}
+          </div>
+        </div>
+        <div className="composer-wrap"><ChatComposer value={value} onChange={setValue} onSubmit={submit} pending={pending}
+          maxLength={maxLength} inputRef={inputRef} onCancel={() => controller.current?.abort()}
+          models={models} selectedModelId={selectedModelId}
+          onModelChange={modelId => {
+            setSelectedModelId(modelId);
+            try { localStorage.setItem(MODEL_STORAGE_KEY, modelId); } catch {}
+          }}
+          modelsLoading={modelsLoading} modelError={modelError}
+          onRetryModels={() => setModelReloadKey(current => current + 1)} />
+          <p className="disclaimer">Thông tin mang tính tham khảo, không thay thế chẩn đoán hoặc điều trị y tế.</p>
+        </div>
+      </main>
+    </div>    {conversationDialog && <div className="conversation-dialog-backdrop"
       onMouseDown={event => {
         if (event.target === event.currentTarget) closeConversationDialog();
       }}>

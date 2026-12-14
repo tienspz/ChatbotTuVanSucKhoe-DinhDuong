@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { motionTokens, motionTransition } from '../motion/motionTokens';
 
@@ -20,17 +20,38 @@ export default function ExampleQuestions({
   const transition = motionTransition(reduceMotion, 'gentle');
   const [query, setQuery] = useState('');
   const [showAllSuggestions, setShowAllSuggestions] = useState(false);
+  const [popupOpen, setPopupOpen] = useState(false);
+  const popupRef = useRef(null);
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filteredSuggestions = suggestions.filter(item =>
     `${item.title} ${item.topic || ''}`.toLocaleLowerCase().includes(normalizedQuery));
   const visibleSuggestions = showAllSuggestions || normalizedQuery
     ? filteredSuggestions
     : filteredSuggestions.slice(0, 4);
+  useEffect(() => {
+    if (!popupOpen) return undefined;
+    popupRef.current?.focus();
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setPopupOpen(false);
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [popupOpen]);
   let index = 0;
-  return <div className="examples" aria-label="Câu hỏi gợi ý được phân loại theo luồng dữ liệu">
+  return <div className="examples" aria-label="Câu hỏi gợi ý">
+    <button className="suggestion-popup-trigger" type="button" onClick={() => setPopupOpen(true)} disabled={disabled}>
+      <span aria-hidden="true">✦</span> Câu hỏi gợi ý <span className="suggestion-popup-count">{suggestions.length}</span>
+    </button>
+    {popupOpen && <div className="suggestion-popup-backdrop" onMouseDown={event => {
+      if (event.target === event.currentTarget) setPopupOpen(false);
+    }}>
+      <section ref={popupRef} className="suggestion-popup" role="dialog" aria-modal="true" aria-labelledby="suggestion-popup-title" tabIndex={-1}>
+        <div className="suggestion-popup-heading">
+          <div><span className="sidebar-kicker">THƯ VIỆN PDF</span><h2 id="suggestion-popup-title">Câu hỏi gợi ý</h2></div>
+          <button type="button" className="suggestion-popup-close" aria-label="Đóng câu hỏi gợi ý" onClick={() => setPopupOpen(false)}>×</button>
+        </div>
     <section className={`example-group documents-group${showAllSuggestions ? ' is-expanded' : ''}`}>
-      <h2>Chat nhanh: chọn câu hỏi gợi ý</h2>
-      <p className="example-group-detail">Câu hỏi được gợi ý từ tài liệu PDF đã lập chỉ mục; chọn câu hỏi để tra cứu đúng tài liệu đó.</p>
+      <p className="example-group-detail">Chọn câu hỏi để tra cứu thông tin trong tài liệu liên quan.</p>
       <div className="suggestions-controls">
         <button className="suggestions-refresh" type="button" onClick={onRefreshSuggestions}
           disabled={suggestionsLoading || disabled}>
@@ -57,7 +78,7 @@ export default function ExampleQuestions({
         {visibleSuggestions.map(item => {
           const order = index++;
           return <motion.button key={item.documentId} type="button" disabled={disabled}
-            onClick={() => onSelect(item.question, item.documentId)} title={item.question}
+            onClick={() => { setPopupOpen(false); onSelect(item.question, item.documentId); }} title={item.question}
             initial={{ opacity: 0, y: reduceMotion ? 0 : motionTokens.distance.xs }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...transition, delay: reduceMotion ? 0 : order * motionTokens.duration.instant }}
@@ -83,7 +104,7 @@ export default function ExampleQuestions({
             suggestion => suggestion.title === item.title,
           )?.documentId;
           return <motion.button key={item.question} type="button" disabled={disabled}
-            onClick={() => onSelect(item.question, sourceDocumentId)} title={item.question}
+            onClick={() => { setPopupOpen(false); onSelect(item.question, sourceDocumentId); }} title={item.question}
             initial={{ opacity: 0, y: reduceMotion ? 0 : motionTokens.distance.xs }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...transition, delay: reduceMotion ? 0 : order * motionTokens.duration.instant }}
@@ -97,5 +118,7 @@ export default function ExampleQuestions({
         })}
       </div>
     </section>
+      </section>
+    </div>}
   </div>;
 }
