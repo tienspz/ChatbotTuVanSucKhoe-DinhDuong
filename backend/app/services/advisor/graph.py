@@ -135,6 +135,10 @@ def build_advisor_graph(service: Any) -> Any:
                 state["draft_answer"], state["evidence"], state["question"]
             )
         except MalformedAdvisorResponseError as exc:
+            logger.warning(
+                "Generated answer rejected by safety/evidence validation (failure_code=%s).",
+                exc.failure_code,
+            )
             return {
                 "verification_attempts": attempts + 1,
                 "verification_feedback": (

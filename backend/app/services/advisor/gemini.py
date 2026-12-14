@@ -48,17 +48,26 @@ class LangChainGeminiAnswerGenerator:
                 "Chưa cấu hình GEMINI_API_KEY trong môi trường cục bộ."
             )
         try:
-            model = ChatGoogleGenerativeAI(
-                model=settings.gemini_model,
-                api_key=key,
-                vertexai=False,
-                temperature=settings.llm_temperature,
-                max_tokens=settings.llm_max_output_tokens,
-                timeout=settings.gemini_timeout_seconds,
+            generation_options: dict[str, Any] = {
+                "model": settings.gemini_model,
+                "api_key": key,
+                "vertexai": False,
+                "max_tokens": settings.llm_max_output_tokens,
+                "timeout": settings.gemini_timeout_seconds,
                 # Installed SDK treats this as total attempts: one request,
                 # no automatic retry, model substitution, or provider failover.
-                max_retries=1,
-                include_thoughts=False,
+                "max_retries": 1,
+                "include_thoughts": False,
+            }
+            if settings.gemini_model.startswith("gemini-4-"):
+                # Gemini 4 Hydrogen uses fixed sampling defaults, so temperature
+                # is ignored. Its HIGH default thinking level adds latency for
+                # this short, evidence-grounded answer task.
+                generation_options["thinking_level"] = "low"
+            else:
+                generation_options["temperature"] = settings.llm_temperature
+            model = ChatGoogleGenerativeAI(
+                **generation_options,
             )
         except Exception:
             raise AdvisorProviderUnavailableError(

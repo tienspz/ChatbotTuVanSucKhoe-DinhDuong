@@ -71,16 +71,23 @@ def _retry_delay(error: APIError) -> float | None:
 
 def classify_provider_error(error: Exception) -> ProviderFailure:
     # LangChain wraps client errors with ``raise ... from APIError``. Only
-    # inspect the cause for whitelisted fields; never persist raw messages.
-    api_error = error if isinstance(error, APIError) else None
-    cause = error.__cause__
-    for _ in range(5):
-        if api_error is not None or cause is None:
+    # inspect the exception chain for whitelisted fields; some SDK versions
+    # retain the transport error as ``__context__`` instead of ``__cause__``.
+    api_error = None
+    pending = [error]
+    seen: set[int] = set()
+    while pending and len(seen) < 10:
+        current = pending.pop(0)
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        if isinstance(current, APIError):
+            api_error = current
             break
-        if isinstance(cause, APIError):
-            api_error = cause
-            break
-        cause = cause.__cause__
+        pending.extend(
+            linked for linked in (current.__cause__, current.__context__)
+            if linked is not None
+        )
     if api_error is not None:
         code = api_error.code
         category = {
@@ -157,8 +164,9 @@ class GeminiRetryRunner:
                     delay = min(self.base_seconds * (2 ** index), self.max_delay_seconds)
                 retry = failure.retryable and index < self.max_retries and delay <= self.max_delay_seconds
                 logger.warning(
-                    "Gemini failure category=%s HTTP=%s attempt=%s retry=%s",
-                    failure.category, failure.http_status, index + 1, retry,
+                    "Gemini failure category=%s HTTP=%s error_type=%s attempt=%s retry=%s",
+                    failure.category, failure.http_status, type(error).__name__,
+                    index + 1, retry,
                 )
                 attempts.append({
                     "attempt": index + 1, "success": False, **asdict(failure),

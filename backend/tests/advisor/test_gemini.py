@@ -111,7 +111,8 @@ def test_provider_errors_are_sanitized_and_not_retried(error, expected):
 def test_factory_keeps_ollama_and_selects_gemini_without_network():
     assert isinstance(build_answer_generator(Settings(_env_file=None)), LangChainOllamaAnswerGenerator)
     settings = Settings(
-        _env_file=None, llm_provider="gemini", gemini_api_key=SecretStr("test-key")
+        _env_file=None, llm_provider="gemini", gemini_api_key=SecretStr("test-key"),
+        gemini_model="gemini-4-hydrogen",
     )
     generator = build_answer_generator(settings)
     assert isinstance(generator, LangChainGeminiAnswerGenerator)
@@ -121,6 +122,8 @@ def test_factory_keeps_ollama_and_selects_gemini_without_network():
     assert generator._model.timeout == 60
     assert generator._model.max_retries == 1
     assert generator._model.include_thoughts is False
+    assert generator._model.reasoning_effort == "low"
+    assert generator._model.temperature is None
     assert "test-key" not in repr(settings)
     assert "gemini_api_key" not in settings.model_dump()
 

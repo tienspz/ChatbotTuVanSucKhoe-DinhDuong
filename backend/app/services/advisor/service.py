@@ -339,6 +339,10 @@ class HealthAdvisorService:
                     if attempt:
                         raise
         except MalformedAdvisorResponseError as exc:
+            logger.warning(
+                "Generated answer rejected by safety/evidence validation (failure_code=%s).",
+                exc.failure_code,
+            )
             return self._fallback(
                 route=route,
                 route_reason=route_reason,

@@ -52,6 +52,17 @@ def test_wrapped_rate_error_preserves_retry_after_from_cause():
     assert result.retry_after_seconds == 3
 
 
+def test_wrapped_server_error_is_classified_from_context():
+    error = RuntimeError("safe wrapper")
+    error.__context__ = api_error(503)
+
+    result = classify_provider_error(error)
+
+    assert (result.category, result.http_status, result.retryable) == (
+        "http_503", 503, True
+    )
+
+
 def test_explicit_daily_quota_exhaustion_is_not_transient():
     failure = classify_provider_error(APIError(429, {"error": {"message": "daily quota exhausted"}}))
     assert failure.quota_indicated
