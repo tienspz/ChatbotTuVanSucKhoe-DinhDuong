@@ -48,6 +48,15 @@ _CANONICAL_RULES = (
         "Hãy hạn chế muối dưới 5 g/ngày",
     ),
     (
+        ("natri", "sodium"),
+        re.compile(
+            r"(?=.*(?<![\d.,])2[.,]?000\s*mg)(?=.*\b5\s*(?:g|gam)\b)"
+            r"(?=.*(?:natri|sodium))",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        "Hãy hạn chế natri dưới 2.000 mg/ngày (tương đương dưới 5 g muối/ngày)",
+    ),
+    (
         ("đường tự do", "duong tu do", "free sugar", "free sugars", "added sugar", "đường thêm", "duong them"),
         re.compile(
             r"(?<!\d)(?:less\s+than\s*10\s*(?:percent|%)|"

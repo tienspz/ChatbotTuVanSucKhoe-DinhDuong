@@ -102,7 +102,12 @@ def extract_concrete_values(text: str) -> set[str]:
         for value in PERCENT_WORD_PATTERN.findall(text)
     )
     normalized = normalize_lookup_text(text)
+    folded = text.casefold()
     for word, value in SPELLED_NUMBERS.items():
+        # "muối/ngày" (salt per day) normalizes to "muoi ngay", which reads as
+        # "mười ngày" (ten days). Require the written numeral so salt is not a value.
+        if word == "muoi" and "mười" not in folded:
+            continue
         if re.search(
             rf"(?<![a-z0-9]){word}\s+(?:{COUNT_UNITS})(?![a-z0-9])",
             normalized,

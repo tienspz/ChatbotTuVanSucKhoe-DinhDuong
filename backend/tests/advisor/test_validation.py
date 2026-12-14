@@ -358,6 +358,36 @@ def _two_salt_sources() -> tuple[EvidenceItem, ...]:
     )
 
 
+def test_canonical_sodium_answer_passes_value_and_citation_validation() -> None:
+    from app.services.advisor.answer_repair import extract_canonical_answer
+
+    evidence = (
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="salt-only",
+            page_number=19,
+        ),
+        EvidenceItem(
+            content=(
+                "For adults, WHO recommends less than 2000 mg/day of sodium "
+                "(equivalent to less than 5 g/day salt)."
+            ),
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="sodium",
+            page_number=2,
+        ),
+    )
+
+    answer = extract_canonical_answer(
+        "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+        evidence,
+    )
+
+    assert answer is not None
+    validate_rag_answer(answer, evidence)
+
+
 def test_grouped_label_is_rejected_with_a_rewrite_instruction() -> None:
     with pytest.raises(CitationValidationError) as excinfo:
         validate_rag_answer(
@@ -374,6 +404,13 @@ def test_separate_labels_are_accepted_for_the_same_sentence() -> None:
     validate_rag_answer(
         "Giữ muối dưới 5 g/ngày [Nguồn 1] [Nguồn 2].", _two_salt_sources()
     )
+
+
+def test_salt_per_day_is_not_read_as_ten_days() -> None:
+    from app.services.advisor.concrete_values import extract_concrete_values
+
+    assert extract_concrete_values("dưới 5 g muối/ngày") == {"5"}
+    assert extract_concrete_values("mười ngày") == {"10"}
 
 
 def test_leading_zero_decimal_is_not_read_as_thousands() -> None:

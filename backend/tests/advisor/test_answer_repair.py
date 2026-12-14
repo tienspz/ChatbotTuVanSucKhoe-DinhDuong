@@ -162,6 +162,55 @@ def test_canonical_salt_and_vegetable_templates_require_quantity_intent(
     assert extract_canonical_answer(question, evidence) is None
 
 
+def test_canonical_sodium_answer_requires_both_values_in_one_source() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="salt-only",
+            page_number=19,
+        ),
+        EvidenceItem(
+            content=(
+                "For adults, WHO recommends less than 2000 mg/day of sodium "
+                "(equivalent to less than 5 g/day salt)."
+            ),
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="sodium",
+            page_number=2,
+        ),
+    )
+
+    answer = extract_canonical_answer(
+        "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+        evidence,
+    )
+
+    assert answer is not None
+    assert "2.000 mg" in answer
+    assert "5 g" in answer
+    assert answer.endswith("[Nguồn 2].")
+
+
+def test_canonical_sodium_rule_does_not_use_salt_only_source() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="salt-only",
+            page_number=19,
+        ),
+    )
+
+    assert (
+        extract_canonical_answer(
+            "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+            evidence,
+        )
+        is None
+    )
+
+
 def test_canonical_400g_value_does_not_match_1400g() -> None:
     evidence = (
         EvidenceItem(
