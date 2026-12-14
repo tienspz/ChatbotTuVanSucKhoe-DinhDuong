@@ -1,0 +1,221 @@
+{
+  "id": "ans-011",
+  "question": "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+  "history": [],
+  "expected_document": "29341e61051cb020",
+  "expected_page": 2,
+  "retrieval_query": "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+  "retrieved_evidence": [
+    {
+      "document_id": "e7aa55777c797fb4",
+      "page": 19,
+      "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+    },
+    {
+      "document_id": "29341e61051cb020",
+      "page": 2,
+      "head": "also contained in sodium glutamate, which is used as a food ingredient and additive in many parts of the world. Recommendations for reducing sodium For adults, "
+    },
+    {
+      "document_id": "6e97c8ec6bc026a0",
+      "page": 60,
+      "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+    },
+    {
+      "document_id": "1b58284854eac3b1",
+      "page": 6,
+      "head": "addictive behaviors. alcohol include pregnant women, people who are recovering from alcohol use disorder or are unable to control the Sodium + Sodium and electr"
+    },
+    {
+      "document_id": "2f54baf79c1a4811",
+      "page": 2,
+      "head": "of omega-3 acids than the fish sources. Fortified foods, such as certain brands of eggs, yogurt, juices, milk, soy beverages, and infant formulas.  Limit salt. "
+    }
+  ],
+  "route": "RAG_HEALTH",
+  "sufficiency_reason": "expanded_lexical_support",
+  "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+  "attempts": [
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [
+          "10"
+        ],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [
+          [
+            "2000",
+            "mg"
+          ],
+          [
+            "5",
+            "g"
+          ]
+        ],
+        "matching_evidence_pairs": [
+          [
+            "2000",
+            "mg"
+          ],
+          [
+            "5",
+            "%"
+          ],
+          [
+            "5",
+            "g"
+          ]
+        ]
+      },
+      "draft": "Hãy hạn chế natri dưới 2.000 mg/ngày (tương đương dưới 5 g muối/ngày) [Nguồn 2].",
+      "question_passed_to_verify": "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "29341e61051cb020",
+          2
+        ],
+        [
+          "6e97c8ec6bc026a0",
+          60
+        ],
+        [
+          "1b58284854eac3b1",
+          6
+        ],
+        [
+          "2f54baf79c1a4811",
+          2
+        ]
+      ],
+      "evidence_matches_retrieval": true,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "29341e61051cb020",
+          "page": 2,
+          "head": "also contained in sodium glutamate, which is used as a food ingredient and additive in many parts of the world. Recommendations for reducing sodium For adults, "
+        },
+        {
+          "document_id": "6e97c8ec6bc026a0",
+          "page": 60,
+          "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+        },
+        {
+          "document_id": "1b58284854eac3b1",
+          "page": 6,
+          "head": "addictive behaviors. alcohol include pregnant women, people who are recovering from alcohol use disorder or are unable to control the Sodium + Sodium and electr"
+        },
+        {
+          "document_id": "2f54baf79c1a4811",
+          "page": 2,
+          "head": "of omega-3 acids than the fish sources. Fortified foods, such as certain brands of eggs, yogurt, juices, milk, soy beverages, and infant formulas.  Limit salt. "
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Câu trả lời gán giá trị cho nguồn không chứa giá trị đó: 10. 10 chỉ có trong [Nguồn 1]. Hãy gắn giá trị đó vào nhãn nguồn thật sự chứa nó, hoặc bỏ nó.",
+      "failure_code": "citation_validation_rejection"
+    },
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [
+          "2000",
+          "5"
+        ],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [
+          [
+            "2000",
+            "mg"
+          ],
+          [
+            "5",
+            "g"
+          ]
+        ],
+        "matching_evidence_pairs": [
+          [
+            "2000",
+            "mg"
+          ],
+          [
+            "5",
+            "%"
+          ],
+          [
+            "5",
+            "g"
+          ]
+        ]
+      },
+      "draft": "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối), hoặc khoảng một thìa cà phê [Nguồn 2].  \n\nTuy nhiên, trong tài liệu hiện có, không có thông tin cụ thể về giới hạn natri cho người trưởng thành được nêu rõ trong đơn vị mg hoặc g theo khuyến nghị chính thức của WHO trong bối cảnh toàn cầu. [Nguồn 1] chỉ nêu \"keep salt intake to less than 5 g/day\" nhưng không cung cấp giá trị natri tương ứng. [Nguồn 2] đưa ra giá trị 2.000 mg/ngày (tương đương 5 g muối) cho người trưởng thành, nhưng không nêu rõ đây là khuyến nghị cho người trưởng thành hay chỉ cho người lớn tuổi.  \n\nDo đó, giá trị 2.000 mg/ngày được trích dẫn từ [Nguồn 2], là nguồn chính thức và có trong tài liệu của WHO.  \n\n**Câu trả lời cuối cùng:**  \nTheo WHO, giới hạn natri hằng ngày cho người trưởng thành là dưới 2.000 mg/ngày (tương đương dưới 5 g muối) [Nguồn 2].",
+      "question_passed_to_verify": "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "29341e61051cb020",
+          2
+        ],
+        [
+          "6e97c8ec6bc026a0",
+          60
+        ],
+        [
+          "1b58284854eac3b1",
+          6
+        ],
+        [
+          "2f54baf79c1a4811",
+          2
+        ]
+      ],
+      "evidence_matches_retrieval": true,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "29341e61051cb020",
+          "page": 2,
+          "head": "also contained in sodium glutamate, which is used as a food ingredient and additive in many parts of the world. Recommendations for reducing sodium For adults, "
+        },
+        {
+          "document_id": "6e97c8ec6bc026a0",
+          "page": 60,
+          "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+        },
+        {
+          "document_id": "1b58284854eac3b1",
+          "page": 6,
+          "head": "addictive behaviors. alcohol include pregnant women, people who are recovering from alcohol use disorder or are unable to control the Sodium + Sodium and electr"
+        },
+        {
+          "document_id": "2f54baf79c1a4811",
+          "page": 2,
+          "head": "of omega-3 acids than the fish sources. Fortified foods, such as certain brands of eggs, yogurt, juices, milk, soy beverages, and infant formulas.  Limit salt. "
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Mỗi câu chứa số liệu phải có nhãn nguồn riêng. Giá trị thiếu nhãn: 2000, 5.",
+      "failure_code": "citation_validation_rejection"
+    }
+  ]
+}

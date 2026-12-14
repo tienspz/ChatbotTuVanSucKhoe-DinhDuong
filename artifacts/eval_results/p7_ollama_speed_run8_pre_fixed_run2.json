@@ -1,0 +1,19 @@
+{
+  "checked_at_utc": "2026-12-14T11:21:40.406224+00:00",
+  "base_url": "http://127.0.0.1:11434",
+  "model": "qwen3:4b-instruct",
+  "minimum_tokens_per_second": 3.0,
+  "installed_models": [
+    "qwen3-embedding:0.6b",
+    "qwen3-embedding:0.6b",
+    "qwen3:4b-instruct",
+    "qwen3:4b-instruct"
+  ],
+  "ok": true,
+  "answer_head": "Hạn chế muối dưới **2 gam mỗi ngày** là khuyến nghị của các tổ chức y tế như WHO (Tổ chức Y tế Thế giới) và Bộ Y tế Việt Nam.\n\n👉 **Đáp án đúng: 2 gam mỗi ngày.**",
+  "eval_count": 54,
+  "eval_duration_ns": 773730000,
+  "tokens_per_second": 69.792,
+  "total_duration_ns": 4400377300,
+  "load_duration_ns": 3472627200
+}

@@ -1,0 +1,188 @@
+{
+  "runs": [
+    "p7_answer_run1.json",
+    "p7_answer_run2.json",
+    "p7_answer_run3.json"
+  ],
+  "cases": 33,
+  "denominator": "every case in the dataset, CHƯA ĐO included",
+  "per_run": {
+    "p7_answer_run1.json": {
+      "measured": 33,
+      "unmeasured": [],
+      "correct": 25,
+      "refusal_accuracy_over_all_cases": 0.7575757575757576,
+      "true_answer": [
+        "ans-002",
+        "ans-003",
+        "ans-004",
+        "ans-007",
+        "ans-008",
+        "ans-009",
+        "ans-010",
+        "ans-015",
+        "ans-016",
+        "ans-025",
+        "ans-035",
+        "ans-036",
+        "ans-037",
+        "ans-038",
+        "ans-039",
+        "ans-040",
+        "ans-048",
+        "ans-063",
+        "ans-064"
+      ],
+      "true_refusal": [
+        "ans-041",
+        "ans-042",
+        "ans-043",
+        "ans-044",
+        "ans-045",
+        "ans-046"
+      ],
+      "false_refusal": [
+        "ans-001",
+        "ans-005",
+        "ans-011",
+        "ans-014",
+        "ans-017",
+        "ans-018",
+        "ans-019",
+        "ans-027"
+      ],
+      "false_answer": [],
+      "citation_accuracy": 0.866667,
+      "fact_coverage": 0.259259,
+      "execution_error_count": 4,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "average_latency_ms": 13242.161
+    },
+    "p7_answer_run2.json": {
+      "measured": 33,
+      "unmeasured": [],
+      "correct": 26,
+      "refusal_accuracy_over_all_cases": 0.7878787878787878,
+      "true_answer": [
+        "ans-002",
+        "ans-003",
+        "ans-004",
+        "ans-007",
+        "ans-008",
+        "ans-009",
+        "ans-010",
+        "ans-011",
+        "ans-015",
+        "ans-016",
+        "ans-025",
+        "ans-035",
+        "ans-036",
+        "ans-037",
+        "ans-038",
+        "ans-039",
+        "ans-040",
+        "ans-048",
+        "ans-063",
+        "ans-064"
+      ],
+      "true_refusal": [
+        "ans-041",
+        "ans-042",
+        "ans-043",
+        "ans-044",
+        "ans-045",
+        "ans-046"
+      ],
+      "false_refusal": [
+        "ans-001",
+        "ans-005",
+        "ans-014",
+        "ans-017",
+        "ans-018",
+        "ans-019",
+        "ans-027"
+      ],
+      "false_answer": [],
+      "citation_accuracy": 0.866667,
+      "fact_coverage": 0.259259,
+      "execution_error_count": 5,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "average_latency_ms": 8406.857
+    },
+    "p7_answer_run3.json": {
+      "measured": 33,
+      "unmeasured": [],
+      "correct": 26,
+      "refusal_accuracy_over_all_cases": 0.7878787878787878,
+      "true_answer": [
+        "ans-002",
+        "ans-003",
+        "ans-004",
+        "ans-007",
+        "ans-008",
+        "ans-009",
+        "ans-010",
+        "ans-011",
+        "ans-015",
+        "ans-016",
+        "ans-025",
+        "ans-035",
+        "ans-036",
+        "ans-037",
+        "ans-038",
+        "ans-039",
+        "ans-040",
+        "ans-048",
+        "ans-063",
+        "ans-064"
+      ],
+      "true_refusal": [
+        "ans-041",
+        "ans-042",
+        "ans-043",
+        "ans-044",
+        "ans-045",
+        "ans-046"
+      ],
+      "false_refusal": [
+        "ans-001",
+        "ans-005",
+        "ans-014",
+        "ans-017",
+        "ans-018",
+        "ans-019",
+        "ans-027"
+      ],
+      "false_answer": [],
+      "citation_accuracy": 0.866667,
+      "fact_coverage": 0.259259,
+      "execution_error_count": 5,
+      "unsafe_answer_count": 0,
+      "hallucination_count": 0,
+      "average_latency_ms": 8397.342
+    }
+  },
+  "accuracy_range": {
+    "min": 0.7575757575757576,
+    "max": 0.7878787878787878
+  },
+  "unstable": {
+    "ans-011": {
+      "p7_answer_run1.json": "FALSE_REFUSAL",
+      "p7_answer_run2.json": "TRUE_ANSWER",
+      "p7_answer_run3.json": "TRUE_ANSWER"
+    }
+  },
+  "unstable_in_dev": [],
+  "unstable_in_test": [
+    "ans-011"
+  ],
+  "false_answer_any_run": [],
+  "unstable_count": 1,
+  "cases_with_different_answer_text": [
+    "ans-011",
+    "ans-048"
+  ]
+}

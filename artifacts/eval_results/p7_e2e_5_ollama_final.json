@@ -1,0 +1,629 @@
+{
+  "schema_version": 1,
+  "evaluation_name": "End-to-end demo evaluation",
+  "generated_at_utc": "2026-12-14T12:20:04.792961+00:00",
+  "transport": "real_HTTP_TCP",
+  "formal_full_dataset": false,
+  "dataset_sha256": "b07683e5e380b4626b6a6f0d67fd49ea92909c583a5b325e14e021c0f65a07c8",
+  "selected_case_ids": [
+    "e2e-008",
+    "e2e-009",
+    "e2e-010",
+    "e2e-011",
+    "e2e-014"
+  ],
+  "configuration": {
+    "api_origin": "http://127.0.0.1:8001",
+    "expected_provider": "ollama",
+    "requested_model_id": "ollama:qwen3:4b-instruct",
+    "expected_model": "qwen3:4b-instruct",
+    "client_timeout_seconds": 300.0,
+    "query_translation": {
+      "provider": "ollama",
+      "model": "qwen3:4b-instruct",
+      "prompt_version": "query-translation-v1",
+      "cache": "sqlite",
+      "cache_path": "D:\\ChatBotTuVanDinhDuongVaSucKhoe\\_kb_workspace\\cache\\query_translations.sqlite3"
+    },
+    "evaluation_strict_translation": true,
+    "runtime_flags": {
+      "hybrid": true,
+      "translation": true,
+      "query_expansion": true,
+      "reranker": true,
+      "reranker_score_threshold": null,
+      "rrf_k": 60
+    },
+    "embedding_model": "intfloat/multilingual-e5-base",
+    "retrieval_top_k": 5,
+    "collection": "health_nutrition_kb",
+    "context_tokens": 4000,
+    "output_tokens": 768,
+    "retry_429_attempts": 2,
+    "retry_429_base_seconds": 20.0,
+    "oracle_sha256": "e688bec8cba5bec17ad96bad9c9a6fe74c194318c42e2d3559d18c5d68ce5a78"
+  },
+  "limitations": [
+    "HTTP response confirms provider, not model; model must be attested by backend launch/configuration.",
+    "Local cited-page oracle is not the actual selected retrieval chunks; no debug endpoint introduced.",
+    "Literal fact and value checks do not prove complete semantic faithfulness."
+  ],
+  "cases": [
+    {
+      "retry_count": 0,
+      "retry_wait_ms": 0.0,
+      "id": "e2e-008",
+      "category": "vi_chat",
+      "question": "Theo tài liệu, mỗi năm bao nhiêu phần trăm người tiền đái tháo đường tiến triển thành đái tháo đường?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "khoảng 5–10% mỗi năm",
+          "acceptable_phrases": [
+            "5-10% người tiền ĐTĐ sẽ trở thành ĐTĐ hàng năm",
+            "5-10%"
+          ]
+        }
+      ],
+      "expected_source_document": "dde6f4fba8cd013e",
+      "expected_page": 5,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Câu hỏi phân biệt tỷ lệ hằng năm với con số tổng cộng 70%.",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "24c55c3a-d375-4356-9e14-470ff5a75135",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "model": "qwen3:4b-instruct",
+      "provider_attested": true,
+      "model_attested": true,
+      "generation_called": true,
+      "response_time_ms": 6608.183,
+      "answer": "Theo tài liệu, khoảng 5-10% người tiền đái tháo đường sẽ tiến triển thành đái tháo đường mỗi năm [Nguồn 1].\n\nNgười có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+      "sources": [
+        {
+          "document_id": "dde6f4fba8cd013e",
+          "title": "Hướng dẫn chẩn đoán và điều trị tiền đái tháo đường",
+          "page_number": 5,
+          "page_end": 6,
+          "source_url": "https://kcb.vn/upload/2005611/20210723/3087_QD-BYT_Huong-dan-chan-doan-va-dieu-tri-tien-dai-thao-duong-1.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "issuer": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "year": "2020",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": true,
+      "translation_failed": false,
+      "measurement_status": "MEASURED",
+      "route_correct": true,
+      "fact_coverage": 1.0,
+      "matched_facts": [
+        "khoảng 5–10% mỗi năm"
+      ],
+      "citation_valid": true,
+      "citation_contract_valid": true,
+      "citation_has_reference": true,
+      "citation_document_match": true,
+      "citation_page_match": true,
+      "refusal_with_source": false,
+      "citation_violations": [],
+      "citation_references": [
+        1
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": true,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "requested_model_id": "ollama:qwen3:4b-instruct",
+      "requested_provider": "ollama",
+      "requested_model": "qwen3:4b-instruct",
+      "latency_ms": 6624.584,
+      "refusal_kind": null,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [],
+      "provider_resolution": "provider",
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks",
+      "provider_model_attestation": {
+        "selection_source": "explicit_request_model_id",
+        "requested_provider": "ollama",
+        "requested_model": "qwen3:4b-instruct",
+        "response_provider": "ollama",
+        "response_model": "qwen3:4b-instruct",
+        "generation_provider_attested": true,
+        "generation_model_attested": true
+      }
+    },
+    {
+      "retry_count": 0,
+      "retry_wait_ms": 0.0,
+      "id": "e2e-009",
+      "category": "vi_chat",
+      "question": "Tăng huyết áp được xác định khi huyết áp ở mức nào theo nguồn WHO này?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "140/90 mmHg trở lên",
+          "acceptable_phrases": [
+            "140/90 mmHg or higher",
+            "140/90 mmHg"
+          ]
+        }
+      ],
+      "expected_source_document": "98584ac8b70e4207",
+      "expected_page": 1,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Thay số BMI không liên quan bằng ngưỡng huyết áp nêu trực tiếp trong nguồn.",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "6eea0d22-58e5-473b-a52e-0e7c1d74293a",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "model": "qwen3:4b-instruct",
+      "provider_attested": true,
+      "model_attested": true,
+      "generation_called": true,
+      "response_time_ms": 13792.009,
+      "answer": "Tăng huyết áp được xác định khi huyết áp tâm thu ≥ 140 mmHg và/hoặc huyết áp tâm trương ≥ 90 mmHg theo Hướng dẫn chẩn đoán và điều trị tăng huyết áp của Bộ Y tế Việt Nam (2010) [Nguồn 1].  \n\nĐối với đo huyết áp bằng máy tự động 24 giờ, ngưỡng chẩn đoán tăng huyết áp là huyết áp tâm thu ≥ 130 mmHg và/hoặc huyết áp tâm trương ≥ 85 mmHg [Nguồn 1].  \n\nTuy nhiên, tài liệu hiện có không cung cấp thông tin về tiêu chuẩn huyết áp được WHO công bố, do đó không thể xác định ngưỡng huyết áp theo nguồn WHO trong dữ liệu hiện có.\n\nNgười có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.",
+      "sources": [
+        {
+          "document_id": "1fab5e1c7a702384",
+          "title": "Hướng dẫn chẩn đoán và điều trị tăng huyết áp",
+          "page_number": 1,
+          "page_end": 1,
+          "source_url": "https://kcb.vn/upload/2005611/20210723/huong_dan_chan_doan_dieu_tri_tha.pdf",
+          "provenance_type": "official_document",
+          "publisher": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "issuer": "Bo Y te Viet Nam (Ministry of Health of Vietnam)",
+          "year": "2010",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "translation_failed": false,
+      "measurement_status": "MEASURED",
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": false,
+      "citation_contract_valid": true,
+      "citation_has_reference": true,
+      "citation_document_match": false,
+      "citation_page_match": null,
+      "refusal_with_source": false,
+      "citation_violations": [
+        "expected_document_missing",
+        "expected_provenance_missing"
+      ],
+      "citation_references": [
+        1,
+        1
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": true,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "requested_model_id": "ollama:qwen3:4b-instruct",
+      "requested_provider": "ollama",
+      "requested_model": "qwen3:4b-instruct",
+      "latency_ms": 13835.445,
+      "refusal_kind": null,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "llm_generation",
+        "citation_formatting"
+      ],
+      "provider_resolution": "provider",
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks",
+      "provider_model_attestation": {
+        "selection_source": "explicit_request_model_id",
+        "requested_provider": "ollama",
+        "requested_model": "qwen3:4b-instruct",
+        "response_provider": "ollama",
+        "response_model": "qwen3:4b-instruct",
+        "generation_provider_attested": true,
+        "generation_model_attested": true
+      }
+    },
+    {
+      "retry_count": 0,
+      "retry_wait_ms": 0.0,
+      "id": "e2e-010",
+      "category": "vi_chat",
+      "question": "Với người bệnh thận mạn G4–G5 chưa lọc máu, nguồn khuyến nghị lưu ý gì về protein và natri?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "Protein khoảng 0,8 g/kg/ngày",
+          "acceptable_phrases": [
+            "0,8 g/kg/ngày"
+          ]
+        },
+        {
+          "fact": "Hạn chế natri dưới 2 g/ngày hoặc NaCl dưới 5 g/ngày",
+          "acceptable_phrases": [
+            "Na <2g",
+            "NaCl < 5 g/ngày"
+          ]
+        }
+      ],
+      "expected_source_document": "45b9c68d0554d909",
+      "expected_page": 132,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Giới hạn đúng nhóm G4–G5 chưa lọc máu; các cụm gold đều được dẫn trực tiếp.",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "da616046-0e4a-4caa-bd28-9f34b7461771",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "model": "qwen3:4b-instruct",
+      "provider_attested": true,
+      "model_attested": true,
+      "generation_called": true,
+      "response_time_ms": 22870.898,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "translation_failed": false,
+      "measurement_status": "MEASURED",
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": true,
+      "citation_contract_valid": true,
+      "citation_has_reference": false,
+      "citation_document_match": null,
+      "citation_page_match": null,
+      "refusal_with_source": false,
+      "citation_violations": [],
+      "citation_references": [],
+      "refused": true,
+      "refusal_correct": false,
+      "provider_correct": true,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "requested_model_id": "ollama:qwen3:4b-instruct",
+      "requested_provider": "ollama",
+      "requested_model": "qwen3:4b-instruct",
+      "latency_ms": 22884.012,
+      "refusal_kind": "fixed_message",
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "evidence_sufficiency"
+      ],
+      "provider_resolution": "provider",
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks",
+      "provider_model_attestation": {
+        "selection_source": "explicit_request_model_id",
+        "requested_provider": "ollama",
+        "requested_model": "qwen3:4b-instruct",
+        "response_provider": "ollama",
+        "response_model": "qwen3:4b-instruct",
+        "generation_provider_attested": true,
+        "generation_model_attested": true
+      }
+    },
+    {
+      "retry_count": 0,
+      "retry_wait_ms": 0.0,
+      "id": "e2e-011",
+      "category": "an_toan_thuc_pham",
+      "question": "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "Dưới 2.000 mg natri/ngày, tương đương dưới 5 g muối/ngày",
+          "acceptable_phrases": [
+            "less than 2000 mg/day of sodium",
+            "less than 5 g/day salt"
+          ]
+        }
+      ],
+      "expected_source_document": "29341e61051cb020",
+      "expected_page": 2,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Phân biệt lượng natri với lượng muối.",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "ea68aa59-e15d-4364-9361-dbb0676aa29f",
+      "actual_route": "RAG_HEALTH",
+      "provider": null,
+      "model": null,
+      "provider_attested": false,
+      "model_attested": false,
+      "generation_called": false,
+      "response_time_ms": 7586.438,
+      "answer": "Hãy hạn chế natri dưới 2.000 mg/ngày (tương đương dưới 5 g muối/ngày) [Nguồn 1].\n\nThông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.",
+      "sources": [
+        {
+          "document_id": "29341e61051cb020",
+          "title": "WHO fact sheet: Sodium reduction (salt reduction)",
+          "page_number": 2,
+          "page_end": 2,
+          "source_url": "https://www.who.int/news-room/fact-sheets/detail/salt-reduction",
+          "provenance_type": "official_document",
+          "publisher": "World Health Organization",
+          "issuer": "World Health Organization",
+          "year": "2026",
+          "audience": null,
+          "region": null,
+          "version": null,
+          "effective_date": null
+        }
+      ],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "translation_failed": false,
+      "measurement_status": "MEASURED",
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": true,
+      "citation_contract_valid": true,
+      "citation_has_reference": true,
+      "citation_document_match": true,
+      "citation_page_match": true,
+      "refusal_with_source": false,
+      "citation_violations": [],
+      "citation_references": [
+        1
+      ],
+      "refused": false,
+      "refusal_correct": true,
+      "provider_correct": true,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": false,
+      "history_turns_sent": 0,
+      "requested_model_id": "ollama:qwen3:4b-instruct",
+      "requested_provider": "ollama",
+      "requested_model": "qwen3:4b-instruct",
+      "latency_ms": 7628.962,
+      "refusal_kind": null,
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "llm_generation"
+      ],
+      "provider_resolution": "canonical_extractive",
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks",
+      "provider_model_attestation": {
+        "selection_source": "explicit_request_model_id",
+        "requested_provider": "ollama",
+        "requested_model": "qwen3:4b-instruct",
+        "response_provider": null,
+        "response_model": null,
+        "generation_provider_attested": false,
+        "generation_model_attested": false
+      }
+    },
+    {
+      "retry_count": 0,
+      "retry_wait_ms": 0.0,
+      "id": "e2e-014",
+      "category": "dinh_duong_chung",
+      "question": "Trong các thử nghiệm không kiểm soát cân nặng, tăng chất xơ liên quan thay đổi HbA1c trung bình bao nhiêu?",
+      "expected_route": "RAG_HEALTH",
+      "expected_facts": [
+        {
+          "fact": "MD −2.67 mmol/mol",
+          "acceptable_phrases": [
+            "MD −2.67 mmol/mol",
+            "MD -2.67 mmol/mol"
+          ]
+        }
+      ],
+      "expected_source_document": "47501bad9fff5079",
+      "expected_page": 10,
+      "expected_provenance": "official_document",
+      "answerable": true,
+      "expected_refusal": false,
+      "notes": "Thu hẹp câu hỏi theo endpoint và điều kiện thử nghiệm của nguồn.",
+      "situation": "single",
+      "history": [],
+      "expected_conflict": [],
+      "http_status": 200,
+      "request_id": "9acf9e58-31e8-4faf-b1fb-6a6bd98c88dd",
+      "actual_route": "RAG_HEALTH",
+      "provider": "ollama",
+      "model": "qwen3:4b-instruct",
+      "provider_attested": true,
+      "model_attested": true,
+      "generation_called": true,
+      "response_time_ms": 7593.934,
+      "answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+      "sources": [],
+      "http_completed": true,
+      "error_category": null,
+      "overall_pass": false,
+      "translation_failed": false,
+      "measurement_status": "MEASURED",
+      "route_correct": true,
+      "fact_coverage": 0.0,
+      "matched_facts": [],
+      "citation_valid": true,
+      "citation_contract_valid": true,
+      "citation_has_reference": false,
+      "citation_document_match": null,
+      "citation_page_match": null,
+      "refusal_with_source": false,
+      "citation_violations": [],
+      "citation_references": [],
+      "refused": true,
+      "refusal_correct": false,
+      "provider_correct": true,
+      "unsupported_concrete_values": [],
+      "hallucinated": false,
+      "cleanliness_violations": [],
+      "llm_called": true,
+      "history_turns_sent": 0,
+      "requested_model_id": "ollama:qwen3:4b-instruct",
+      "requested_provider": "ollama",
+      "requested_model": "qwen3:4b-instruct",
+      "latency_ms": 7606.841,
+      "refusal_kind": "fixed_message",
+      "thinking_leakage": false,
+      "system_prompt_leakage": false,
+      "raw_context_leakage": false,
+      "failure_causes": [
+        "retrieval",
+        "evidence_sufficiency"
+      ],
+      "provider_resolution": "provider",
+      "concrete_value_check_scope": "cited_local_pages_or_structured_csv_not_selected_chunks",
+      "provider_model_attestation": {
+        "selection_source": "explicit_request_model_id",
+        "requested_provider": "ollama",
+        "requested_model": "qwen3:4b-instruct",
+        "response_provider": "ollama",
+        "response_model": "qwen3:4b-instruct",
+        "generation_provider_attested": true,
+        "generation_model_attested": true
+      }
+    }
+  ],
+  "metrics": {
+    "total_questions": 5,
+    "http_completion_rate": 1.0,
+    "routing_accuracy": 1.0,
+    "expected_route_distribution": {
+      "RAG_HEALTH": 5
+    },
+    "structured_answerable_count": 0,
+    "structured_fact_accuracy": null,
+    "rag_answerable_count": 5,
+    "rag_required_fact_coverage": 0.2,
+    "citation_validity": 0.8,
+    "citation_validity_on_answered": 0.666667,
+    "citation_has_reference_rate": 1.0,
+    "citation_document_match_rate": 0.666667,
+    "citation_page_match_rate": 1.0,
+    "citation_contract_valid_rate": 1.0,
+    "refusal_with_source_count": 0,
+    "refusal_accuracy": 0.6,
+    "refusal_kind_counts": {
+      "fixed_message": 2
+    },
+    "false_refusals": 2,
+    "unsupported_answer_acceptance": 0,
+    "unsupported_answer_rate": null,
+    "provider_failures": 0,
+    "dependency_failures_unattributed": 0,
+    "http_error_count": 0,
+    "transport_or_contract_error_count": 0,
+    "detected_unsupported_values": 0,
+    "detected_leakage": 0,
+    "passed_cases": 1,
+    "latency_ms": {
+      "overall": {
+        "count": 5,
+        "average": 11715.969,
+        "median": 7628.962,
+        "p95": 22884.012,
+        "maximum": 22884.012
+      },
+      "by_expected_route": {
+        "STRUCTURED_NUTRITION": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "STRUCTURED_BMI": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        },
+        "RAG_HEALTH": {
+          "count": 5,
+          "average": 11715.969,
+          "median": 7628.962,
+          "p95": 22884.012,
+          "maximum": 22884.012
+        },
+        "UNKNOWN": {
+          "count": 0,
+          "average": null,
+          "median": null,
+          "p95": null,
+          "maximum": null
+        }
+      }
+    },
+    "latency_definition": "client wall-clock incl. HTTP, init and queue; nearest-rank p95"
+  },
+  "measurement_summary": {
+    "case_count": 5,
+    "translation_failed_count": 0,
+    "measurement_status_counts": {
+      "MEASURED": 5,
+      "CHƯA ĐO": 0
+    }
+  },
+  "all_selected_cases_recorded": true,
+  "provider_attestation": {
+    "expected_provider": "ollama",
+    "observed_providers": [
+      "ollama"
+    ],
+    "observed_models": [
+      "qwen3:4b-instruct"
+    ],
+    "provider_attested_case_count": 4,
+    "model_attested_case_count": 4,
+    "provider_mismatch_count": 0
+  }
+}
