@@ -1,0 +1,220 @@
+{
+  "id": "ans-036",
+  "question": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+  "history": [
+    {
+      "role": "user",
+      "content": "WHO khuyến nghị gì về muối trong chế độ ăn lành mạnh?"
+    }
+  ],
+  "expected_document": "e7aa55777c797fb4",
+  "expected_page": 19,
+  "retrieval_query": "WHO khuyến nghị gì về muối trong chế độ ăn lành mạnh?. Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+  "retrieved_evidence": [
+    {
+      "document_id": "e7aa55777c797fb4",
+      "page": 19,
+      "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+    },
+    {
+      "document_id": "29341e61051cb020",
+      "page": 2,
+      "head": "also contained in sodium glutamate, which is used as a food ingredient and additive in many parts of the world. Recommendations for reducing sodium For adults, "
+    },
+    {
+      "document_id": "2d13f6ec898b95a4",
+      "page": 1,
+      "head": "sodium is in your body. If you have too much and your kidneys can't get rid it, sodium builds up in your blood. This can lead to high blood pressure [https://me"
+    },
+    {
+      "document_id": "6e97c8ec6bc026a0",
+      "page": 60,
+      "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+    },
+    {
+      "document_id": "6b88f226151221cb",
+      "page": 4,
+      "head": "world and people are often unaware of the amount of salt they consume. Potassium can mitigate the negative effects of elevated sodium consumption on blood press"
+    }
+  ],
+  "route": "RAG_HEALTH",
+  "sufficiency_reason": "expanded_lexical_support",
+  "final_answer": "Tài liệu hiện có chưa cung cấp đủ thông tin cụ thể để trả lời chính xác câu hỏi này.",
+  "attempts": [
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [
+          "5"
+        ],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [
+          [
+            "2000",
+            "mg"
+          ],
+          [
+            "2300",
+            "mg"
+          ]
+        ],
+        "matching_evidence_pairs": [
+          [
+            "2000",
+            "mg"
+          ],
+          [
+            "2300",
+            "mg"
+          ]
+        ]
+      },
+      "draft": "Giới hạn cụ thể về lượng muối (natri) mà người lớn nên tiêu thụ mỗi ngày theo khuyến nghị của Tổ chức Y tế Thế giới (WHO) là **ít hơn 5 gam mỗi ngày** [Nguồn 2].  \n\nTuy nhiên, cần lưu ý rằng:  \n- Trong một số tài liệu, WHO cũng đề cập đến mức **ít hơn 2.000 mg natri mỗi ngày**, tương đương với **ít hơn 5 gam muối** [Nguồn 2].  \n- Các khuyến nghị khác như từ Bộ Nông nghiệp và Bộ Y tế Hoa Kỳ (Dietary Guidelines) cho thấy mức giới hạn đối với người trưởng thành từ 14 tuổi trở lên là **ít hơn 2.300 mg natri mỗi ngày**, tương đương khoảng **1 thìa cà phê muối** (khoảng 5 gam) [Nguồn 4].  \n\nDo đó, mức giới hạn được công nhận phổ biến nhất là **ít hơn 5 gam muối mỗi ngày** cho người trưởng thành [Nguồn 1][Nguồn 2][Nguồn 5].  \n\n> Lưu ý: Các mức này là khuyến nghị chung, không phải là giới hạn bắt buộc, và có thể cần điều chỉnh theo tình trạng sức khỏe cá nhân (ví dụ: người bị cao huyết áp, tiểu đường, hoặc bệnh thận).  \n\n[Nguồn 1] [Nguồn 2] [Nguồn 4]",
+      "question_passed_to_verify": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "29341e61051cb020",
+          2
+        ],
+        [
+          "2d13f6ec898b95a4",
+          1
+        ],
+        [
+          "6e97c8ec6bc026a0",
+          60
+        ],
+        [
+          "6b88f226151221cb",
+          4
+        ]
+      ],
+      "evidence_matches_retrieval": true,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "29341e61051cb020",
+          "page": 2,
+          "head": "also contained in sodium glutamate, which is used as a food ingredient and additive in many parts of the world. Recommendations for reducing sodium For adults, "
+        },
+        {
+          "document_id": "2d13f6ec898b95a4",
+          "page": 1,
+          "head": "sodium is in your body. If you have too much and your kidneys can't get rid it, sodium builds up in your blood. This can lead to high blood pressure [https://me"
+        },
+        {
+          "document_id": "6e97c8ec6bc026a0",
+          "page": 60,
+          "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+        },
+        {
+          "document_id": "6b88f226151221cb",
+          "page": 4,
+          "head": "world and people are often unaware of the amount of salt they consume. Potassium can mitigate the negative effects of elevated sodium consumption on blood press"
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Câu trả lời gán giá trị cho nguồn không chứa giá trị đó: 5. 5 chỉ có trong [Nguồn 1], [Nguồn 2], [Nguồn 5]. Hãy gắn giá trị đó vào nhãn nguồn thật sự chứa nó, hoặc bỏ nó.",
+      "failure_code": "citation_validation_rejection"
+    },
+    {
+      "checks": {
+        "unsupported_concrete_values": [],
+        "unsupported_cited_values": [
+          "1",
+          "10",
+          "2",
+          "5"
+        ],
+        "unsupported_value_units": [],
+        "answer_value_pairs": [
+          [
+            "2000",
+            "mg"
+          ],
+          [
+            "2300",
+            "mg"
+          ]
+        ],
+        "matching_evidence_pairs": [
+          [
+            "2000",
+            "mg"
+          ],
+          [
+            "2300",
+            "mg"
+          ]
+        ]
+      },
+      "draft": "Giới hạn cụ thể về lượng muối (natri) mà người lớn nên tiêu thụ mỗi ngày là dưới 5 gam/ngày [Nguồn 1].  \n\nTrong đó, khuyến nghị của Tổ chức Y tế Thế giới (WHO) cho người lớn là dưới 5 gam muối mỗi ngày, tương đương với dưới 2.000 mg natri [Nguồn 2].  \n\nTuy nhiên, các khuyến nghị về natri theo độ tuổi khác nhau được đưa ra trong tài liệu của Mỹ: người lớn từ 14 tuổi trở lên nên tiêu thụ dưới 2.300 mg natri mỗi ngày (tương đương khoảng 1 thìa canh muối) [Nguồn 4].  \n\nDo đó, giá trị cụ thể được ghi nhận trong các nguồn chính thức là:  \n- Dưới 5 gam muối/ngày cho người lớn [Nguồn 1, Nguồn 2, Nguồn 5].  \n- Dưới 2.300 mg natri/ngày cho người lớn từ 14 tuổi trở lên [Nguồn 4].  \n\nLưu ý: Các giá trị này là khuyến nghị chung, không áp dụng cá nhân hóa cho người có bệnh nền hoặc đang dùng thuốc. Nếu cần điều chỉnh theo tình trạng sức khỏe cụ thể, nên tham khảo ý kiến bác sĩ hoặc chuyên gia dinh dưỡng [Nguồn 1].",
+      "question_passed_to_verify": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+      "question_matches_case": true,
+      "evidence": [
+        [
+          "e7aa55777c797fb4",
+          19
+        ],
+        [
+          "29341e61051cb020",
+          2
+        ],
+        [
+          "2d13f6ec898b95a4",
+          1
+        ],
+        [
+          "6e97c8ec6bc026a0",
+          60
+        ],
+        [
+          "6b88f226151221cb",
+          4
+        ]
+      ],
+      "evidence_matches_retrieval": true,
+      "evidence_rows": [
+        {
+          "document_id": "e7aa55777c797fb4",
+          "page": 19,
+          "head": "the elimination of industrial trans fats. ● ●Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ● ●Keep s"
+        },
+        {
+          "document_id": "29341e61051cb020",
+          "page": 2,
+          "head": "also contained in sodium glutamate, which is used as a food ingredient and additive in many parts of the world. Recommendations for reducing sodium For adults, "
+        },
+        {
+          "document_id": "2d13f6ec898b95a4",
+          "page": 1,
+          "head": "sodium is in your body. If you have too much and your kidneys can't get rid it, sodium builds up in your blood. This can lead to high blood pressure [https://me"
+        },
+        {
+          "document_id": "6e97c8ec6bc026a0",
+          "page": 60,
+          "head": "for dietary sodium,247 in part due to consumption of highly processed and prepared/restaurant foods. Healthy eating patterns limit sodium to the Chronic Disease"
+        },
+        {
+          "document_id": "6b88f226151221cb",
+          "page": 4,
+          "head": "world and people are often unaware of the amount of salt they consume. Potassium can mitigate the negative effects of elevated sodium consumption on blood press"
+        }
+      ],
+      "verify": "raised",
+      "error_type": "CitationValidationError",
+      "error_message": "Mỗi câu chứa số liệu phải có nhãn nguồn riêng. Giá trị thiếu nhãn: 1, 10, 2, 5.",
+      "failure_code": "citation_validation_rejection"
+    }
+  ]
+}
