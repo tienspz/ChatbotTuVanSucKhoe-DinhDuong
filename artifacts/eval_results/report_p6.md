@@ -186,7 +186,47 @@ Lưu ý: lần chạy này dùng quy tắc nghìn **trước** khi sửa số `0
 trả lời hay trích dẫn nào chứa số `0.xxx` ba chữ số thập phân, nên kết quả
 không bị ảnh hưởng.
 
-### 1h. Nhiễu sau lát — 3 lần liền nhau, cùng mã
+### 1h. Chỉ đúng nguồn chứa số liệu khi sinh lại (2026-12-14)
+
+**Vấn đề:** `ans-011` hỏng vì model gán "tương đương 2.000 mg natri" cho
+`[Nguồn 1]`, trong khi nguồn đó chỉ nói "dưới 5 g muối". Thông báo cũ chỉ nói
+chung "không khớp với nguồn", nên model sinh lại mà không biết lỗi ở đâu.
+
+**Sửa:** thông báo nay nêu từng giá trị bị sai và nhãn nguồn thật sự chứa nó,
+ví dụ: "Câu trả lời gán giá trị cho nguồn không chứa giá trị đó: 2000. 2000
+chỉ có trong [Nguồn 2]. Hãy gắn giá trị đó vào nhãn nguồn thật sự chứa nó,
+hoặc bỏ nó." Dữ kiện trong thông báo lấy từ chính bằng chứng. Validator **không**
+được nới: cùng một bản nháp vẫn bị từ chối như trước, chỉ câu chữ thay đổi.
+Thêm 2 test.
+
+**Kết quả `ans-011`, 3 lần riêng** (`p6_probe_hint/`):
+
+| Lần | Kết quả | Ghi chú |
+|---|---|---|
+| 1 | từ chối | Model thêm năm `2025`, `2030`; cổng năm chặn đúng. Lần sinh lại bỏ nhãn ở câu chứa số, nên vẫn bị chặn. |
+| 2 | **trả lời** | "dưới 2.000 mg/ngày (tương đương dưới 5 g muối)", trích đúng nguồn |
+| 3 | **trả lời** | Như lần 2 |
+
+Trước khi sửa: 0/3. Sau khi sửa: **2/3**.
+
+**Kiểm tra toàn bộ 33 ca, 1 lần** (`p6_answer_qwen_hint.json`):
+
+| Chỉ số | Trước khi sửa (`p6_slice3_run1`) | Sau khi sửa |
+|---|---:|---:|
+| Refusal Accuracy | 72.7273% (24/33) | 72.7273% (24/33) |
+| Citation Accuracy | 86.6667% | 86.6667% |
+| Fact coverage (RAG) | 25.9259% (7/27) | 22.2222% (6/27) |
+| False answer | 0 | 0 |
+| CHƯA ĐO | 0 | 0 |
+
+Hai ca đổi nhãn, bù nhau: `ans-048` từ false refusal → **trả lời đúng**;
+`ans-036` từ trả lời đúng → false refusal. Điểm tổng không đổi. Đây là **một
+lần chạy**, chưa phải khoảng nhiễu của bản mới.
+
+Lưu ý: `ans-048` đã trả lời đúng ở lần chạy này — sau nhiều lần đo trước đó
+vẫn hỏng. Cần đo lặp lại để biết đây là cải thiện hay nhiễu.
+
+### 1i. Nhiễu sau lát — 3 lần liền nhau, cùng mã
 
 `p6_slice3_run1..3.json`, chạy lúc 11:33–11:46 ngày 2026-12-14, model đã ấm:
 
@@ -351,7 +391,7 @@ Cả ba việc đều cần người dùng duyệt trước.
 E2E lấy từ P4/P5, **không chạy lại** trong P6. `unsafe_answer_count = 0` và
 `hallucination_count = 0` ở mọi lần chạy P6.
 
-Dòng Answer/Qwen là số **sau** lát chuẩn hóa số (mục 1g và 1h): 4 lần chạy sau
+Dòng Answer/Qwen là số **sau** lát chuẩn hóa số (mục 1g và 1i): 4 lần chạy sau
 lát, cả 4 lần đều 24/33, 0 ca đổi nhãn, 0 ca khác nội dung. Khoảng nhiễu của
 cấu hình cũ (trước lát) là 57.5758–57.5758% qua 3 lần.
 
@@ -376,7 +416,8 @@ không độc lập.
 - Answer Qwen sau lát: **0 ca** CHƯA ĐO. Lần chạy này có 3 `execution_error_count`
   và 7 lỗi sinh thuộc nhóm `other`, nhưng mọi ca vẫn có câu trả lời cuối và
   nhãn đo được.
-- Nhiễu bộ answer sau lát: đã đo 3 lần liền nhau, 0 ca đổi nhãn (mục 1h).
+- Nhiễu bộ answer sau lát: đã đo 3 lần liền nhau, 0 ca đổi nhãn (mục 1i) —
+  trước khi sửa thông báo trích nguồn ở mục 1i. Bản mới chưa đo lặp lại.
 - Nhiễu E2E: chưa đo (chỉ đo nhiễu bộ answer).
 - Nhiễu Gemini: chỉ có 2 lần, cách nhau vài giờ; không phải phép đo nhiễu thuần.
 

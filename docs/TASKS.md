@@ -436,3 +436,4 @@ Báo cáo: `artifacts/eval_results/report_p6.md`. Giai đoạn cuối; không c�
 - Bộ 33 ca answer chạy lại sau lát (`p6_answer_qwen_slice.json`): Refusal Accuracy 72.7273% (24/33, trước lát 57.5758%), Citation 86.6667%, Fact coverage RAG 25.9259% (7/27), 0 ca CHƯA ĐO, 0 false answer. 5 ca đổi lên: `ans-002`, `ans-003`, `ans-036`, `ans-037`, `ans-040`.
 - Sửa quy tắc nghìn: số có phần nguyên bằng `0` luôn là thập phân (`0.830` → `0.83`, trước đó đọc sai thành `830`).
 - Nhiễu sau lát (3 lần liền nhau): 72.7273% (24/33) ở cả 3 lần, 0 ca đổi nhãn, 0 ca khác nội dung, 0 false answer, 0 CHƯA ĐO.
+- Thông báo lỗi trích nguồn nay nêu giá trị sai và nhãn nguồn thật sự chứa nó (lấy từ bằng chứng, không nới validator). `ans-011`: 0/3 → 2/3. Bộ 33 ca (1 lần): 72.7273% (24/33) không đổi, `ans-048` lên, `ans-036` xuống.
