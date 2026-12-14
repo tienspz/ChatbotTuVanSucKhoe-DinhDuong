@@ -99,9 +99,9 @@ test('chat models are fetched and sanitized for the selector', async () => {
     fetchImpl: async (url, init) => {
       captured = { url, init };
       return new Response(JSON.stringify({
-        default_model_id: 'gemini:gemini-3.1-flash-lite',
+        default_model_id: 'gemini:gemini-4-hydrogen',
         models: [
-          { id: 'gemini:gemini-3.1-flash-lite', name: 'Gemini · gemini-3.1-flash-lite', provider: 'gemini', available: true },
+          { id: 'gemini:gemini-4-hydrogen', name: 'Gemini · gemini-4-hydrogen', provider: 'gemini', available: true },
           { id: 'ollama:qwen3:4b', name: 'Ollama · qwen3:4b', provider: 'ollama', available: false, reason: 'Chưa cài' },
           { id: 'invalid', name: 'Invalid', provider: 'unknown', available: true },
         ],
@@ -111,9 +111,9 @@ test('chat models are fetched and sanitized for the selector', async () => {
   assert.equal(captured.url, 'http://localhost:8000/api/models');
   assert.equal(captured.init.method, 'GET');
   assert.equal(captured.init.credentials, 'omit');
-  assert.equal(catalog.defaultModelId, 'gemini:gemini-3.1-flash-lite');
+  assert.equal(catalog.defaultModelId, 'gemini:gemini-4-hydrogen');
   assert.deepEqual(catalog.models.map(model => model.id), [
-    'gemini:gemini-3.1-flash-lite', 'ollama:qwen3:4b',
+    'gemini:gemini-4-hydrogen', 'ollama:qwen3:4b',
   ]);
 });
 test('chat model catalog reports connection and invalid-response errors', async () => {

@@ -170,6 +170,27 @@ def test_gemini_selection_does_not_depend_on_ollama(monkeypatch):
     assert selected.available
 
 
+def test_configured_gemini_hydrogen_is_catalog_default_and_selectable(monkeypatch):
+    monkeypatch.setattr(
+        "app.services.model_catalog.httpx.get",
+        lambda *_args, **_kwargs: _ollama_response([]),
+    )
+    settings = Settings(
+        _env_file=None,
+        llm_provider="gemini",
+        gemini_api_key="test-key",
+        gemini_model="gemini-4-hydrogen",
+    )
+
+    options = list_chat_models(settings)
+    selected = resolve_chat_model(settings, "gemini:gemini-4-hydrogen")
+
+    assert options[0].id == "gemini:gemini-4-hydrogen"
+    assert options[0].name == "Gemini · gemini-4-hydrogen"
+    assert options[0].available
+    assert selected.name == "gemini-4-hydrogen"
+
+
 def test_gemini_selection_requires_api_key():
     settings = Settings(_env_file=None, gemini_model="gemini-3.1-flash-lite")
 
