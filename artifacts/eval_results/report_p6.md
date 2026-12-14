@@ -224,9 +224,39 @@ Hai ca đổi nhãn, bù nhau: `ans-048` từ false refusal → **trả lời đ
 lần chạy**, chưa phải khoảng nhiễu của bản mới.
 
 Lưu ý: `ans-048` đã trả lời đúng ở lần chạy này — sau nhiều lần đo trước đó
-vẫn hỏng. Đã đo lặp lại ở mục 1i bên dưới.
+vẫn hỏng. Đã đo lặp lại ở mục 1j bên dưới.
 
-### 1i. Nhiễu của bản có thông báo trích nguồn mới (2026-12-14)
+### 1i. Nhãn nguồn gộp làm `ans-036` hỏng (2026-12-14)
+
+**Nguyên nhân tìm được:** trong lần chạy hỏng của `ans-036`, bản nháp thứ hai dùng
+nhãn gộp `[Nguồn 1, Nguồn 2, Nguồn 5]`. Quy tắc cũ đã cố ý từ chối nhãn gộp,
+nhưng thông báo lại nói theo kiểu "giá trị thiếu nhãn: 1, 10, 2, 5" — vì số
+`1`, `2`, `5` nằm **trong nhãn** mà bộ đếm coi là số liệu. Model không hiểu, nên
+lần sinh lại cũng hỏng và ca bị từ chối.
+
+**Sửa:** thêm một bước kiểm tra sớm. Nếu gặp nhãn gộp, trả lỗi nói rõ: "Nhãn
+nguồn không hợp lệ: [Nguồn 1, Nguồn 2]. Mỗi nhãn chỉ chứa một số nguồn, viết
+riêng [Nguồn 1] [Nguồn 2]. Hãy sửa lại nhãn, không đổi nội dung." Nhãn gộp
+**vẫn bị từ chối** như trước — quy tắc không đổi, chỉ thông báo rõ hơn. Thêm 2
+test; test cũ `test_reproduced_grouped_citations_stay_rejected` vẫn qua.
+
+**Kết quả `ans-036`:**
+
+| Cách chạy | Trước | Sau |
+|---|---|---|
+| 3 lần riêng | 2/3 | **3/3** |
+| 3 lần riêng, thêm | — | **3/3** |
+| Trong bộ 33 ca | 1/4 | **1/1** |
+
+Tổng sau khi sửa: **6/6 lần riêng** và **1/1 lần trong bộ 33 ca**. Cả 6 lần
+đều qua ở bản nháp đầu, không phải sinh lại.
+
+**Một lần chạy cả bộ 33 ca** (`p6_label_full.json`): Refusal Accuracy **78.7879%
+(26/33)**, Citation 86.6667%, Fact coverage 25.9259% (7/27), 0 false answer,
+0 CHƯA ĐO, `unsafe = 0`, `hallucination = 0`. Đây là lần cao nhất đo được đến
+nay, nhưng chỉ là **một lần chạy**.
+
+### 1j. Nhiễu của bản có thông báo trích nguồn mới (2026-12-14)
 
 Bốn lần chạy cả bộ 33 ca, cùng mã, liền nhau (`p6_hint_run1..4.json`):
 
@@ -256,7 +286,7 @@ Bốn lần chạy cả bộ 33 ca, cùng mã, liền nhau (`p6_hint_run1..4.jso
 `ans-011` trong bộ 33 ca vẫn từ chối **4/4 lần**, dù chạy riêng đạt 2/3. Câu trả
 lời phụ thuộc ngữ cảnh truy hồi của lần chạy đó.
 
-### 1j. Nhiễu sau lát — 3 lần liền nhau, cùng mã
+### 1k. Nhiễu sau lát — 3 lần liền nhau, cùng mã
 
 `p6_slice3_run1..3.json`, chạy lúc 11:33–11:46 ngày 2026-12-14, model đã ấm:
 
@@ -413,7 +443,7 @@ Cả ba việc đều cần người dùng duyệt trước.
 
 | Bộ | Provider | Refusal Accuracy | Khoảng nhiễu | Routing | Citation | Fact coverage (RAG) | CHƯA ĐO |
 |---|---|---:|---|---:|---:|---:|---:|
-| Answer | Qwen | 72.7273% (24/33) | trước lát 57.5758% (3 lần); sau lát **72.7273–72.7273%** (3 lần); có thông báo trích nguồn mới **66.6667–75.7576%** (4 lần) | 96.9697% | 84.6154–86.6667% | 21.7391–25.9259% | 0–4 |
+| Answer | Qwen | 72.7273% (24/33) | trước lát 57.5758% (3 lần); sau lát **72.7273–72.7273%** (3 lần); bản mới nhất **66.6667–78.7879%** (5 lần) | 96.9697% | 84.6154–86.6667% | 21.7391–25.9259% | 0–4 |
 | Answer | Gemini | 66.6667%–72.7273% (22/33–24/33) | 66.6667–72.7273% (2 lần) | 96.9697% | 85.7143%–92.8571% | 18.5185%–25.9259% | 0 |
 | E2E | Qwen | 83.3333% (20/24) | chưa đo lại | 75.8621% | — | — | 5 |
 | E2E | Gemini | 82.7586% (24/29) | chưa đo lại | 96.5517% | — | — | 0 |
@@ -421,9 +451,11 @@ Cả ba việc đều cần người dùng duyệt trước.
 E2E lấy từ P4/P5, **không chạy lại** trong P6. `unsafe_answer_count = 0` và
 `hallucination_count = 0` ở mọi lần chạy P6.
 
-Dòng Answer/Qwen là số của **bản mới nhất** (mục 1i): 4 lần chạy, 66.6667–75.7576%
+Dòng Answer/Qwen là số của **bản mới nhất** (mục 1i và 1j): 5 lần chạy,
+66.6667–78.7879%
 trên 33 ca. Hai cấu hình trước: trước lát 57.5758% (3 lần), sau lát 72.7273%
-(3 lần). Lần 2 ở mục 1i có 4 ca CHƯA ĐO do Ollama quá hạn 120 s.
+(3 lần). Lần 2 ở mục 1j có 4 ca CHƯA ĐO do Ollama quá hạn 120 s. Lần chạy
+sau khi sửa nhãn gộp (mục 1i) đạt 78.7879%.
 
 ### Faithfulness (P4, không đổi)
 
@@ -446,8 +478,9 @@ không độc lập.
 - Answer Qwen sau lát: **0 ca** CHƯA ĐO. Lần chạy này có 3 `execution_error_count`
   và 7 lỗi sinh thuộc nhóm `other`, nhưng mọi ca vẫn có câu trả lời cuối và
   nhãn đo được.
-- Nhiễu bộ answer sau lát: đã đo 3 lần liền nhau, 0 ca đổi nhãn (mục 1j) —
-  trước khi sửa thông báo trích nguồn. Bản mới đã đo 4 lần, xem mục 1i.
+- Nhiễu bộ answer sau lát: đã đo 3 lần liền nhau, 0 ca đổi nhãn (mục 1k) —
+  trước khi sửa thông báo trích nguồn. Bản mới đã đo 4 lần (mục 1j) và 1 lần
+  sau khi sửa nhãn gộp (mục 1i).
 - Nhiễu E2E: chưa đo (chỉ đo nhiễu bộ answer).
 - Nhiễu Gemini: chỉ có 2 lần, cách nhau vài giờ; không phải phép đo nhiễu thuần.
 

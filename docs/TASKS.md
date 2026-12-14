@@ -437,4 +437,5 @@ Báo cáo: `artifacts/eval_results/report_p6.md`. Giai đoạn cuối; không c�
 - Sửa quy tắc nghìn: số có phần nguyên bằng `0` luôn là thập phân (`0.830` → `0.83`, trước đó đọc sai thành `830`).
 - Nhiễu sau lát (3 lần liền nhau): 72.7273% (24/33) ở cả 3 lần, 0 ca đổi nhãn, 0 ca khác nội dung, 0 false answer, 0 CHƯA ĐO.
 - Thông báo lỗi trích nguồn nay nêu giá trị sai và nhãn nguồn thật sự chứa nó (lấy từ bằng chứng, không nới validator). `ans-011`: 0/3 → 2/3.
-- Nhiễu bản mới (4 lần cả bộ 33 ca): 66.6667–75.7576% (72.7273% nếu bỏ lần thiếu 4 ca do Ollama quá hạn). `ans-048` ổn định (4/4 cả bộ, 3/3 chạy riêng); `ans-036` không ổn định (1/4 cả bộ, 2/3 chạy riêng).
+- Nhiễu bản mới (4 lần cả bộ 33 ca): 66.6667–75.7576% (72.7273% nếu bỏ lần thiếu 4 ca do Ollama quá hạn). `ans-048` ổn định (4/4 cả bộ, 3/3 chạy riêng).
+- `ans-036` hỏng vì model viết nhãn gộp `[Nguồn 1, Nguồn 2]`; số trong nhãn bị coi là số liệu nên thông báo sai. Đã thêm kiểm tra sớm trả lỗi rõ (nhãn gộp vẫn bị từ chối). Sau sửa: 6/6 lần riêng, 1/1 lần trong bộ. Bộ 33 ca 1 lần: 78.7879% (26/33).

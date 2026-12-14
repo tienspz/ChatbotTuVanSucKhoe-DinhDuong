@@ -17,6 +17,11 @@ from app.services.advisor.concrete_values import (
 
 
 CITATION_PATTERN = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
+# A grouped label is not valid, but the model writes one often. Catch it first
+# so the retry gets a clear instruction instead of a value error.
+GROUPED_CITATION_PATTERN = re.compile(
+    r"\[Nguồn\s+\d+(?:\s*[,;]\s*(?:Nguồn\s+)?\d+)+\]", re.IGNORECASE
+)
 # A label written right after the sentence-final period still cites that
 # sentence: "... 5 g. [Nguồn 2] Tuy nhiên ..." cites Nguồn 2 for the 5 g.
 LEADING_CITATION_PATTERN = re.compile(
@@ -68,6 +73,14 @@ def validate_rag_answer(answer: str, evidence: tuple[EvidenceItem, ...]) -> None
     """Validate final RAG text before deterministic source metadata is attached."""
     ensure_response_clean(answer)
     citations = citations_from_evidence(evidence)
+    grouped = GROUPED_CITATION_PATTERN.search(answer)
+    if grouped:
+        raise CitationValidationError(
+            "Nhãn nguồn không hợp lệ: "
+            + grouped.group(0)
+            + ". Mỗi nhãn chỉ chứa một số nguồn, viết riêng "
+            "[Nguồn 1] [Nguồn 2]. Hãy sửa lại nhãn, không đổi nội dung."
+        )
     references = [int(value) for value in CITATION_PATTERN.findall(answer)]
     if not references:
         raise CitationValidationError(

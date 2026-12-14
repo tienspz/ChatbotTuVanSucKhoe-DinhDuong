@@ -339,6 +339,43 @@ def test_value_cited_to_the_source_that_holds_it_is_accepted() -> None:
     )
 
 
+def _two_salt_sources() -> tuple[EvidenceItem, ...]:
+    return (
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="who-1",
+            title="WHO fact sheet",
+            page_number=1,
+        ),
+        EvidenceItem(
+            content="Adults should keep salt below 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="who-2",
+            title="WHO salt guideline",
+            page_number=3,
+        ),
+    )
+
+
+def test_grouped_label_is_rejected_with_a_rewrite_instruction() -> None:
+    with pytest.raises(CitationValidationError) as excinfo:
+        validate_rag_answer(
+            "Giữ muối dưới 5 g/ngày [Nguồn 1, Nguồn 2].", _two_salt_sources()
+        )
+
+    message = str(excinfo.value)
+    assert "[Nguồn 1, Nguồn 2]" in message
+    assert "Mỗi nhãn chỉ chứa một số nguồn" in message
+    assert "[Nguồn 1] [Nguồn 2]" in message
+
+
+def test_separate_labels_are_accepted_for_the_same_sentence() -> None:
+    validate_rag_answer(
+        "Giữ muối dưới 5 g/ngày [Nguồn 1] [Nguồn 2].", _two_salt_sources()
+    )
+
+
 def test_leading_zero_decimal_is_not_read_as_thousands() -> None:
     from app.services.advisor.concrete_values import normalize_concrete_value
 
