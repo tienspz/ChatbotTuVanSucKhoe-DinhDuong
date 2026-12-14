@@ -115,7 +115,11 @@ def validate_rag_answer(answer: str, evidence: tuple[EvidenceItem, ...]) -> None
     mismatched_values = unsupported_cited_values(answer, evidence)
     if mismatched_values:
         raise CitationValidationError(
-            "Một số giá trị trong câu trả lời không khớp với nguồn được trích dẫn."
+            "Câu trả lời gán giá trị cho nguồn không chứa giá trị đó: "
+            + ", ".join(mismatched_values)
+            + ". "
+            + _value_source_hints(mismatched_values, evidence)
+            + " Hãy gắn giá trị đó vào nhãn nguồn thật sự chứa nó, hoặc bỏ nó."
         )
     unit_mismatches = unsupported_value_units(answer, evidence)
     if unit_mismatches:
@@ -141,6 +145,32 @@ def unsupported_value_units(
         if same_value_other_unit or value in supported_values:
             mismatches.append(f"{value} {unit}")
     return tuple(mismatches)
+
+
+def _value_source_hints(
+    values: tuple[str, ...], evidence: tuple[EvidenceItem, ...]
+) -> str:
+    """Tell the model which source labels actually hold a rejected value.
+
+    The text comes from the evidence only, so this guides the citation place
+    without accepting a value the sources do not contain.
+    """
+    groups = evidence_groups_by_source(evidence)
+    hints: list[str] = []
+    for value in values:
+        labels = [
+            f"[Nguồn {index}]"
+            for index, group in enumerate(groups, start=1)
+            if value
+            in extract_concrete_values(
+                " ".join(item.content for item in group)
+            )
+        ]
+        if labels:
+            hints.append(f"{value} chỉ có trong {', '.join(labels)}")
+        else:
+            hints.append(f"{value} không có trong nguồn nào")
+    return "; ".join(hints) + "."
 
 
 def unlabeled_numeric_claims(answer: str) -> tuple[str, ...]:

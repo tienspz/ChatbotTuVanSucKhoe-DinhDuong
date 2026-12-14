@@ -1,6 +1,9 @@
 import pytest
 
-from app.services.advisor.errors import MalformedAdvisorResponseError
+from app.services.advisor.errors import (
+    CitationValidationError,
+    MalformedAdvisorResponseError,
+)
 from app.services.advisor.models import EvidenceItem, EvidenceType
 from app.services.advisor.validation import (
     unsupported_concrete_values,
@@ -294,6 +297,46 @@ def test_numeric_sentence_without_its_own_label_is_rejected() -> None:
         )
 
     assert "nhãn nguồn riêng" in str(excinfo.value)
+
+
+def _salt_sources() -> tuple[EvidenceItem, ...]:
+    return (
+        EvidenceItem(
+            content="Keep salt intake to less than 5 g/day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="who-1",
+            title="WHO fact sheet",
+            page_number=1,
+        ),
+        EvidenceItem(
+            content="WHO recommends less than 2000 mg/day of sodium for adults.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="who-2",
+            title="WHO sodium guideline",
+            page_number=2,
+        ),
+    )
+
+
+def test_mismatched_value_message_names_the_source_that_holds_it() -> None:
+    with pytest.raises(CitationValidationError) as excinfo:
+        validate_rag_answer(
+            "Giữ lượng muối dưới 5 g/ngày [Nguồn 1], "
+            "tương đương khoảng 2.000 mg natri [Nguồn 1].",
+            _salt_sources(),
+        )
+
+    message = str(excinfo.value)
+    assert "2000" in message
+    assert "[Nguồn 2]" in message
+
+
+def test_value_cited_to_the_source_that_holds_it_is_accepted() -> None:
+    validate_rag_answer(
+        "Giữ lượng muối dưới 5 g/ngày [Nguồn 1], "
+        "tương đương khoảng 2.000 mg natri [Nguồn 2].",
+        _salt_sources(),
+    )
 
 
 def test_leading_zero_decimal_is_not_read_as_thousands() -> None:
