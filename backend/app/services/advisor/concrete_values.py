@@ -109,7 +109,7 @@ def extract_concrete_values(text: str) -> set[str]:
         if word == "muoi" and "mười" not in folded:
             continue
         if re.search(
-            rf"(?<![a-z0-9]){word}\s+(?:{COUNT_UNITS})(?![a-z0-9])",
+            rf"(?<![a-z0-9]){word}\s+(?:different\s+)?(?:{COUNT_UNITS})(?![a-z0-9])",
             normalized,
         ):
             values.add(value)

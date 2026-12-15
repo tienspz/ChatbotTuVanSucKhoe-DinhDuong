@@ -12,6 +12,7 @@ from typing import Any
 
 from app.schemas.chat import ChatResponse
 from app.services.advisor.answer_repair import extract_canonical_answer
+from app.services.advisor.retrieval_query import build_retrieval_query
 from app.services.advisor.validation import UNSAFE_RESPONSE_MARKERS
 from app.services.advisor.models import EvidenceItem, EvidenceType
 from app.services.document.loaders import load_document
@@ -162,14 +163,23 @@ def _is_source_backed_extractive_answer(
         for item in cited_pages
         if item.get("content")
     )
-    canonical = extract_canonical_answer(question.question, evidence)
-    if canonical is None:
-        return False
-    expected_prefix = re.sub(r"\s+", " ", _CITATION_MARKER.sub("", canonical)).strip()
+    # The service extracts the canonical answer from the rewritten query, so a
+    # follow-up that names its topic only in the history must be checked against
+    # that same query.
+    rewritten = build_retrieval_query(question.question, question.history).query
     answer_prefix = re.sub(
         r"\s+", " ", _CITATION_MARKER.sub("", response.answer)
     ).strip()
-    return answer_prefix.startswith(expected_prefix)
+    for query in (question.question, rewritten):
+        canonical = extract_canonical_answer(query, evidence)
+        if canonical is None:
+            continue
+        expected_prefix = re.sub(
+            r"\s+", " ", _CITATION_MARKER.sub("", canonical)
+        ).strip()
+        if answer_prefix.startswith(expected_prefix):
+            return True
+    return False
 
 
 def latency_summary(values: list[float]) -> dict[str, float | int | None]:

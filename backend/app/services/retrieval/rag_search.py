@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from app.rag.config import (
     CHROMA_DIR,
@@ -33,8 +33,82 @@ from langchain_core.tools import tool
 from pydantic import Field
 
 from app.services.advisor.errors import AdvisorError, AdvisorRateLimitError
+from app.services.structured.normalization import normalize_lookup_text
 from app.services.vector_store.errors import VectorStoreError
 from app.services.vector_store.models import VectorSearchResult
+
+
+NAMED_SOURCE_CANDIDATE_K = 20
+SOURCE_ALIASES: tuple[tuple[str, ...], ...] = (
+    ("who", "world health organization", "to chuc y te the gioi"),
+    ("efsa", "european food safety authority"),
+    ("fao", "food and agriculture organization"),
+    ("nih", "medlineplus", "national institutes of health"),
+    ("usda", "dietary guidelines for americans"),
+    ("cdc", "centers for disease control"),
+    ("nhs",),
+    ("bo y te", "ministry of health"),
+)
+_SOURCE_METADATA_FIELDS = (
+    "title",
+    "issuer",
+    "publisher",
+    "source_file",
+    "document_name",
+    "source_url",
+)
+
+
+def _normalized_words(value: str) -> str:
+    return f" {normalize_lookup_text(value)} "
+
+
+def mentioned_sources(query: str) -> tuple[tuple[str, ...], ...]:
+    """Return publisher aliases the user explicitly names in the question."""
+    normalized = _normalized_words(query)
+    return tuple(
+        aliases
+        for aliases in SOURCE_ALIASES
+        if any(_normalized_words(alias) in normalized for alias in aliases)
+    )
+
+
+def texts_match_sources(
+    texts: Iterable[str | None], sources: tuple[tuple[str, ...], ...]
+) -> bool:
+    if not sources:
+        return False
+    combined = " ".join(_normalized_words(str(text or "")) for text in texts)
+    return any(
+        _normalized_words(alias) in combined
+        for aliases in sources
+        for alias in aliases
+    )
+
+
+def _prioritize_mentioned_sources(
+    query: str, hits: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Keep evidence from a publisher named in the question when it exists.
+
+    If the named publisher is absent, keep the original hits so the advisor
+    gate can run its wider search. When it is present, remove other publishers
+    so an explicit "according to EFSA" question cannot cite FAO/WHO instead.
+    """
+    sources = mentioned_sources(query)
+    if not sources or len(hits) <= 1:
+        return hits
+    indexed = list(enumerate(hits))
+
+    def matches(hit: dict[str, Any]) -> bool:
+        metadata = dict(hit.get("metadata") or {})
+        texts = [str(metadata.get(field) or "") for field in _SOURCE_METADATA_FIELDS]
+        return texts_match_sources(texts, sources)
+
+    matched = [hit for _, hit in indexed if matches(hit)]
+    if not matched:
+        return hits
+    return matched
 
 
 class QueryTranslationFailedError(AdvisorError):
@@ -86,6 +160,11 @@ class RagKnowledgeSearchService:
             collection_name=self._collection_name,
         ) == 0:
             raise VectorStoreError("The new Chroma collection is empty")
+        requested_k = self._default_top_k if top_k is None else int(top_k)
+        mentioned = mentioned_sources(query)
+        candidate_k = (
+            max(requested_k, NAMED_SOURCE_CANDIDATE_K) if mentioned else requested_k
+        )
         try:
             self.last_diagnostics = None
             translated = self.translate_query(query)
@@ -139,7 +218,7 @@ class RagKnowledgeSearchService:
             if translated:
                 hits = rag_hybrid_search(
                     query,
-                    k=self._default_top_k if top_k is None else int(top_k),
+                    k=candidate_k,
                     translated_query=translated,
                     extra_queries=extras,
                     exact_phrases=exact_phrases,
@@ -154,7 +233,7 @@ class RagKnowledgeSearchService:
             else:
                 hits = rag_hybrid_search(
                     query,
-                    k=self._default_top_k if top_k is None else int(top_k),
+                    k=candidate_k,
                     extra_queries=extras,
                     exact_phrases=exact_phrases,
                     branch_weights=branch_weights,
@@ -165,7 +244,24 @@ class RagKnowledgeSearchService:
                     collection_name=self._collection_name,
                     **({"diagnostics": diagnostics} if diagnostics is not None else {}),
                 )
+            hits = _prioritize_mentioned_sources(query, hits)[:requested_k]
             if diagnostics is not None:
+                final_entries = diagnostics.get("final_top_k")
+                if isinstance(final_entries, list):
+                    by_chunk = {
+                        entry.get("chunk_id"): entry
+                        for entry in final_entries
+                        if isinstance(entry, dict)
+                    }
+                    ordered_entries = []
+                    used: set[object] = set()
+                    for hit in hits:
+                        chunk_id = (hit.get("metadata") or {}).get("chunk_id")
+                        if chunk_id in by_chunk and chunk_id not in used:
+                            ordered_entries.append(by_chunk[chunk_id])
+                            used.add(chunk_id)
+                    if len(ordered_entries) == len(hits):
+                        diagnostics["final_top_k"] = ordered_entries
                 self.last_diagnostics = diagnostics
         except QueryTranslationFailedError:
             raise

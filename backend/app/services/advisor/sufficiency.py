@@ -30,6 +30,11 @@ CONDITION_ANCHORS = (
 SPECIFICITY_MARKERS = (
     ("giai doan cuoi", "end stage", "end-stage"),
 )
+# The cross-encoder logit is the only relevance score on a comparable scale.
+# RRF scores are rank-fusion sums (about 0.016 per branch, at most ~0.07), so
+# the old 0.72 cut-off made the semantic branch unreachable whenever the
+# reranker ran. It stays as the fallback for a store without rerank scores.
+MIN_RERANK_SUPPORT_SCORE = 0.0
 MIN_SEMANTIC_SUPPORT_SCORE = 0.72
 
 
@@ -108,7 +113,13 @@ class BaselineEvidenceSufficiencyPolicy:
         minimum_overlap = 1 if len(query_terms) <= 3 else 2
         if len(overlap) >= minimum_overlap:
             return SufficiencyDecision(True, "expanded_lexical_support")
-        if any(
+        rerank_scores = [
+            item.rerank_score for item in evidence if item.rerank_score is not None
+        ]
+        if rerank_scores:
+            if max(rerank_scores) >= MIN_RERANK_SUPPORT_SCORE:
+                return SufficiencyDecision(True, "high_semantic_support")
+        elif any(
             item.relevance_score is not None
             and item.relevance_score >= MIN_SEMANTIC_SUPPORT_SCORE
             for item in evidence

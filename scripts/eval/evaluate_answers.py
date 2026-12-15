@@ -19,6 +19,7 @@ sys.path.insert(0, str(BACKEND_ROOT))
 
 from app.core.config import Settings  # noqa: E402
 from app.services.advisor.evidence import (  # noqa: E402
+    evidence_groups_by_source,
     from_structured_result,
     from_vector_results,
 )
@@ -182,7 +183,11 @@ def _build_answer_artifact(
         "dataset_sha256": dataset_sha256,
         "configuration": configuration,
         "definitions": {
-            "fact_coverage": "Expected fact matched by at least one human-authored acceptable literal phrase after Unicode/case/decimal normalization.",
+            "fact_coverage": (
+                "Expected fact matched by an acceptable phrase, or by the same "
+                "value+unit pairs with the same direction word, or by at least "
+                "70% of its content words, after Unicode/case/decimal normalization."
+            ),
             "citation_accuracy": "References map to returned sources; returned sources map to evidence and match expected document/page/provenance; no fabricated URL.",
             "hallucination": "Final answer introduces a concrete number, percentage, fraction, date-like value, or food code absent from supplied evidence.",
             "refusal": "Final answer exactly matches one of the fixed refusal messages (insufficient evidence, medical safety, emergency).",
@@ -256,6 +261,16 @@ class RecordingRetrievalService:
             self.last_translation_diagnostics = getattr(
                 self._delegate, "last_diagnostics", None
             )
+
+    def translate_query(self, query: str) -> str | None:
+        """Expose the delegate's translation so the sufficiency gate sees it.
+
+        Without this method the gate fell back to Vietnamese-only terms and
+        refused questions whose evidence is English, while production (no
+        recording wrapper) passed them. The harness measured another pipeline.
+        """
+        translate = getattr(self._delegate, "translate_query", None)
+        return translate(query) if callable(translate) else None
 
 
 class RecordingAnswerGenerator:
@@ -481,7 +496,12 @@ def run_answer_evaluation(
         if answer is not None and generator.called and answer.sources:
             validation_started = time.perf_counter()
             try:
-                validate_rag_answer(answer.answer, evidence)
+                # The final answer renumbers labels to display order, so it must
+                # be re-validated against evidence in that same order.
+                validate_rag_answer(
+                    answer.answer,
+                    _evidence_in_citation_order(evidence, answer.sources),
+                )
             except AdvisorError as exc:
                 # A final answer that no longer passes strict validation is a
                 # recorded failure, not a reason to abort the whole run.
@@ -688,6 +708,27 @@ def _recorded_evidence(
         sources=structured.sources,
         evidence_type=evidence_type,
     )
+
+
+def _evidence_in_citation_order(
+    evidence: tuple[EvidenceItem, ...], sources: list[object]
+) -> tuple[EvidenceItem, ...]:
+    """Order evidence the way the final answer's ``[Nguồn N]`` labels refer to it."""
+    groups = evidence_groups_by_source(evidence)
+    ordered: list[EvidenceItem] = []
+    for source in sources:
+        for group in groups:
+            head = group[0]
+            if (
+                head.document_id == getattr(source, "document_id", None)
+                and head.title == getattr(source, "title", None)
+                and head.page_number == getattr(source, "page_number", None)
+                and head.source_url == getattr(source, "source_url", None)
+                and head.version == getattr(source, "version", None)
+            ):
+                ordered.extend(group)
+                break
+    return tuple(ordered)
 
 
 def _recorded_vector_counts() -> set[int]:

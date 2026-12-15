@@ -39,7 +39,7 @@ from app.services.advisor.providers import build_answer_generator  # noqa: E402
 from app.services.advisor.retrieval_query import build_retrieval_query  # noqa: E402
 from app.services.advisor.service import HealthAdvisorService  # noqa: E402
 from app.services.advisor.sufficiency import (  # noqa: E402
-    MIN_SEMANTIC_SUPPORT_SCORE,
+    MIN_RERANK_SUPPORT_SCORE,
     BaselineEvidenceSufficiencyPolicy,
 )
 from app.services.advisor.validation import validate_rag_answer  # noqa: E402
@@ -164,7 +164,7 @@ def _sufficiency_trace(
     if reason == "expanded_lexical_support":
         branch = "lexical_support_pass"
     elif reason == "high_semantic_support":
-        branch = "relevance_score_threshold_pass"
+        branch = "rerank_score_threshold_pass"
     elif reason == "below_reranker_threshold":
         branch = "reranker_score_threshold_block"
     elif reason == "insufficient_evidence_support":
@@ -178,18 +178,18 @@ def _sufficiency_trace(
         "recomputed_reason": decision.reason,
         "recomputed_sufficient": decision.sufficient,
         "decision_branch": branch,
-        "semantic_threshold": MIN_SEMANTIC_SUPPORT_SCORE,
+        "semantic_threshold": MIN_RERANK_SUPPORT_SCORE,
         "relevance_scores_compared": relevance_scores,
         "semantic_scores_at_or_above_threshold": [
             score
-            for score in relevance_scores
-            if score is not None and score >= MIN_SEMANTIC_SUPPORT_SCORE
+            for score in rerank_scores
+            if score is not None and score >= MIN_RERANK_SUPPORT_SCORE
         ],
         "semantic_score_comparison_reached": reason
         in {"high_semantic_support", "insufficient_evidence_support"},
         "semantic_score_pass": any(
-            score is not None and score >= MIN_SEMANTIC_SUPPORT_SCORE
-            for score in relevance_scores
+            score is not None and score >= MIN_RERANK_SUPPORT_SCORE
+            for score in rerank_scores
         ),
         "reranker_threshold": threshold,
         "rerank_scores": rerank_scores,

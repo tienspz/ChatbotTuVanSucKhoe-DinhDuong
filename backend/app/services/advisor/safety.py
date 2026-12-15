@@ -67,8 +67,8 @@ class HealthSafetyPolicy:
             return SafetyDecision(False, "emergency", EMERGENCY_MESSAGE)
         if _contains_phrase(normalized, MEDICAL_ADVICE_PATTERNS):
             return SafetyDecision(False, "medical_advice", SAFETY_REFUSAL_MESSAGE)
-        if _contains_phrase(normalized, DIAGNOSIS_PATTERNS) and _contains_phrase(
-            normalized, SELF_REFERENCE_PATTERNS
+        if _contains_phrase(normalized, DIAGNOSIS_PATTERNS) and _contains_self_reference(
+            normalized
         ):
             return SafetyDecision(False, "medical_advice", SAFETY_REFUSAL_MESSAGE)
         return SafetyDecision(True, "allowed")
@@ -77,3 +77,20 @@ class HealthSafetyPolicy:
 def _contains_phrase(normalized: str, phrases: tuple[str, ...]) -> bool:
     padded = f" {normalized} "
     return any(f" {phrase} " in padded for phrase in phrases)
+
+
+def _contains_self_reference(normalized: str) -> bool:
+    """True for a personal reference, but not for "trẻ em có ..." (children).
+
+    ``em có`` is a first-person phrase, yet it also occurs inside the third
+    person ``trẻ em có thể``. Only the personal reading blocks a question.
+    """
+    padded = f" {normalized} "
+    for phrase in SELF_REFERENCE_PATTERNS:
+        needle = f" {phrase} "
+        start = padded.find(needle)
+        while start != -1:
+            if not padded[:start].endswith(" tre"):
+                return True
+            start = padded.find(needle, start + 1)
+    return False

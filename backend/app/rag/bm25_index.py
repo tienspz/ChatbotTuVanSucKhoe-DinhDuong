@@ -122,6 +122,10 @@ class Bm25Index:
             for score, index in scores[:k]
         ]
 
+    def document_frequency(self, token: str) -> int:
+        """Number of chunks that contain ``token`` at least once."""
+        return sum(1 for frequency in self._frequencies if token in frequency)
+
     def phrase_search(
         self,
         phrase: str,
@@ -136,7 +140,7 @@ class Bm25Index:
         be diluted by many topically similar passages.
         """
         key = phrase_key(phrase)
-        if len(key) < 8 or k <= 0:
+        if len(key) < 5 or k <= 0:
             return []
         allowed = _allowed_indices(self._chunks, where)
         matches: list[tuple[int, int]] = []

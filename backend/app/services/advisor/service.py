@@ -539,6 +539,7 @@ class HealthAdvisorService:
         feedback: str | None,
         relevant_history: Sequence[object] = (),
         decision: PolicyDecision | None = None,
+        canonical_query: str | None = None,
     ) -> str:
         prompt_question = (
             f"{format_chat_history(relevant_history)}Câu hỏi hiện tại:\n{question}"
@@ -551,7 +552,12 @@ class HealthAdvisorService:
         if feedback:
             evidence_context += "\n\nYêu cầu sửa câu trả lời trước: " + feedback
         if not feedback:
-            canonical = extract_canonical_answer(question, evidence)
+            # A follow-up ("Vậy giới hạn là bao nhiêu gam?") names its topic only
+            # in the history, so the rewritten retrieval query is the text that
+            # carries the trigger word for the canonical extractive answer.
+            canonical = extract_canonical_answer(
+                canonical_query or question, evidence
+            )
             if canonical is not None:
                 return canonical
         return self._generator.generate(

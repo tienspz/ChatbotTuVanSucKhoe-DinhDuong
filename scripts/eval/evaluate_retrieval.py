@@ -8,6 +8,7 @@ an LLM judge: relevance is judged deterministically against the declared
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -143,6 +144,7 @@ def run_evaluation(
         "split": dataset.split,
         "evaluation_name": dataset.name,
         "dataset_path": dataset_path.as_posix(),
+        "dataset_sha256": hashlib.sha256(dataset_path.read_bytes()).hexdigest(),
         "generated_at_utc": datetime.now(UTC).isoformat(),
         "configuration": {
             "pipeline": "app.rag (PyMuPDF -> E5 -> ChromaDB)",

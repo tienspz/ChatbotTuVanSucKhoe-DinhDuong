@@ -517,3 +517,65 @@
 - Câu hỏi v2: Theo nguồn, nên ăn các loại cá giàu omega-3 được nêu bao nhiêu lần mỗi tuần?
 - Nguồn: `2f54baf79c1a4811` tr. 2: “Most people should try to eat these fish two times a week.”
 - Lý do: **SỬA gold retrieval** sang `2f54baf79c1a4811`, tr. 2 và/hoặc `f2aff6caeb3a3810`, tr. 3–4; bỏ tr. 1 chỉ là trang tiêu đề. Giữ phạm vi về lượng cá ăn mỗi tuần/nguồn omega-3 rõ ràng. ## Tóm tắt đề xuất
+## Cập nhật 2026-12-15 — hoàn thiện gold ans-017/e2e-017 và ans-018/e2e-018 (đối chiếu trực tiếp `chunks.jsonl`)
+
+## ans-017 / e2e-017
+- Verdict: **SỬA**; `expected_source_document` `e2c6dbac9a6affa8` tr. 220 → `45ca4e442c72df44` tr. 31.
+- Fact: "Trẻ sơ sinh, trẻ em, thanh thiếu niên và phụ nữ trong độ tuổi sinh đẻ, đặc biệt phụ nữ mang thai" → "Trẻ sơ sinh, trẻ em và phụ nữ mang thai có nhu cầu sắt cao".
+- Acceptable phrase: "infants, children, adolescents, and women of childbearing age" → "infants, children, pregnant women".
+- Nguồn: `45ca4e442c72df44` tr. 31 (EFSA DRV): "subjects at greatest risk are those with high iron requirements owing to growth (infants, children, pregnant women) or high losses (women with high menstrual losses), or those with impaired absorption".
+- Lý do: câu hỏi nêu rõ "Theo nguồn EFSA"; cụm tiếng Anh cũ **không tồn tại trong bất kỳ chunk nào** (đã kiểm toàn bộ `chunks.jsonl`), nên gold không thể chấm đúng. EFSA tr. 31 là nguồn trả lời trực tiếp.
+
+## ans-018 / e2e-018
+- Verdict: **THÊM NGUỒN THAY THẾ CHẤP NHẬN**; giữ `e2c6dbac9a6affa8` tr. 77, thêm `acceptable_documents = ["5de84435a40c414c"]`.
+- Nguồn: `5de84435a40c414c` tr. 4 (NIH Folate fact sheet): "taking folic acid before becoming pregnant and during early pregnancy helps prevent neural tube defects in babies".
+- Lý do: hai tài liệu chính thức cùng trả lời câu hỏi (FAO/WHO tr. 77 và NIH fact sheet tr. 4). Cùng cơ chế "accepted alternate document" đã dùng trong `eval/retrieval_questions.json`.
+
+## Cập nhật 2026-12-15 — xác minh gold retrieval (đối chiếu trực tiếp `chunks.jsonl`)
+
+Không nới tiêu chí định lượng, không sửa `data/`. Các sửa đổi dưới đây chỉ thay gold đã sai/khớp nhầm chuỗi hoặc bổ sung cụm từ có nguyên văn trong nguồn đã khai báo.
+
+## ret-011
+- Verdict: **BỔ SUNG CỤM TỪ**; nguồn thay thế `29341e61051cb020` tr. 2 đã có trong `accepted_documents`/`accepted_pairs`, nhưng thiếu cụm khớp.
+- Nguồn: `29341e61051cb020` tr. 2: "For adults, WHO recommends less than 2000 mg/day of sodium (equivalent to less than 5 g/day salt)".
+- Lý do: thêm `expected_keywords` "less than 2000 mg/day of sodium" cho đúng cách diễn đạt của nguồn WHO đã được chấp nhận; giữ nguyên tài liệu/trang vàng gốc.
+
+## ret-013
+- Verdict: **SỬA**; `dbabba676656042b` tr. 28 / "wash" → `bb764c5acadefc24` tr. 9 / "rửa tay sạch trước khi chế biến".
+- Nguồn: `bb764c5acadefc24` tr. 9: "Người chăm sóc cần rửa tay sạch trước khi chế biến và cho trẻ ăn, sử dụng dụng cụ ăn uống sạch sẽ nhằm phòng ngừa các bệnh nhiễm khuẩn".
+- Lý do: gold cũ khớp chữ "WASH" trong tên tổ chức (World Action on Salt and Health), danh sách accepted_pairs sinh từ chuỗi "wash"; nguồn tiếng Việt trên trả lời trực tiếp. Thu gọn accepted_documents/accepted_pairs về trang có chứng cứ.
+
+## ret-017
+- Verdict: **SỬA**; `e2c6dbac9a6affa8` tr. 220 → `45ca4e442c72df44` tr. 31.
+- Nguồn: `45ca4e442c72df44` tr. 31: "subjects at greatest risk for iron deficiency are those with high iron requirements owing to growth (infants, children, pregnant women) or high losses (women with high menstrual losses)".
+- Lý do: câu hỏi nêu rõ "Theo EFSA", nhưng `e2c6dbac9a6affa8` là báo cáo FAO/WHO 2002, không phải EFSA. Nguồn EFSA DRV tr. 31 trả lời trực tiếp và khớp gold của `ans-017`.
+
+## ret-022
+- Verdict: **BỔ SUNG CỤM TỪ**; giữ `6b88f226151221cb` tr. 7–8.
+- Nguồn: `6b88f226151221cb` tr. 7 (chunk p6–7): "with the goal of eliminating industrially-produced trans fat".
+- Lý do: thêm `expected_keywords` "industrially-produced trans" (có gạch nối) cho biến thể chính tả của cùng trang vàng.
+
+## ret-025
+- Verdict: **BỔ SUNG TRANG + CỤM TỪ**; giữ `c81708533f9688dc` tr. 29, thêm tr. 28.
+- Nguồn: `c81708533f9688dc` tr. 28: "Specific NPPU values determined for milk, soya protein isolate and wheat were 81%, 78% and 66%, respectively".
+- Lý do: trang 28 trả lời trực tiếp thứ hạng NPPU (sữa 81% > đậu nành 78% > lúa mì 66%); thêm `accepted_pairs` tr. 28 và cụm "81%, 78% and 66%".
+
+## ret-028
+- Verdict: **SỬA TRANG + BỔ SUNG CỤM TỪ**; `ed4e0f4cde44a20a` tr. 24 → tr. 2.
+- Nguồn: `ed4e0f4cde44a20a` tr. 2: "Ultra-processed foods (UPF) are..."; `6e97c8ec6bc026a0` tr. 30 (đã trong accepted_documents/pairs): "ultra processed foods".
+- Lý do: tr. 24 là danh mục tài liệu tham khảo; nội dung trả lời nằm ở tr. 2 (tóm tắt). Thêm biến thể không gạch nối "ultra processed" cho nguồn DGA đã được chấp nhận.
+
+## ret-032
+- Verdict: **SỬA**; `3cb60c5f62937c58` tr. 24 / "cá" → `40bbd759242f8408` tr. 3, thêm nguồn thay thế `f2aff6caeb3a3810` tr. 1–2.
+- Nguồn: `40bbd759242f8408` tr. 3: "Oily fish is particularly rich in omega-3 fatty acids."; `f2aff6caeb3a3810` tr. 1–2: "DHA and EPA are found in fish and other seafood.".
+- Lý do: gold cũ là bộ câu hỏi dinh dưỡng trẻ em, từ khóa "cá" khớp nhầm chuỗi "các"; hai nguồn trên trả lời trực tiếp câu hỏi.
+
+## ret-035
+- Verdict: **SỬA**; `45b9c68d0554d909` tr. 178 / "tiểu đường" → `bc56c94c71e3deb5` tr. 2.
+- Nguồn: `bc56c94c71e3deb5` tr. 2: "All eating plans for diabetes have a few things in common, including eating the right foods in the right amounts at the right times." và "it's important to eat the right amount of food every day.".
+- Lý do: tr. 178 của hướng dẫn bệnh thận chỉ nhắc "bệnh tiểu đường do đột biến HNF1β" trong ADPKD, không nói kiểm soát khẩu phần; nguồn MedlinePlus trả lời trực tiếp.
+
+## ret-066
+- Verdict: **SỬA**; `47501bad9fff5079` tr. 40 / "soluble fibre" → `29dddf83f5f63764` tr. 1.
+- Nguồn: `29dddf83f5f63764` tr. 1: "You may also see it listed on a food label as soluble fiber or insoluble fiber... Good sources of dietary fiber include: Whole grains Nuts and seeds Fruit and vegetables".
+- Lý do: gold cũ là danh mục tài liệu tham khảo (tiêu đề bài báo "Soluble fibers from psyllium..."), không liệt kê thực phẩm; nguồn MedlinePlus trả lời trực tiếp.

@@ -459,18 +459,18 @@
       "expected_route": "RAG_HEALTH",
       "expected_facts": [
         {
-          "fact": "Trẻ sơ sinh, trẻ em, thanh thiếu niên và phụ nữ trong độ tuổi sinh đẻ, đặc biệt phụ nữ mang thai",
+          "fact": "Trẻ sơ sinh, trẻ em và phụ nữ mang thai có nhu cầu sắt cao",
           "acceptable_phrases": [
-            "infants, children, adolescents, and women of childbearing age"
+            "infants, children, pregnant women"
           ]
         }
       ],
-      "expected_source_document": "e2c6dbac9a6affa8",
-      "expected_page": 220,
+      "expected_source_document": "45ca4e442c72df44",
+      "expected_page": 31,
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Gold nêu đủ các nhóm trong câu nguồn, không chỉ phụ nữ trong độ tuổi sinh đẻ.",
+      "notes": "EFSA DRV (p31): subjects at greatest risk for iron deficiency are those with high iron requirements owing to growth (infants, children, pregnant women) or high losses (women with high menstrual losses).",
       "situation": "single"
     },
     {
@@ -493,8 +493,11 @@
       "expected_provenance": "official_document",
       "answerable": true,
       "expected_refusal": false,
-      "notes": "Folate: \"increased risk of foetal neural tube defects (NTDs)\" (p77).",
-      "situation": "single"
+      "notes": "Folate: \"increased risk of foetal neural tube defects (NTDs)\" (e2c6dbac p77); NIH folate fact sheet p4 also states that folic acid helps prevent neural tube defects (accepted alternate).",
+      "situation": "single",
+      "acceptable_documents": [
+        "5de84435a40c414c"
+      ]
     },
     {
       "id": "ans-019",

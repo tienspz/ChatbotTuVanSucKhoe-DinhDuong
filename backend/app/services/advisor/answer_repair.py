@@ -27,7 +27,7 @@ _DENIAL_OPENING = re.compile(
 _DENIAL_TOPICS = ("thông tin", "dữ liệu", "tài liệu", "căn cứ", "cơ sở")
 _LEADING_CONNECTOR = re.compile(r"^(?:tuy nhiên|nhưng|song)\s*[,:]?[ \t]*", re.IGNORECASE)
 _QUANTITY_INTENT = re.compile(
-    r"\b(?:bao nhiêu|mức\s+(?:tối\s+đa|tối\s+thiểu|khuyến\s+nghị)|"
+    r"\b(?:bao nhiêu|mức\s+(?:tối\s+đa|tối\s+thiểu|khuyến\s+nghị|nào)|"
     r"giới hạn|lượng\s+(?:tối\s+đa|tối\s+thiểu|bao\s+nhiêu)|"
     r"tối\s+đa|tối\s+thiểu|định lượng|định\s+mức|"
     r"how\s+much|how\s+many|what\s+(?:is\s+)?the\s+(?:limit|amount))\b",

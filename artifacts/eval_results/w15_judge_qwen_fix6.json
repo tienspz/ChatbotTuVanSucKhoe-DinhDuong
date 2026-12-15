@@ -1,0 +1,822 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-15T06:13:40.158765+00:00",
+  "backend": "ollama_judge",
+  "configuration": {
+    "query_translation": {
+      "provider": "ollama",
+      "model": "qwen3:4b-instruct",
+      "prompt_version": "query-translation-v1",
+      "cache": "sqlite",
+      "cache_path": "D:\\ChatBotTuVanDinhDuongVaSucKhoe\\_kb_workspace\\cache\\query_translations.sqlite3"
+    },
+    "judge_provider": "ollama",
+    "judge_model": "qwen3:4b-instruct",
+    "answer_run_configuration": {
+      "llm_provider": "ollama",
+      "llm_model": "qwen3:4b-instruct",
+      "embedding_model": "intfloat/multilingual-e5-base",
+      "chroma_collection": "health_nutrition_kb",
+      "query_translation": {
+        "provider": "ollama",
+        "model": "qwen3:4b-instruct",
+        "prompt_version": "query-translation-v1",
+        "cache": "sqlite",
+        "cache_path": "D:\\ChatBotTuVanDinhDuongVaSucKhoe\\_kb_workspace\\cache\\query_translations.sqlite3"
+      },
+      "evaluation_strict_translation": true,
+      "runtime_flags": {
+        "hybrid": true,
+        "translation": true,
+        "query_expansion": true,
+        "reranker": true,
+        "reranker_score_threshold": null,
+        "rrf_k": 60
+      }
+    },
+    "faithfulness_coverage": "26/27"
+  },
+  "dataset": "eval/answer_questions.json",
+  "answers": "artifacts/eval_results/w15_answer_qwen_fix6.json",
+  "method": {
+    "faithfulness": "per-sentence entailment by the local qwen3:4b-instruct judge over the chunks the answer actually cites (resolved from chunks.jsonl); local numeric checks as fallback",
+    "faithfulness_denominator": "answerable cases with a real answer; refusal and recovery messages are counted separately, not scored; unmeasured translations and missing/error answers are reported without assigning a score",
+    "answer_relevance": "0.5 * gold-fact coverage + 0.5 * query-term overlap"
+  },
+  "summary": {
+    "faithfulness": 1.0,
+    "answer_relevance": 0.406991,
+    "answer_relevance_including_refusals": 0.391917,
+    "sample_count": 27,
+    "measured_case_count": 27,
+    "evaluated_cases": 26,
+    "answerable_denominator": 27,
+    "faithfulness_coverage": 0.962963,
+    "excluded_refusal_or_recovery": 1,
+    "excluded_translation_failed": 0,
+    "excluded_without_answer_or_execution_error": 0,
+    "policy_disclaimers_removed": 26,
+    "evidence_truncated_case_count": 0,
+    "evidence_scope_counts": {
+      "cited_chunks": 26
+    },
+    "backend": "ollama_judge"
+  },
+  "cases": [
+    {
+      "id": "ans-036",
+      "question": "Vậy giới hạn cụ thể là bao nhiêu gam mỗi ngày?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 4923,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Hãy hạn chế muối dưới 5 g/ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Keep salt intake to less than 5 g/day.'",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.555556
+    },
+    {
+      "id": "ans-037",
+      "question": "Còn đường tự do thì sao?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 8770,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "6b88f226151221cb",
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Đường tự do (free sugars) nên được hạn chế dưới 10% tổng năng lượng tiêu thụ mỗi ngày, và có thể giảm xuống dưới 5% để có lợi hơn cho sức khỏe.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake.' Và đã giải thích rõ rằng việc hạn chế dưới 5% có thể mang lại lợi ích thê",
+          "supported": true
+        },
+        {
+          "sentence": "Theo WHO, lượng đường tự do này tương đương với khoảng 50 gram (hoặc khoảng 12 thìa cà phê) đối với người có trọng lượng cơ thể khỏe mạnh và tiêu thụ khoảng 2000 calo mỗi ngày.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake. ... equivalent to 50 g (or about 12 level teaspoons) for a person of healt",
+          "supported": true
+        },
+        {
+          "sentence": "Đường tự do bao gồm các đường đơn và đường đôi (như đường sucrose, fructose, glucose) được thêm vào thực phẩm và đồ uống bởi nhà sản xuất, người nấu nướng hoặc người tiêu dùng, cũng như đường tự nhiên",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'free sugars include monosaccharides and disaccharides (e.g. sucrose, fructose, glucose) added to foods and beverages by the manufacturer, cook or consumer, and sugars naturally",
+          "supported": true
+        },
+        {
+          "sentence": "Việc hạn chế đường tự do nên được thực hiện xuyên suốt suốt cuộc đời, và không nên thay thế bằng các chất ngọt không đường.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Consumption of free sugars should be limited throughout the life course. Free sugars include monosaccharides and disaccharides... should be accomplished without the use of non-suga",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.125
+    },
+    {
+      "id": "ans-038",
+      "question": "WHO khuyến nghị giới hạn lượng muối tối đa mỗi ngày ở mức nào?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 4923,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Hãy hạn chế muối dưới 5 g/ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Keep salt intake to less than 5 g/day.'",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.083333
+    },
+    {
+      "id": "ans-039",
+      "question": "Vậy WHO khuyến nghị đường tự do tối đa bao nhiêu phần trăm tổng năng lượng?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 4923,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Hãy hạn chế đường tự do dưới 10% tổng năng lượng .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake.'",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.615385
+    },
+    {
+      "id": "ans-040",
+      "question": "Vậy theo EFSA PRI, người lớn cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 6638,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "45ca4e442c72df44"
+      ],
+      "sentences": [
+        {
+          "sentence": "Theo EFSA PRI, người lớn cần 0.83 g protein chất lượng cao trên mỗi kg cân nặng mỗi ngày.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng giá trị PRI cho người lớn là 0.83 g high quality protein/kg body weight per day, phù hợp với câu hỏi.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.388889
+    },
+    {
+      "id": "ans-001",
+      "question": "WHO khuyến nghị giới hạn muối ở mức nào để phòng bệnh không lây nhiễm?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 4923,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Hãy hạn chế muối dưới 5 g/ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Keep salt intake to less than 5 g/day.'",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.576923
+    },
+    {
+      "id": "ans-002",
+      "question": "Lượng đường tự do tối đa nên chiếm bao nhiêu phần trăm năng lượng?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 4923,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Hãy hạn chế đường tự do dưới 10% tổng năng lượng .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Limit intake of free sugars to less than 10 percent (or even less than 5 percent) of total energy intake.'",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.136364
+    },
+    {
+      "id": "ans-003",
+      "question": "Mỗi ngày nên ăn tối thiểu bao nhiêu rau và trái cây?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 4923,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "e7aa55777c797fb4"
+      ],
+      "sentences": [
+        {
+          "sentence": "Nên ăn ít nhất 400 g rau và trái cây mỗi ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Eat at least 400g of fruits and vegetables a day.' Đây là thông tin trực tiếp và khớp với câu hỏi về việc nên ăn ít nhất 400g rau và trái cây mỗi ngày.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.75
+    },
+    {
+      "id": "ans-004",
+      "question": "Theo EFSA PRI, người lớn khỏe mạnh cần bao nhiêu protein chất lượng cao trên mỗi kg cân nặng mỗi ngày?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 6638,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "45ca4e442c72df44"
+      ],
+      "sentences": [
+        {
+          "sentence": "Người lớn khỏe mạnh cần 0.83 g protein chất lượng cao trên mỗi kg cân nặng mỗi ngày theo Population Reference Intake (PRI) do EFSA PRI đưa ra .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng giá trị 0.83 g high quality protein/kg body weight per day là giá trị PRI do EFSA đưa ra cho người lớn khỏe mạnh, phù hợp với nội dung câu hỏi.",
+          "supported": true
+        },
+        {
+          "sentence": "Giá trị này được tính từ phân phối của nhu cầu nitrogen và được áp dụng cho các chế độ ăn thông thường ở châu Âu, không bị giới hạn về hàm lượng axit amin thiết yếu .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng giá trị 0.66 g/kg body weight per day được áp dụng cho chế độ ăn thông thường ở châu Âu và rằng các chế độ ăn đó 'unlikely to be limiting in their content of indispensable amino",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.394737
+    },
+    {
+      "id": "ans-005",
+      "question": "Nhu cầu năng lượng của trẻ em được ước tính bằng phương trình nào?",
+      "faithfulness": null,
+      "excluded_reason": "refusal_or_recovery",
+      "policy_disclaimers_removed": false,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "ans-007",
+      "question": "Theo hướng dẫn WHO được trích dẫn, carbohydrate nên cung cấp khoảng bao nhiêu phần trăm tổng năng lượng hằng ngày?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 3845,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "6b88f226151221cb"
+      ],
+      "sentences": [
+        {
+          "sentence": "Carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày cho đa số người.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.642857
+    },
+    {
+      "id": "ans-008",
+      "question": "Theo tài liệu, mỗi năm bao nhiêu phần trăm người tiền đái tháo đường tiến triển thành đái tháo đường?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 1638,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "dde6f4fba8cd013e"
+      ],
+      "sentences": [
+        {
+          "sentence": "Theo tài liệu, khoảng 5-10% người tiền đái tháo đường sẽ tiến triển thành đái tháo đường mỗi năm .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'khoảng 5-10% người tiền ĐTĐ sẽ trở thành ĐTĐ hàng năm' và câu trả lời phản ánh đúng nội dung đó về mặt ngữ nghĩa và số liệu.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.361111
+    },
+    {
+      "id": "ans-009",
+      "question": "Tăng huyết áp được xác định khi huyết áp ở mức nào theo nguồn WHO này?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 2908,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "98584ac8b70e4207"
+      ],
+      "sentences": [
+        {
+          "sentence": "Tăng huyết áp được chẩn đoán khi huyết áp đo được trên hai ngày khác nhau, với giá trị tâm thu ≥140 mmHg và/or giá trị tâm trương ≥90 mmHg .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng huyết áp được chẩn đoán khi đo trên hai ngày khác nhau với giá trị tâm thu ≥140 mmHg và/or tâm trương ≥90 mmHg.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.166667
+    },
+    {
+      "id": "ans-010",
+      "question": "Với người bệnh thận mạn G4–G5 chưa lọc máu, nguồn khuyến nghị lưu ý gì về protein và natri?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 10426,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "45b9c68d0554d909"
+      ],
+      "sentences": [
+        {
+          "sentence": "Với người bệnh thận mạn giai đoạn G4–G5 chưa lọc máu, cần hạn chế lượng protein ăn vào, xuống khoảng 0,8 g/kg/ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng người bệnh thận mạn giai đoạn 3-5 chưa lọc máu cần giảm lượng protein xuống khoảng 0,8 g/kg/ngày.",
+          "supported": true
+        },
+        {
+          "sentence": "Ngoài ra, cần hạn chế lượng natri ăn vào, với mức natri dưới 2 g/ngày (hoặc dưới 90 mmol/ngày, hoặc natri clorua dưới 5 g/ngày) .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'hạn chế lượng natri ăn vào (Na <2g hoặc <90 mmol/ngày, hoặc NaCl < 5 g/ngày)'.",
+          "supported": true
+        },
+        {
+          "sentence": "Đối với người bệnh có tình trạng chuyển hóa ổn định, chế độ ăn giảm protein (0,55 – 0,60 g protein/kg cân nặng/ngày) hoặc chế độ ăn rất giảm protein (0,28 – 0,43 g protein/kg cân nặng/ngày) có thể đượ",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Người bệnh cần được khuyến cáo hạn chế natri và ưu tiên nguồn protein từ thực vật .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ khuyến cáo hạn chế natri và ưu tiên nguồn protein từ thực vật trong chế độ ăn uống cho người bệnh BTM.",
+          "supported": true
+        },
+        {
+          "sentence": "Lưu ý: Người có bệnh mạn tính cần hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ khuyến cáo về việc thay đổi chế độ ăn cho người mắc bệnh mạn tính, bao gồm việc cần tư vấn từ bác sĩ hoặc chuyên gia dinh dưỡng, phù hợp với nội dung câu trả lời.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.433333
+    },
+    {
+      "id": "ans-011",
+      "question": "Theo WHO, giới hạn natri hằng ngày cho người trưởng thành là bao nhiêu?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 3822,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "29341e61051cb020"
+      ],
+      "sentences": [
+        {
+          "sentence": "Hãy hạn chế natri dưới 2.000 mg/ngày (tương đương dưới 5 g muối/ngày) .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ WHO khuyến nghị ít hơn 2000 mg/ngày natri (tương đương dưới 5 g muối/ngày) cho người lớn.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.076923
+    },
+    {
+      "id": "ans-014",
+      "question": "Trong các thử nghiệm không kiểm soát cân nặng, tăng chất xơ liên quan thay đổi HbA1c trung bình bao nhiêu?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 9514,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "47501bad9fff5079"
+      ],
+      "sentences": [
+        {
+          "sentence": "Trong các thử nghiệm không kiểm soát cân nặng, việc tăng chất xơ liên quan đến sự giảm trung bình của HbA1c là −2.00 mmol/mol (95% CI: −3.30 đến −0.71) .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng trong các thử nghiệm không kiểm soát cân nặng, giảm HbA1c là −2.00 mmol/mol (95% CI: −3.30 đến −0.71) từ 33 thử nghiệm, phù hợp với nội dung câu hỏi.",
+          "supported": true
+        },
+        {
+          "sentence": "Tuy nhiên, phân tích meta hồi quy cho thấy sự giảm HbA1c lớn hơn trong các nghiên cứu không kiểm soát cân nặng của người tham gia (MD −2.67 mmol/mol, 95% CI: −4.18 đến −1.16 từ 28 nghiên cứu), so với ",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Do đó, trong các thử nghiệm không kiểm soát cân nặng, mức giảm trung bình của HbA1c do tăng chất xơ là **−2.67 mmol/mol**.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng trong các thử nghiệm không kiểm soát cân nặng, mức giảm trung bình của HbA1c do tăng chất xơ là −2.67 mmol/mol (95% CI −4.18 đến −1.16 từ 28 nghiên cứu), phù hợp với câu hỏi.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.9
+    },
+    {
+      "id": "ans-015",
+      "question": "Theo WHO, chế độ ăn nhiều natri có ảnh hưởng gì tới huyết áp?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 2809,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "29341e61051cb020"
+      ],
+      "sentences": [
+        {
+          "sentence": "Theo World Health Organization (WHO), việc tiêu thụ natri quá nhiều có liên quan đến tăng huyết áp và làm tăng nguy cơ mắc bệnh tim mạch.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'The primary health effect associated with diets high in sodium is raised blood pressure which increases the risk of cardiovascular diseases' và WHO được nhắc đến như cơ quan đề",
+          "supported": true
+        },
+        {
+          "sentence": "Trong năm 2023, khoảng 1,7 triệu ca tử vong mỗi năm được ghi nhận là do tiêu thụ natri quá mức, do natri gây ra tăng huyết áp và nguy cơ bệnh tim mạch .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'An estimated 1.7 million deaths each year were associated with consuming too much sodium in 2023' và liên kết với 'raised blood pressure and increased risk of cardiovascular di",
+          "supported": true
+        },
+        {
+          "sentence": "Việc giảm natri trong chế độ ăn là một trong những biện pháp hiệu quả nhất để cải thiện sức khỏe và giảm gánh nặng của các bệnh không lây nhiễm.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'Reducing sodium intake is one of the most cost-effective ways to improve health and reduce the burden of noncommunicable diseases'.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.25
+    },
+    {
+      "id": "ans-016",
+      "question": "Vitamin A tham gia chức năng nào trong cơ thể theo EFSA?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 6868,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "45ca4e442c72df44"
+      ],
+      "sentences": [
+        {
+          "sentence": "Vitamin A tham gia vào chức năng thị giác thông qua retinal, đóng vai trò trung tâm trong cơ chế truyền dẫn ánh sáng, và tham gia vào việc duy trì sự phát triển và tính toàn vẹn của các tế bào trong c",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng vitamin A tham gia vào thị giác qua retinal và duy trì tế bào thông qua retinoic acid, đóng vai trò điều hòa biểu hiện gen.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.35
+    },
+    {
+      "id": "ans-017",
+      "question": "Theo nguồn EFSA, thiếu sắt thường gặp ở những nhóm nào?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 5357,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "45ca4e442c72df44"
+      ],
+      "sentences": [
+        {
+          "sentence": "Theo nguồn EFSA, thiếu sắt thường gặp ở những nhóm có nhu cầu sắt cao do tăng trưởng (như trẻ em, trẻ nhỏ), phụ nữ mang thai hoặc phụ nữ có mất máu nhiều do kinh nguyệt (những người có tổn thất sắt ca",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng thiếu sắt thường gặp ở nhóm có nhu cầu sắt cao do tăng trưởng (trẻ em, trẻ nhỏ), phụ nữ mang thai hoặc phụ nữ có mất máu nhiều do kinh nguyệt, hoặc những người có khả năng hấp t",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.45
+    },
+    {
+      "id": "ans-018",
+      "question": "Axit folic có vai trò gì với thai nhi?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 13933,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "197edfc777451957",
+        "2ab430dd3acd973f",
+        "5de84435a40c414c"
+      ],
+      "sentences": [
+        {
+          "sentence": "Axit folic (vitamin B9) có vai trò quan trọng trong việc hỗ trợ phát triển thai nhi, đặc biệt là trong việc ngăn ngừa các dị tật bẩm sinh nghiêm trọng như dị tật ống thần kinh (neural tube defects), b",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng folic acid giúp ngăn ngừa các dị tật ống thần kinh (neural tube defects) như anencephaly và spina bifida, đặc biệt là khi dùng trước khi mang thai và trong kỳ đầu thai kỳ.",
+          "supported": true
+        },
+        {
+          "sentence": "Việc bổ sung axit folic trước khi mang thai và trong những tháng đầu của thai kỳ giúp giảm nguy cơ sinh con bị những dị tật này .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng việc bổ sung axit folic trước khi mang thai và trong thai kỳ giúp phòng ngừa dị tật ống thần kinh ở trẻ sơ sinh, và đây là một trong những tác dụng được nghiên cứu rõ ràng.",
+          "supported": true
+        },
+        {
+          "sentence": "Ngoài ra, một số nghiên cứu cho thấy việc bổ sung lượng axit folic phù hợp trước và trong thời kỳ mang thai có thể giúp giảm nguy cơ trẻ sinh ra có rối loạn phổ biến về hành vi và giao tiếp như rối lo",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng một số nghiên cứu cho thấy việc bổ sung axit folic trước và trong thời kỳ mang thai có thể giúp giảm nguy cơ ASD, và kết quả hiện tại vẫn chưa chắc chắn, cần thêm nghiên cứu.",
+          "supported": true
+        },
+        {
+          "sentence": "Do đó, khuyến nghị của các cơ quan y tế là tất cả phụ nữ có khả năng mang thai nên bổ sung 400–800 mcg axit folic mỗi ngày, kể cả trước khi mang thai, để đảm bảo đủ lượng vitamin này trong cơ thể .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng USPSTF khuyến nghị tất cả phụ nữ có khả năng mang thai nên bổ sung 400–800 mcg folic acid mỗi ngày, kể cả trước khi mang thai, để phòng ngừa các dị tật ống thần kinh.",
+          "supported": true
+        },
+        {
+          "sentence": "Axit folic có thể được tìm thấy trong thực phẩm như rau xanh lá, trái cây, đậu nành, đậu, hạt và cũng có thể bổ sung qua thực phẩm được pha chế hoặc viên uống .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ axit folic có trong rau xanh lá, trái cây, đậu nành, đậu, hạt và được bổ sung qua thực phẩm pha chế (enriched grains) hoặc viên uống.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.857143
+    },
+    {
+      "id": "ans-019",
+      "question": "Từ khoảng 6 tháng tuổi, thực phẩm giàu kẽm hỗ trợ điều gì ở trẻ?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 4890,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "2ab430dd3acd973f"
+      ],
+      "sentences": [
+        {
+          "sentence": "Từ khoảng 6 tháng tuổi, thực phẩm giàu kẽm hỗ trợ chức năng miễn dịch và sự phát triển của trẻ, giúp duy trì trạng thái sinh trưởng và chức năng miễn dịch phù hợp.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng thực phẩm giàu kẽm (như thịt, đậu, ngũ cốc bổ sung kẽm) nên được giới thiệu từ khoảng 6 tháng tuổi để hỗ trợ chức năng miễn dịch và sự phát triển, đồng thời duy trì trạng thái k",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.4
+    },
+    {
+      "id": "ans-025",
+      "question": "Theo cách xếp hạng NPPU trong nguồn, protein đậu nành so với sữa và lúa mì như thế nào?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 9577,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "c81708533f9688dc",
+        "eefb2c8651d06d4c"
+      ],
+      "sentences": [
+        {
+          "sentence": "Theo cách xếp hạng NPPU (Net Postprandial Protein Utilization), protein đậu nành có giá trị 78%, protein sữa có giá trị 81%, và protein lúa mì có giá trị 66%.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng NPPU của sữa là 81%, đậu nành là 78%, và lúa mì là 66% (Bos et al., 1999; Tomé và Bos, 2000; Mariotti et al., 1999; Bos et al., 2005).",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.3125
+    },
+    {
+      "id": "ans-027",
+      "question": "Thiếu vitamin D ở trẻ em có thể biểu hiện thành bệnh gì?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 6283,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "45ca4e442c72df44"
+      ],
+      "sentences": [
+        {
+          "sentence": "Thiếu vitamin D ở trẻ em có thể biểu hiện thành bệnh rickets.",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng 'Vitamin D deficiency leads to impaired mineralisation of bone due to an inefficient absorption of dietary calcium and phosphorus, and is associated with an increase in PTH seru",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.444444
+    },
+    {
+      "id": "ans-035",
+      "question": "Theo hướng dẫn dinh dưỡng cho bệnh không lây nhiễm liên quan đến dinh dưỡng, chế độ ăn cần được cá thể hóa theo những yếu tố nào?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 3711,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "3cb60c5f62937c58"
+      ],
+      "sentences": [
+        {
+          "sentence": "Chế độ ăn cần được cá thể hóa theo các yếu tố sau: tình trạng dinh dưỡng, mức độ bệnh lý, tuổi, giới, mức độ hoạt động thể lực và các bệnh mắc kèm .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng chế độ ăn cần được cá thể hóa theo tình trạng dinh dưỡng, mức độ bệnh lý, tuổi, giới, mức độ hoạt động thể lực và các bệnh mắc kèm.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.227273
+    },
+    {
+      "id": "ans-048",
+      "question": "Theo WHO, giới hạn natri mỗi ngày cho người trưởng thành là bao nhiêu?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 3822,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "29341e61051cb020"
+      ],
+      "sentences": [
+        {
+          "sentence": "Hãy hạn chế natri dưới 2.000 mg/ngày (tương đương dưới 5 g muối/ngày) .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ WHO khuyến nghị dưới 2000 mg/ngày sodium (tương đương dưới 5 g muối/ngày) cho người lớn.",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.076923
+    },
+    {
+      "id": "ans-063",
+      "question": "Với người bệnh thận mạn G4–G5 chưa lọc máu, cần lưu ý gì về protein và natri?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 7635,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "45b9c68d0554d909"
+      ],
+      "sentences": [
+        {
+          "sentence": "Với người bệnh thận mạn giai đoạn G4–G5 chưa lọc máu, cần hạn chế protein và natri theo các nguyên tắc sau:",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "- Cần giảm lượng protein hàng ngày, với chế độ ăn giảm protein (low-protein diet) cung cấp 0,55 – 0,60 g protein/kg cân nặng/ngày, hoặc chế độ ăn rất giảm protein (very low-protein diet) cung cấp 0,28",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "- Cần hạn chế natri/muối, không quá 2 g natri/ngày .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Hạn chế natri/muối (không quá 2g natri/ngày).'",
+          "supported": true
+        },
+        {
+          "sentence": "- Ưu tiên nguồn protein từ thực vật .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ: 'Ưu tiên nguồn protein từ thực vật.'",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.673077
+    },
+    {
+      "id": "ans-064",
+      "question": "Thực phẩm nào là nguồn vitamin C tốt?",
+      "faithfulness": 1.0,
+      "faithfulness_backend": "ollama_judge",
+      "evidence_scope": "cited_chunks",
+      "evidence_char_count": 13645,
+      "evidence_truncated": false,
+      "policy_disclaimers_removed": true,
+      "cited_document_ids": [
+        "6ec6e6813f7f5914",
+        "e2c6dbac9a6affa8"
+      ],
+      "sentences": [
+        {
+          "sentence": "Các thực phẩm giàu vitamin C bao gồm: trái cây như cam, quýt, dâu, chuối, mận, dưa hấu, cà rốt, dưa hấu, và rau xanh như rau muống, rau ngót, rau cải, bắp cải, bắp cải xanh, cà rốt, cà chua, hành tây,",
+          "local_supported": true,
+          "supported": true
+        },
+        {
+          "sentence": "Trái cây như guava, amla, kiwi, dâu, papaya, melon, cantaloupe cũng chứa lượng vitamin C đáng kể .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng các loại trái cây như guava, amla, kiwi, strawberries (dâu), papaya, melon, cantaloupe đều chứa lượng vitamin C đáng kể.",
+          "supported": true
+        },
+        {
+          "sentence": "Một số rau củ như bắp cải, bắp cải xanh, cải xanh, đậu nành, đậu đỗ, và các loại rau củ có màu cam hoặc vàng cũng là nguồn vitamin C tốt .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng bắp cải, bắp cải xanh, cải xanh, đậu nành, đậu đỗ (beans and peas) là các nguồn vitamin C tốt, và các loại rau củ có màu cam hoặc vàng (như cà rốt, dưa hấu, v.v.) cũng chứa nhiề",
+          "supported": true
+        },
+        {
+          "sentence": "Việc nấu chín thực phẩm có thể làm giảm hàm lượng vitamin C, do đó nên ăn tươi hoặc chế biến bằng cách hấp hoặc nướng nhẹ để giữ tối đa dinh dưỡng .",
+          "local_supported": true,
+          "judge_supported": true,
+          "judge_reason": "Bằng chứng nêu rõ rằng vitamin C bị mất do nấu chín, và đề xuất hấp hoặc nướng nhẹ (minimal cooking) để giảm tổn thất, đồng thời nhấn mạnh rằng nhiều thực phẩm giàu vitamin C được ăn sống hoặc chế biế",
+          "supported": true
+        }
+      ],
+      "answer_relevance": 0.333333
+    }
+  ]
+}

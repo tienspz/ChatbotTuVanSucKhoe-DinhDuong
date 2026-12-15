@@ -5,11 +5,14 @@ from app.services.advisor.sufficiency import BaselineEvidenceSufficiencyPolicy
 from scripts.eval.diagnose_case import _is_rate_limited, _sufficiency_trace
 
 
-def _evidence(text: str, score: float | None = None) -> tuple[EvidenceItem, ...]:
+def _evidence(
+    text: str, score: float | None = None, rerank: float | None = None
+) -> tuple[EvidenceItem, ...]:
     return (EvidenceItem(
         content=text,
         evidence_type=EvidenceType.RAG_CHUNK,
         relevance_score=score,
+        rerank_score=rerank,
     ),)
 
 
@@ -36,14 +39,33 @@ def test_translated_query_terms_support_english_evidence() -> None:
     assert decision.reason == "expanded_lexical_support"
 
 
-def test_high_semantic_score_can_support_a_paraphrase_without_exact_word_overlap() -> None:
+def test_high_rerank_score_can_support_a_paraphrase_without_exact_word_overlap() -> None:
     decision = BaselineEvidenceSufficiencyPolicy().evaluate(
         "Một bữa ăn hợp lý nên phối hợp những loại thực phẩm nào?",
-        _evidence("A balanced plate combines vegetables, whole grains, and protein.", 0.82),
+        _evidence(
+            "A balanced plate combines vegetables, whole grains, and protein.",
+            rerank=0.82,
+        ),
     )
 
     assert decision.sufficient
     assert decision.reason == "high_semantic_support"
+
+
+def test_reranker_logit_decides_when_rerank_scores_exist() -> None:
+    # RRF scores are rank-fusion sums (~0.02-0.07), not relevance probabilities,
+    # so a high RRF score must not stand in for a positive cross-encoder logit.
+    decision = BaselineEvidenceSufficiencyPolicy().evaluate(
+        "Một bữa ăn hợp lý nên phối hợp những loại thực phẩm nào?",
+        _evidence(
+            "A balanced plate combines vegetables, whole grains, and protein.",
+            score=0.9,
+            rerank=-1.2,
+        ),
+    )
+
+    assert not decision.sufficient
+    assert decision.reason == "insufficient_evidence_support"
 
 
 def test_weakly_related_or_missing_evidence_still_abstains() -> None:
@@ -96,14 +118,14 @@ def test_end_stage_kidney_question_requires_evidence_for_requested_stage() -> No
 def test_diagnostic_reports_exact_semantic_score_comparison() -> None:
     trace = _sufficiency_trace(
         "Nhu cầu dinh dưỡng là gì?",
-        _evidence("Nutrition requirements differ by age.", 0.73),
+        _evidence("Nutrition requirements differ by age.", rerank=0.73),
         translated_question=None,
         reason="high_semantic_support",
     )
 
-    assert trace["decision_branch"] == "relevance_score_threshold_pass"
-    assert trace["semantic_threshold"] == 0.72
-    assert trace["relevance_scores_compared"] == [0.73]
+    assert trace["decision_branch"] == "rerank_score_threshold_pass"
+    assert trace["semantic_threshold"] == 0.0
+    assert trace["relevance_scores_compared"] == [None]
     assert trace["semantic_scores_at_or_above_threshold"] == [0.73]
     assert trace["semantic_score_comparison_reached"] is True
     assert trace["semantic_score_pass"] is True

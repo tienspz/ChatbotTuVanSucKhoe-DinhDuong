@@ -23,6 +23,7 @@ from app.services.advisor.models import AdvisorAnswer, EvidenceItem
 from app.services.advisor.safety import HealthSafetyPolicy
 from app.services.advisor.sufficiency import SufficiencyDecision
 from app.services.advisor.retrieval_query import build_retrieval_query
+from app.services.retrieval.rag_search import mentioned_sources, texts_match_sources
 from app.services.routing.models import QueryRoute
 
 logger = logging.getLogger(__name__)
@@ -30,6 +31,10 @@ logger = logging.getLogger(__name__)
 class ToolNotAllowedError(PermissionError):
     """Raised when a model asks for a tool outside the allowlist."""
 
+
+# Below this cross-encoder logit the filtered evidence is treated as weak enough
+# to justify one wider search without the policy source preference.
+WEAK_RERANK_SCORE = 0.5
 
 ALLOWED_TOOLS = frozenset(
     {"search_pdf_knowledge", "lookup_food", "compare_foods", "find_foods_rich_in", "calculate_bmi"}
@@ -115,6 +120,43 @@ def build_advisor_graph(service: Any) -> Any:
 
     def gate(state: AdvisorGraphState) -> AdvisorGraphState:
         evidence, decision = service._gate(state["question"], state["evidence"])
+        policy = state.get("policy_decision")
+        if (
+            policy is not None
+            and getattr(policy, "retrieval_where", None)
+            and not state.get("source_document_id")
+        ):
+            named_sources = mentioned_sources(state["question"])
+            missing_named = bool(named_sources) and not _evidence_matches_sources(
+                evidence, named_sources
+            )
+            if (
+                not decision.sufficient
+                or _top_rerank(evidence) < WEAK_RERANK_SCORE
+                or missing_named
+            ):
+                # The policy source list is a preference, not an exclusion. When
+                # it starves the answer, or the question explicitly names a
+                # publisher that the filter removed, search the whole collection
+                # and keep the better-supported evidence instead of refusing.
+                wider = service._retrieve(
+                    question=state["question"],
+                    retrieval_query=state["retrieval_query"],
+                    source_document_id=None,
+                    decision=None,
+                )
+                wider_evidence, wider_decision = service._gate(
+                    state["question"], wider
+                )
+                wider_named = bool(named_sources) and _evidence_matches_sources(
+                    wider_evidence, named_sources
+                )
+                if wider_decision.sufficient and (
+                    (missing_named and wider_named)
+                    or not decision.sufficient
+                    or _top_rerank(wider_evidence) > _top_rerank(evidence)
+                ):
+                    evidence, decision = wider_evidence, wider_decision
         return {"evidence": evidence, "sufficiency": decision}
 
     def generate(state: AdvisorGraphState) -> AdvisorGraphState:
@@ -125,6 +167,7 @@ def build_advisor_graph(service: Any) -> Any:
             feedback=state.get("verification_feedback"),
             relevant_history=state.get("relevant_history", ()),
             decision=state.get("policy_decision"),
+            canonical_query=state.get("retrieval_query"),
         )
         return {"draft_answer": answer}
 
@@ -241,6 +284,31 @@ def build_advisor_graph(service: Any) -> Any:
     graph.add_edge("finalize_answer", END)
     graph.add_edge("finalize_fallback", END)
     return graph.compile()
+
+
+def _top_rerank(evidence: tuple[Any, ...]) -> float:
+    scores = [
+        item.rerank_score
+        for item in evidence
+        if getattr(item, "rerank_score", None) is not None
+    ]
+    return max(scores) if scores else float("-inf")
+
+
+def _evidence_matches_sources(
+    evidence: tuple[Any, ...], sources: tuple[tuple[str, ...], ...]
+) -> bool:
+    texts = [
+        str(value)
+        for item in evidence
+        for value in (
+            getattr(item, "title", None),
+            getattr(item, "publisher", None),
+            getattr(item, "issuer", None),
+        )
+        if value
+    ]
+    return texts_match_sources(texts, sources)
 
 
 def state_with_guard_result(state: AdvisorGraphState) -> AdvisorGraphState:

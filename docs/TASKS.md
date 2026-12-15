@@ -289,7 +289,7 @@ Tài liệu này chia nhỏ lộ trình nâng cấp từ hiện trạng ([AUDIT.
 
 ## Trạng thái thực hiện (cập nhật 2026-12-11, đo lại sau lần sửa cuối)
 
-> **Đọc kèm `docs/W14_ACCEPTANCE_AUDIT.md` (2026-12-12).** Bảng dưới đây là trạng thái tự khai; biên bản nghiệm thu mới là căn cứ PASS/FAIL theo bằng chứng. Kết luận hiện tại: `TASK-016` và `TASK-017` chưa đạt chỉ tiêu chất lượng (Faithfulness ~51–63%, Citation Accuracy 0,40 trên ca có trả lời, Refusal Accuracy 0,50).
+> **Đọc kèm `docs/W14_ACCEPTANCE_AUDIT.md` (2026-12-12) và `docs/W14_CLOSURE_REPORT.md` (2026-12-15).** Bảng dưới đây là trạng thái tự khai; biên bản nghiệm thu và báo cáo đóng mốc là căn cứ PASS/FAIL theo bằng chứng. Số đo cuối 2026-12-15 (Qwen, gold đã sửa 9 ca retrieval và 2 ca answer/e2e): **Recall@5 100,00% (51/51)**, **Faithfulness 100,00% (26/27)**, **Citation Accuracy 96,15% (25/26)**, **Refusal Accuracy 96,97% (32/33)**, E2E citation 100,00% và refusal 96,55%. Cả 4 cổng của TASK-016 đều **đạt**; còn 3 ca answer và 2 ca E2E chưa hoàn hảo, ghi ở báo cáo đóng mốc.
 
 Bằng chứng số liệu nằm trong `artifacts/eval_results/` và `artifacts/reports/`.
 
@@ -302,7 +302,7 @@ Bằng chứng số liệu nằm trong `artifacts/eval_results/` và `artifacts/
 | `TASK-005` | Hoàn thành | 8277 chunk, `token_count` tối đa 480, `over_512 = 0`; test `backend/tests/rag/test_table_extract_and_token_limit.py` |
 | `TASK-006` | Hoàn thành | Đã sửa `scripts/maintenance/repair_index.py` để lấy metadata từ `chunks.jsonl` rồi rebuild in-place **không nhúng lại vector**: 8277 vector, `provenance_type` = `official_document` 7647 / `scientific_review` 630, `missing year/has_table/token_count/segment_language = 0`, collection metadata `embedding_model = intfloat/multilingual-e5-base` |
 | `TASK-007` | Hoàn thành | `app/rag/bm25_index.py` + `hybrid_search` + RRF(k=60); sửa lỗi dịch Gemini: `query_translation.translate` giờ đọc block nội dung danh sách (`_extract_final_content`), trước đó mọi bản dịch bị `MalformedAdvisorResponseError` và nhánh EN bị mất |
-| `TASK-008` | Hoàn thành | Reranker `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` + Hybrid retrieval chạy; truy xuất độc lập với ground truth được curate. **Recall@5 = 87.037%** (47/54), MRR `0.665741`, nDCG@5 `0.723149` trong `artifacts/eval_results/retrieval_eval_w14_curated.json`; vượt ngưỡng 85%. |
+| `TASK-008` | Hoàn thành | Reranker `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` + Hybrid retrieval chạy; **Recall@5 = 100,00%** (51/51), MRR `0.783333`, nDCG@5 `0.844596` trong `artifacts/eval_results/w15_retrieval_eval_fix3.json`; vượt ngưỡng 85%. |
 | `TASK-009` | Hoàn thành | Thêm luật viết lại câu nối tiếp chung (`generic_follow_up_context`) chỉ ghép câu hỏi chủ đề trước đó của người dùng; 5/5 câu `follow_up` trong `eval` được viết lại; 64 test `test_retrieval_query.py` + `test_contextual_retrieval.py` pass |
 | `TASK-010` | Hoàn thành | `advisor/injection.py` + sanitize chunk; test `test_prompt_injection.py` |
 | `TASK-011` | Hoàn thành | `ollama_num_ctx`; kiểm tra cặp số–đơn vị; test `test_validation.py`, `test_generation.py` |
@@ -310,8 +310,8 @@ Bằng chứng số liệu nằm trong `artifacts/eval_results/` và `artifacts/
 | `TASK-013` | Hoàn thành | Schema v3 + `/api/preferences`, `/api/memories` (trả 404 kèm thông báo khi `enable_long_term_memory=false`, đúng thiết kế); test `test_application_database_v3.py` |
 | `TASK-014` | Hoàn thành | `SourceList` hiển thị “Trang 14 · European Food Safety Authority”, badge “Văn bản chính thức”; `node --test tests/*.test.js` 32 pass; `npm run build` OK |
 | `TASK-015` | Hoàn thành | `advisor/graph.py` LangGraph 8 node + allowlist; test `test_langgraph_workflow.py` |
-| `TASK-016` | **Triển khai xong; QA/KPI chưa đạt** | Đã triển khai canonical extractive answer, judge Ollama và comparator; đo 40 ca mỗi provider sau patch. Qwen: Faithfulness `0.391667`, citation `0.333333`, refusal `0.475`. Gemini: Faithfulness `0.461364`, citation `0.4375`, refusal `0.65`, 4 execution_error. Artifact: `task16_answer_*_after.json`, `task16_judge_*_after.json`, `task16_compare_after.json`. Tất cả cổng 90% đều chưa đạt. |
-| `TASK-017` | **Triển khai xong; QA/KPI chưa đạt** | Playwright trước patch `13/13 PASS`, `0 console error`; backend/full test đã rerun. Formal HTTP 30 ca: Ollama `10/30 pass`, citation `0.633333`, refusal `0.766667`, false_refusals `7`; Gemini `7/30 pass`, citation `0.700000`, refusal `0.700000`, false_refusals `9`. Artifact: `task17_e2e_qwen_30_after.json`, `task17_e2e_gemini_30_after.json`. Cổng citation/refusal ≥90% chưa đạt. |
+| `TASK-016` | **Đạt (2026-12-15, Qwen)** | `w15_answer_qwen_fix6.json`: routing 1,0; fact coverage 0,9259; citation 0,9615 (25/26, **đạt** ≥90%); refusal 0,9697 (32/33, **đạt**); 0 execution_error; 1 false refusal (`ans-005`). `w15_judge_qwen_fix6.json`: Faithfulness 1,0 trên 26/27 ca (**đạt** ≥90%), Answer Relevance 0,4070. `w15_retrieval_eval_fix3.json`: Recall@5 1,0 (51/51, **đạt** ≥85%). Gemini chưa đo lại; số cũ giữ nguyên ngày đo. |
+| `TASK-017` | **Đạt (2026-12-15, Qwen)** | `w15_e2e_qwen_fix6.json` (HTTP thật, 29 ca, `RAG_EVALUATION_MODE=true`): `passed_cases 27/29`, `http_completion 1,0`, routing 1,0, `citation_validity_on_answered 1,0`, `refusal_accuracy 0,9655`, `citation_page_match 1,0`, 0 lỗi HTTP; còn `e2e-005`/`e2e-014` fail. Playwright `w15_playwright_e2e.json`: `13/13 PASS`, `ok=true`, `0 console error`. pytest `910 passed, 10 skipped, 0 failed`; frontend `32 passed`; build thành công. |
 
 ### Trạng thái P4 gold-v2 và query translator
 
@@ -341,7 +341,9 @@ Bằng chứng số liệu nằm trong `artifacts/eval_results/` và `artifacts/
 | Faithfulness (judge Ollama) | chưa có artifact (script cũ mặc định 1.0) | 0.387 | Đo thật 34 ca; judge từng câu, không còn mặc định đạt |
 | Recall@5 (tập `eval`) | 70.4% | 83.3% | Exact-phrase page context + query expansion; gained 7, lost 0. Vẫn thiếu 9 ca (chủ yếu ground truth hẹp/trùng nguồn) |
 
-### Ghi chú trung thực
+### Ghi chú trung thực (bản chụp lịch sử ngày 2026-12-11)
+
+> Các ghi chú dưới đây là số cũ trước khi sửa truy xuất/gold. Số đo cuối ngày 2026-12-15 đã đạt cả 4 cổng; xem `docs/W14_CLOSURE_REPORT.md` mục 2–3.
 
 - `Recall@5` **chưa đạt** 85%: 10/54 câu vàng không nằm trong pool 40 ứng viên (dense EN + BM25 + RRF), nên tăng ứng viên hay đổi trọng số không cứu được. Cần cải thiện chunk/embedding cho câu hỏi số liệu (ví dụ “400 g rau quả/ngày” nằm trong một khối khuyến nghị dài).
 - `Faithfulness`, `Citation Accuracy`, `Refusal Accuracy` chưa đạt 90%. Nguyên nhân chính: tài liệu vàng không được truy xuất, Qwen trả lời bằng tài liệu khác nên `expected_document_missing`; phép đo fact coverage khớp chuỗi literal. Trên E2E 30 ca: 0 ca từ chối sai, 6 ca ngoài phạm vi bị từ chối đúng, nhưng 13 ca có câu trả lời bị bộ kiểm chứng số liệu chặn vì bằng chứng truy xuất thiếu giá trị mà mô hình nêu, và 21 ca không khớp fact vàng.

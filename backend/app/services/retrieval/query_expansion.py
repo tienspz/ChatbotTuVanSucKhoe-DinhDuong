@@ -1,6 +1,31 @@
 """Small, deterministic Vietnamese nutrition query expansion for multilingual corpora."""
 
+from functools import lru_cache
+
 from app.services.structured.normalization import normalize_lookup_text
+
+# Trans-fat questions must not inherit the general "total fat" recommendation
+# branch, and the WHO salt-limit sentence only applies to quantity/limit
+# questions, not to questions about sodium's effects or protein/natri targets.
+_TRANS_FAT_MARKERS = ("chuyen hoa", "trans")
+_SODIUM_LIMIT_CUES = (
+    "toi da",
+    "gioi han",
+    "bao nhieu",
+    "muc nao",
+    "ham luong",
+    "luong muoi",
+    "luong natri",
+    "giam natri",
+    "giam muoi",
+    "an it muoi",
+    "it muoi",
+    "han che muoi",
+    "han che natri",
+)
+RARE_PHRASE_MAX_DF = 12
+RARE_PHRASE_ANCHOR_DF = 3
+RARE_PHRASE_MIN_CHARS = 5
 
 
 EXPANSION_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
@@ -16,8 +41,33 @@ EXPANSION_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
         ("dietary fiber fibre whole grains fruits vegetables legumes digestion",),
     ),
     (
-        ("an it muoi", "giam muoi", "natri", "sodium"),
+        (
+            "an it muoi",
+            "giam muoi",
+            "giam natri",
+            "han che muoi",
+            "han che natri",
+            "it muoi hon",
+            "bot muoi",
+            "reduce salt",
+            "lower sodium",
+            "sodium reduction",
+            "salt reduction",
+        ),
         ("sodium salt intake reduce salt healthy diet",),
+    ),
+    (
+        (
+            "chat beo chuyen hoa",
+            "chuyen hoa cong nghiep",
+            "trans fat",
+            "trans-fat",
+            "trans fatty",
+        ),
+        (
+            "eliminating industrially produced trans fat",
+            "industrially produced trans fat healthy diet",
+        ),
     ),
     (
         # WHO population-level recommendations. The exact English wording is
@@ -104,14 +154,79 @@ EXACT_PHRASE_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
 )
 
 
+def _rule_matches(normalized: str, triggers: tuple[str, ...]) -> bool:
+    if not any(f" {trigger} " in normalized for trigger in triggers):
+        return False
+    if "chat beo" in triggers and any(
+        f" {marker} " in normalized for marker in _TRANS_FAT_MARKERS
+    ):
+        return False
+    return True
+
+
+def _sodium_limit_query(normalized: str) -> bool:
+    return any(f" {cue} " in normalized for cue in _SODIUM_LIMIT_CUES)
+
+
+@lru_cache(maxsize=256)
+def _rare_query_phrases(query: str) -> tuple[str, ...]:
+    """Exact phrases made only of rare query terms (for example a food name).
+
+    Generic BM25 ranking can be dominated by the document title in a long
+    question, hiding a small table row that matches the distinctive food term.
+    """
+    try:
+        from app.rag.bm25_index import get_bm25_index, phrase_key, tokenize
+
+        index = get_bm25_index()
+        if len(index) == 0:
+            return ()
+        tokens = tokenize(query)
+        if not tokens:
+            return ()
+        frequencies = {
+            token: index.document_frequency(token) for token in set(tokens)
+        }
+        phrases: list[str] = []
+        seen: set[str] = set()
+        for width in (2, 3):
+            for start in range(len(tokens) - width + 1):
+                gram = tokens[start : start + width]
+                if any(len(token) < 2 or not token.isalpha() for token in gram):
+                    continue
+                if any(frequencies[token] > RARE_PHRASE_MAX_DF for token in gram):
+                    continue
+                if min(frequencies[token] for token in gram) > RARE_PHRASE_ANCHOR_DF:
+                    continue
+                phrase = " ".join(gram)
+                key = phrase_key(phrase)
+                if len(key) < RARE_PHRASE_MIN_CHARS or key in seen:
+                    continue
+                matches = index.phrase_search(phrase, k=6)
+                if not matches or len(matches) > 5:
+                    continue
+                seen.add(key)
+                phrases.append(phrase)
+                if len(phrases) >= 2:
+                    return tuple(phrases)
+        return tuple(phrases)
+    except Exception:
+        return ()
+
+
 def exact_match_phrases(query: str) -> tuple[str, ...]:
     """Return canonical phrases that the query explicitly mentions."""
     normalized = f" {normalize_lookup_text(query)} "
     phrases = [
         phrase
         for triggers, phrase in EXACT_PHRASE_RULES
-        if any(f" {trigger} " in normalized for trigger in triggers)
+        if _rule_matches(normalized, triggers)
+        and not (
+            "keep salt intake" in phrase.casefold()
+            and not _sodium_limit_query(normalized)
+        )
     ]
+    phrases.extend(_rare_query_phrases(query))
     return tuple(dict.fromkeys(phrases))
 
 
@@ -120,8 +235,15 @@ def expand_retrieval_queries(query: str) -> tuple[str, ...]:
     normalized = f" {normalize_lookup_text(query)} "
     expanded = [query.strip()]
     for triggers, alternatives in EXPANSION_RULES:
-        if any(f" {trigger} " in normalized for trigger in triggers):
-            expanded.extend(alternatives)
+        if not _rule_matches(normalized, triggers):
+            continue
+        for alternative in alternatives:
+            if (
+                "keep salt intake" in alternative.casefold()
+                and not _sodium_limit_query(normalized)
+            ):
+                continue
+            expanded.append(alternative)
     return tuple(dict.fromkeys(item for item in expanded if item))
 
 

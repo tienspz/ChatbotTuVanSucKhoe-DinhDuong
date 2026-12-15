@@ -1,5 +1,7 @@
 # Biên bản nghiệm thu Tuần 14 (TASK-001 → TASK-017)
 
+> **Cập nhật 2026-12-15:** biên bản này giữ nguyên số đo ngày 2026-12-12. Kết quả sửa lỗi và đo lại nằm ở `docs/W14_CLOSURE_REPORT.md`.
+
 - **Ngày đo:** 2026-12-12 (giờ máy, UTC+7), từ 20:13 đến 20:33.
 - **Checkout:** `D:\ChatBotTuVanDinhDuongVaSucKhoe`, nhánh hiện tại, `HEAD = cda3e170972c`.
 - **Trạng thái cây làm việc:** có thay đổi chưa commit (`answers.py`, `e2e.py`, `prompts.py`, `service.py`, `eval/*.json`, `chroma.sqlite3` metadata, `docs/*`). Vì vậy số dưới đây gắn với **cây làm việc này**, không phải commit `cda3e17` trên Git.

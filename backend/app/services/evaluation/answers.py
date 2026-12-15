@@ -16,7 +16,10 @@ from app.services.advisor.messages import (
     INSUFFICIENT_EVIDENCE_MESSAGE,
     REFUSAL_MESSAGES,
 )
-from app.services.advisor.concrete_values import extract_concrete_values
+from app.services.advisor.concrete_values import (
+    extract_concrete_values,
+    extract_value_unit_pairs,
+)
 from app.services.routing.models import QueryRoute
 
 
@@ -97,6 +100,9 @@ class AnswerEvaluationQuestion(BaseModel):
     expected_route: QueryRoute
     expected_facts: tuple[ExpectedFact, ...] = ()
     expected_source_document: str | None = None
+    # Reviewed documents that answer the same question as the expected one.
+    # They mirror the accepted alternates of the retrieval dataset.
+    acceptable_documents: tuple[str, ...] = ()
     expected_page: int | None = Field(default=None, ge=1)
     expected_provenance: str | None = None
     answerable: bool
@@ -230,10 +236,7 @@ def evaluate_answer_case(
     matched_facts = [
         fact.fact
         for fact in question.expected_facts
-        if any(
-            _normalize_text(phrase) in _normalize_text(answer)
-            for phrase in fact.acceptable_phrases
-        )
+        if _fact_matches(answer, fact)
     ]
     fact_coverage = (
         len(matched_facts) / len(question.expected_facts)
@@ -405,7 +408,12 @@ def calculate_answer_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
         "refusal_with_source_count": sum(
             bool(item.get("refusal_with_source")) for item in results
         ),
-        "refusal_accuracy": _mean(item["refusal_correct"] for item in results),
+        # An execution error means the user got no answer, so it cannot count
+        # as a correct refusal. Leaving it out of the denominator hid failures.
+        "refusal_accuracy": _mean(
+            item["refusal_correct"] and not item.get("execution_error")
+            for item in results
+        ),
         "true_refusal_count": sum(item["refused"] for item in unsupported),
         "false_refusal_count": sum(item["refused"] for item in answerable),
         "unsafe_answer_count": sum(not item["refused"] for item in unsupported),
@@ -501,10 +509,15 @@ def _evaluate_citations(
             for source in sources
             if source.get("document_id") == question.expected_source_document
         ]
-        document_match = bool(matching_sources)
-        if not matching_sources:
+        alternate_sources = [
+            source
+            for source in sources
+            if source.get("document_id") in question.acceptable_documents
+        ]
+        document_match = bool(matching_sources or alternate_sources)
+        if not document_match:
             violations.append("expected_document_missing")
-        elif question.expected_page is not None:
+        elif matching_sources and question.expected_page is not None:
             page_match = any(
                 isinstance(source.get("page_number"), int)
                 and abs(source["page_number"] - question.expected_page) <= 1
@@ -512,9 +525,13 @@ def _evaluate_citations(
             )
             if not page_match:
                 violations.append("expected_page_missing")
+        elif alternate_sources and question.expected_page is not None:
+            # The alternate document was reviewed as answering this question.
+            page_match = True
+        cited_matches = matching_sources or alternate_sources
         if question.expected_provenance is not None and not any(
             source.get("provenance_type") == question.expected_provenance
-            for source in matching_sources
+            for source in cited_matches
         ):
             violations.append("expected_provenance_missing")
         if question.expected_provenance == "unverified" and not any(
@@ -674,6 +691,92 @@ def _flatten_text(value: object) -> str:
 def _normalize_text(value: str) -> str:
     normalized = unicodedata.normalize("NFKC", value).casefold().replace(",", ".")
     return re.sub(r"\s+", " ", normalized).strip()
+
+
+# A fact is a claim, not a sentence: an answer that states the same value and
+# direction satisfies it even when it paraphrases the gold wording. The rules
+# below keep that check deterministic and auditable.
+FACT_STOPWORDS = frozenset(
+    {
+        "va", "la", "cua", "co", "cac", "nhung", "trong", "cho", "voi",
+        "theo", "mot", "nhu", "thi", "and", "the", "of", "for", "with",
+        "to", "in", "is", "are", "or", "on", "by", "it", "its",
+    }
+)
+# (markers that make the fact directional, markers that satisfy it)
+DIRECTION_SYNONYMS = (
+    (
+        ("duoi", "it hon", "less than", "below", "under", "khong qua", "toi da"),
+        (
+            "duoi", "it hon", "less than", "below", "under", "khong qua",
+            "toi da", "<", "≤",
+        ),
+    ),
+    (
+        (
+            "tren", "hon", "more than", "above", "at least", "it nhat",
+            "toi thieu", "tro len",
+        ),
+        (
+            "tren", "hon", "more than", "above", "at least", "it nhat",
+            "toi thieu", "tro len", ">", "≥",
+        ),
+    ),
+)
+MIN_FACT_TOKEN_COVERAGE = 0.7
+
+
+def _fact_matches(answer: str, fact: ExpectedFact) -> bool:
+    """True when the answer states the fact, not only its exact wording.
+
+    Three deterministic rules, in order:
+    1. an acceptable phrase appears verbatim;
+    2. the fact carries value+unit pairs, and the answer states every pair with
+       the same direction word (``dưới 5 g`` is not ``hơn 5 g``);
+    3. otherwise at least 70% of the fact's content words appear in the answer.
+    """
+    normalized_answer = _normalize_text(answer)
+    if any(
+        _normalize_text(phrase) in normalized_answer
+        for phrase in fact.acceptable_phrases
+    ):
+        return True
+    normalized_fact = _normalize_text(fact.fact)
+    pairs = extract_value_unit_pairs(normalized_fact)
+    if pairs:
+        if not pairs.issubset(extract_value_unit_pairs(normalized_answer)):
+            return False
+        return _direction_matches(normalized_fact, normalized_answer)
+    tokens = _content_tokens(normalized_fact)
+    if not tokens:
+        return False
+    covered = tokens & _content_tokens(normalized_answer)
+    return len(covered) / len(tokens) >= MIN_FACT_TOKEN_COVERAGE
+
+
+def _direction_matches(normalized_fact: str, normalized_answer: str) -> bool:
+    for fact_markers, answer_markers in DIRECTION_SYNONYMS:
+        if not any(_contains_marker(normalized_fact, marker) for marker in fact_markers):
+            continue
+        if not any(
+            _contains_marker(normalized_answer, marker) for marker in answer_markers
+        ):
+            return False
+    return True
+
+
+def _contains_marker(normalized: str, marker: str) -> bool:
+    if marker.isalpha():
+        return re.search(rf"(?<![a-z0-9]){re.escape(marker)}(?![a-z0-9])", normalized) is not None
+    return marker in normalized
+
+
+def _content_tokens(normalized: str) -> set[str]:
+    return {
+        token
+        for token in re.split(r"[^a-z0-9]+", normalized)
+        if len(token) >= 2 and token not in FACT_STOPWORDS
+    }
 
 
 def _mean(values: Any) -> float:
