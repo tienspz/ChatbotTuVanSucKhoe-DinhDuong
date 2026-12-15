@@ -1,132 +1,110 @@
-# Delivery package
+# Gói mã nguồn
 
-This folder is a portable copy of the chatbot source, source PDFs, and the
-prebuilt ChromaDB index. It deliberately excludes virtual environments,
-`node_modules`, generated frontend builds, local credentials, and the E5 model
-cache.
+Thư mục này chứa mã nguồn trợ lý tư vấn, các tệp PDF làm nguồn tri thức và chỉ mục ChromaDB đã dựng sẵn. Gói không kèm môi trường Python, `node_modules`, bản dựng giao diện, thông tin đăng nhập cá nhân hay bộ nhớ đệm mô hình E5.
 
-## Contents
+## Thành phần dự án
 
-- `backend/`, `frontend/`: application source and tests.
-- `data/`: source PDFs, kept in their original language/topic folders.
-- `artifacts/vector_store/chroma_db/`: persistent ChromaDB used by the active
-  PDF RAG pipeline.
-- `artifacts/ingestion_data/`: generated outputs from the separate web/source
-  ingestion pipeline.
-- `config/`: advice and safety policy.
-- `scripts/`: maintenance, ingestion, evaluation, and verification utilities.
-- `requirements.txt`, `frontend/package-lock.json`: dependency manifests.
-- `.env.example`: configuration template; create a private `.env` locally.
+- `backend/`, `frontend/`: mã nguồn và kiểm thử cho phần máy chủ và giao diện ứng dụng.
+- `data/`: các tệp PDF nguồn, được giữ theo thư mục ngôn ngữ và chủ đề ban đầu.
+- `artifacts/vector_store/chroma_db/`: cơ sở dữ liệu ChromaDB dùng cho quy trình RAG từ PDF.
+- `artifacts/ingestion_data/`: dữ liệu sinh ra từ quy trình nhập riêng dành cho nguồn web/tài liệu.
+- `config/`: chính sách tư vấn và an toàn.
+- `scripts/`: công cụ bảo trì, nhập dữ liệu, đánh giá và xác minh.
+- `requirements.txt`, `frontend/package-lock.json`: danh sách thư viện cần cài cho phần máy chủ và giao diện.
+- `.env.example`: tệp mẫu cấu hình; hãy tạo `.env` riêng trên máy và không đưa khóa bí mật lên GitHub.
 
-## How PDF RAG works
+## Quy trình truy xuất PDF
 
-1. `backend/app/rag/ingest.py` discovers PDFs under `data/`.
-2. `backend/app/rag/pdf_extract.py` uses PyMuPDF (`pymupdf`) to extract text
-   page by page and `pypdf` to read the PDF Info metadata fields.
-3. `backend/app/rag/chunker.py` splits page text into chunks while retaining
-   page and source metadata.
-4. `backend/app/rag/vectorstore.py` uses Sentence Transformers with
-   `intfloat/multilingual-e5-base` (CPU) to create normalized multilingual
-   vectors. E5 passage inputs use the `passage: ` prefix and search inputs use
-   `query: `.
-5. ChromaDB persists vectors, chunk text, and metadata under
-   `artifacts/vector_store/chroma_db/`, in collection
-   `health_nutrition_kb`. The index is built from PDFs in `data/`; at runtime,
-   the same E5 model must be available to embed each question before Chroma can
-   search it.
+1. `backend/app/rag/ingest.py` tìm các tệp PDF trong `data/`.
+2. `backend/app/rag/pdf_extract.py` dùng PyMuPDF (`pymupdf`) để trích xuất văn bản theo từng trang và `pypdf` để đọc thông tin trong PDF.
+3. `backend/app/rag/chunker.py` chia văn bản thành các đoạn, đồng thời giữ lại số trang và thông tin nguồn.
+4. `backend/app/rag/vectorstore.py` dùng Sentence Transformers với mô hình `intfloat/multilingual-e5-base` trên CPU để tạo véc-tơ đa ngôn ngữ đã chuẩn hóa. Văn bản tài liệu được thêm tiền tố `passage: `; câu truy vấn được thêm tiền tố `query: `.
+5. ChromaDB lưu véc-tơ, nội dung đoạn và siêu dữ liệu tại `artifacts/vector_store/chroma_db/`, trong bộ sưu tập `health_nutrition_kb`. Chỉ mục được tạo từ PDF trong `data/`. Khi chạy ứng dụng, mô hình E5 tương ứng cũng cần có sẵn để mã hóa câu hỏi trước khi tìm kiếm.
 
-The ChromaDB index is included so it does not need to be rebuilt for the
-initial handoff. The E5 model itself is not included; Sentence Transformers
-downloads it on first use unless the machine already has a local copy. The
-rebuilt `health_nutrition_kb` collection was verified to contain 8,275 vectors
-from the PDFs in `data/`, with metadata identifying
-`intfloat/multilingual-e5-base`. The previous legacy collection is not carried
-into this index.
+Chỉ mục ChromaDB được đưa kèm nên không cần dựng lại khi cài đặt lần đầu. Mô hình E5 không được đóng gói; Sentence Transformers sẽ tải mô hình khi dùng lần đầu nếu máy chưa có bản lưu cục bộ. Bộ sưu tập `health_nutrition_kb` đã được xác minh có 8.275 vector từ các PDF trong `data/`, với siêu dữ liệu xác nhận mô hình `intfloat/multilingual-e5-base`. Bộ sưu tập cũ không được dùng trong chỉ mục này.
 
-## How a chat request is routed
+## Luồng xử lý câu hỏi
 
-`POST /api/chat` enters through `backend/app/api/`. The chat/advisor services
-apply advice and health-safety checks before searching the indexed PDFs in
-ChromaDB. Supported questions are answered only when retrieved PDF evidence is
-sufficient; unsupported questions receive a safe fallback. The answer is
-validated against the retrieved evidence and includes citations from the PDF
-metadata. Clicking a Level 2 suggestion also constrains retrieval to that
-suggestion's selected PDF.
+Yêu cầu `POST /api/chat` đi vào ứng dụng qua `backend/app/api/`. Các dịch vụ trò chuyện và tư vấn thực hiện kiểm tra chính sách, sức khỏe và an toàn trước khi tìm kiếm PDF trong ChromaDB. Ứng dụng chỉ trả lời khi bằng chứng truy xuất được đủ tin cậy; câu hỏi không được tài liệu hỗ trợ sẽ nhận phản hồi an toàn. Câu trả lời được đối chiếu với bằng chứng và kèm trích dẫn từ siêu dữ liệu PDF. Khi người dùng chọn gợi ý Cấp độ 2, phạm vi truy xuất được giới hạn vào PDF gắn với gợi ý đó.
 
-## Saved conversations
+## Lịch sử hội thoại
 
-The first successful `POST /api/chat` creates a local SQLite conversation and
-returns `conversation_id`. Send that ID with later requests to continue the
-same conversation; only the latest `CONVERSATION_HISTORY_LIMIT` messages are
-provided as context. Short food follow-ups inherit the recent context only
-when the latest user message names exactly one known food; ambiguous follow-ups
-are not guessed. Clearly linked meal follow-ups (such as changing a food,
-asking about accompaniments or portions, or activity after a meal) can retain
-an explicit health condition from the user's uninterrupted question chain.
-Personal diet follow-ups (such as a post-workout meal or a drink substitution)
-also retain explicit preferences like eating vegetarian, avoiding cow's milk,
-or reducing sugary drinks; unrelated questions do not inherit that context.
-An unrelated topic breaks that chain, and prior assistant text is never used
-as user-provided evidence. The normal safety policy, PDF retrieval, evidence
-sufficiency, and citation validation still run for every turn.
-Conversation messages and their chat log are saved in one transaction so a
-failed save cannot leave a partial exchange that a retry could duplicate.
+Lần gọi `POST /api/chat` thành công đầu tiên tạo một hội thoại trong SQLite cục bộ và trả về `conversation_id`. Gửi mã này trong các yêu cầu tiếp theo để tiếp tục hội thoại; ứng dụng chỉ dùng số tin nhắn gần nhất theo cấu hình `CONVERSATION_HISTORY_LIMIT` làm ngữ cảnh. Câu hỏi nối tiếp ngắn về thực phẩm chỉ kế thừa ngữ cảnh gần nhất khi tin nhắn mới nhất nêu đúng một thực phẩm đã biết; ứng dụng không tự đoán khi câu hỏi còn mơ hồ.
 
-The backend also exposes `POST /api/conversations`, `GET /api/conversations`,
-`GET /api/conversations/{conversation_id}`, `PATCH /api/conversations/{conversation_id}`
-(rename) and `DELETE /api/conversations/{conversation_id}` (hard delete) so the
-frontend can restore the active conversation after a page reload and manage it
-from the history menu. Deleting removes the conversation and its messages from
-SQLite; the action cannot be undone. `DELETE /api/conversations` clears all
-saved conversations and chat logs while preserving the local document catalog.
-Conversation data is local to the machine.
-The React app stores only the active conversation ID in browser local storage;
-starting **Chat mới** opens an empty conversation but leaves old conversations
-available in SQLite. Use **Xóa toàn bộ lịch sử** in the history menu to remove
-all saved conversations; the app asks for confirmation before deleting them.
+Các câu hỏi nối tiếp rõ ràng về bữa ăn, khẩu phần, món ăn kèm hoặc hoạt động sau ăn có thể giữ lại tình trạng sức khỏe mà người dùng đã nêu trong chuỗi câu hỏi liên tục. Câu hỏi nối tiếp về chế độ ăn cá nhân cũng có thể giữ các lựa chọn đã nêu, chẳng hạn ăn chay, tránh sữa bò hoặc giảm đồ uống có đường. Câu hỏi không liên quan sẽ ngắt chuỗi ngữ cảnh; nội dung trả lời trước đó của trợ lý không được xem là bằng chứng do người dùng cung cấp. Mỗi lượt vẫn phải qua chính sách an toàn, truy xuất PDF, đánh giá mức độ đầy đủ của bằng chứng và kiểm tra trích dẫn.
 
-## Run on a new Windows machine
+Tin nhắn hội thoại và nhật ký trò chuyện được lưu trong cùng một giao dịch để tránh lưu dở dang nếu có lỗi. Phần máy chủ cung cấp các API `POST /api/conversations`, `GET /api/conversations`, `GET /api/conversations/{conversation_id}`, `PATCH /api/conversations/{conversation_id}` (đổi tên), `DELETE /api/conversations/{conversation_id}` (xóa vĩnh viễn) và `DELETE /api/conversations` (xóa toàn bộ). Thao tác xóa không thể hoàn tác; xóa toàn bộ vẫn giữ danh mục tài liệu cục bộ. Dữ liệu hội thoại chỉ nằm trên máy đang chạy ứng dụng.
 
-Use Python 3.11+ and a Node.js version supported by Vite (20.19+ or 22.12+).
-Install Ollama and its configured chat model for the default local answer
-generation, or configure a Gemini API key in a private `.env`. Retrieval also
-requires the E5 embedding model described above.
+Ứng dụng React chỉ lưu mã hội thoại đang mở trong bộ nhớ cục bộ của trình duyệt. Chọn **Chat mới** sẽ mở hội thoại trống nhưng không xóa các hội thoại cũ trong SQLite. Chọn **Xóa toàn bộ lịch sử** trong menu lịch sử để xóa các hội thoại đã lưu; ứng dụng sẽ yêu cầu xác nhận trước khi thực hiện.
 
-From this directory:
+## Cài đặt trên Windows
+
+### Yêu cầu
+
+- Windows 10 hoặc Windows 11 và Git.
+- Python 3.12; đây là phiên bản đã được kiểm tra với dự án.
+- Node.js 20.19 trở lên hoặc 22.12 trở lên, kèm npm.
+- Một trong hai nhà cung cấp tạo câu trả lời: Ollama chạy cục bộ (mặc định) hoặc khóa API Gemini.
+- Kết nối Internet để cài thư viện và tải các mô hình E5, xếp hạng lại khi dùng lần đầu.
+
+### Tải mã nguồn và cài phần máy chủ
+
+Mở PowerShell, chạy các lệnh sau. Nếu đã có thư mục mã nguồn, bỏ qua bước sao chép kho mã và chuyển vào thư mục dự án.
 
 ```powershell
-python -m venv .venv
+git clone https://github.com/tienspz/ChatbotTuVanSucKhoe-DinhDuong.git
+Set-Location ChatbotTuVanSucKhoe-DinhDuong
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-Set-Location frontend
+```
+
+PyTorch CPU phải được cài từ kho gói cài đặt chính thức trước các thư viện còn lại; chỉ dùng PyPI sẽ không tìm thấy bản `torch==2.15.0+cpu` mà dự án ghim. Giữ nguyên cấu trúc thư mục vì phần máy chủ tìm `data/`, `config/` và ChromaDB theo đường dẫn tương đối với thư mục gốc dự án.
+
+### Cấu hình mô hình trả lời
+
+Ollama là lựa chọn mặc định. Cài Ollama từ [trang tải Ollama](https://ollama.com/download), sau đó tải mô hình được cấu hình trong `.env.example`:
+
+```powershell
+ollama pull qwen3:4b-instruct
+```
+
+Lệnh chạy ứng dụng sẽ tự khởi động `ollama serve` nếu Ollama chưa chạy và `.env` đang chọn Ollama. Nếu muốn dùng Gemini thay cho Ollama để tạo câu trả lời, mở `.env`, đặt `LLM_PROVIDER=gemini` và điền khóa vào `GEMINI_API_KEY`. Có thể tạo khóa trong [Google AI Studio](https://aistudio.google.com/apikey). Giữ khóa API trong `.env` riêng tư; không đưa khóa lên GitHub. Truy xuất tài liệu và các mô hình tạo véc-tơ vẫn chạy cục bộ.
+
+Tính năng dịch câu hỏi sang ngôn ngữ còn lại được bật mặc định và vẫn dùng Ollama, kể cả khi `LLM_PROVIDER=gemini`. Mô hình dịch được chọn bằng `QUERY_TRANSLATION_MODEL` (mặc định `qwen3:4b-instruct`); bản dịch được lưu đệm trong SQLite tại `_kb_workspace/cache/`. Khi dùng Gemini, hãy khởi động Ollama trong một cửa sổ PowerShell riêng bằng lệnh `ollama serve` trước khi chạy ứng dụng. Nếu không muốn dùng Ollama cho dịch câu hỏi, đặt `RAG_QUERY_TRANSLATION_ENABLED=false` trong `.env`; việc tắt dịch có thể làm giảm chất lượng tìm kiếm với câu hỏi khác ngôn ngữ tài liệu. Chỉ đặt `RAG_EVALUATION_MODE=true` khi chạy đánh giá cần ghi nhận lỗi dịch là trường hợp chưa đo được, thay vì tìm kiếm bằng câu chưa dịch.
+
+### Cài giao diện và khởi chạy
+
+Từ thư mục gốc dự án, cài thư viện giao diện và khởi động ứng dụng:
+
+```powershell
+Push-Location frontend
 npm ci
 if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
 npm run dev
 ```
 
-Keep the current directory layout: the backend resolves `data/`, `config/`, and
-the ChromaDB path relative to the package root. `npm run dev` starts the
-frontend and backend. Install the CPU-only PyTorch wheel from its official
-index before the rest of `requirements.txt`; the manifest pins this wheel, and
-installing all requirements from PyPI alone cannot resolve it. The dev script
-starts or connects to Ollama when `LLM_PROVIDER=ollama` (the default), and
-skips Ollama when `LLM_PROVIDER=gemini`. The guarded `.env` copies preserve
-existing local configuration; consult `.env.example` for provider settings.
-Do not copy real API keys into the delivery package.
-Query translation uses the independently pinned `QUERY_TRANSLATION_MODEL` and
-a persistent SQLite cache under `_kb_workspace/cache/`. Set
-`RAG_EVALUATION_MODE=true` only for evaluations that must mark translation
-failures as unmeasured rather than falling back to untranslated retrieval.
+Lệnh `npm run dev` khởi chạy phần máy chủ và giao diện; mặc định phần máy chủ dùng cổng `8000`, giao diện dùng cổng `5173`. Mở ứng dụng tại <http://127.0.0.1:5173>. Giữ cửa sổ PowerShell đang chạy để ứng dụng hoạt động; nhấn `Ctrl+C` để dừng.
 
-The local conversation database path is resolved independently of the shell's
-working directory. If `npm run dev` finds an older or unrelated backend on port
-8000, it stops with an instruction to stop that backend before restarting; this
-prevents the frontend from silently loading history from another SQLite file.
+Nếu cổng `8000` đang có phần máy chủ cũ hoặc không tương thích, chương trình khởi chạy sẽ dừng và yêu cầu bạn tắt tiến trình đó trước khi chạy lại. Đường dẫn đến cơ sở dữ liệu hội thoại cục bộ không phụ thuộc thư mục hiện hành trong PowerShell, tránh tải nhầm lịch sử từ một bản phần mềm khác.
 
-To rebuild the index from the PDFs, run this from the delivery root after
-installing dependencies and making the E5 model available:
+### Kiểm thử
+
+Chạy các lệnh sau từ thư mục gốc dự án; các lệnh kiểm thử và dựng giao diện được chạy trong thư mục `frontend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+Push-Location frontend
+npm test
+npm run build
+Pop-Location
+```
+
+## Dựng lại chỉ mục PDF
+
+Chỉ cần làm bước này nếu muốn tạo lại chỉ mục từ các PDF. Sau khi cài thư viện và có kết nối Internet để tải mô hình E5, chạy từ thư mục gốc:
 
 ```powershell
 Push-Location backend
@@ -134,13 +112,8 @@ Push-Location backend
 Pop-Location
 ```
 
-Re-indexing changes the delivered ChromaDB and derived files under
-`artifacts/vector_store/`; keep a backup if the prebuilt index must be
-preserved. The chatbot does not use a CSV or structured nutrition database.
-Local application/chat history is intentionally not transferred.
+Việc lập chỉ mục lại sẽ thay đổi ChromaDB đã bàn giao và các tệp sinh ra trong `artifacts/vector_store/`; hãy sao lưu trước nếu cần giữ bản chỉ mục hiện tại. Chatbot không dùng CSV hay cơ sở dữ liệu dinh dưỡng có cấu trúc. Lịch sử ứng dụng và trò chuyện trên máy cá nhân không được chuyển giao.
 
-## Agent entry point
+## Tài liệu dành cho tác nhân lập trình
 
-Read `AGENTS.md` in this folder, then `.agents/skills/` and the planning/design
-docs under `docs/` (`docs/AUDIT.md`, `docs/REQ.md`, `docs/SPEC.md`,
-`docs/TASKS.md`) before changing the RAG, routing, or agent workflow code.
+Trước khi sửa mã RAG, định tuyến yêu cầu hoặc quy trình tác nhân, hãy đọc `AGENTS.md`, thư mục `.agents/skills/` và các tài liệu kế hoạch, thiết kế trong `docs/`, gồm `docs/AUDIT.md`, `docs/REQ.md`, `docs/SPEC.md` và `docs/TASKS.md`.

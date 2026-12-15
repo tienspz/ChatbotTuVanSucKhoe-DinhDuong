@@ -16,9 +16,9 @@ langgraph>=0.6,<1.0
 PyYAML>=6.0,<7.0
 lxml>=5.0,<7.0
 datasets>=3.0,<5.0
-# New PDF RAG pipeline (versions actually installed in the backend venv).
+# Quy trình RAG PDF mới (phiên bản đã cài trong môi trường backend).
 pymupdf==2.0
 sentence-transformers==6.2.0
-# CPU wheel: uv pip install torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
+# Cài bản PyTorch CPU từ kho wheel chính thức trước khi cài các phụ thuộc bên dưới.
 torch==2.15.0+cpu
 numpy==2.5.4
