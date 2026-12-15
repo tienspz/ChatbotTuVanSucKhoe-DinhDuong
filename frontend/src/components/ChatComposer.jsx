@@ -96,7 +96,7 @@ function ModelPicker({
 }
 
 export default function ChatComposer({
-  value, onChange, onSubmit, pending, maxLength, inputRef, onCancel,
+  value, onChange, onSubmit, pending, disabled = false, maxLength, inputRef, onCancel,
   models, selectedModelId, onModelChange, modelsLoading, modelError, onRetryModels,
 }) {
   const count = Array.from(value).length;
@@ -104,20 +104,20 @@ export default function ChatComposer({
   return <form className="composer" onSubmit={onSubmit}>
     <label className="sr-only" htmlFor="question">Câu hỏi của bạn</label>
     <div className="composer-input">
-      <textarea id="question" ref={inputRef} value={value} rows={1} placeholder="Hỏi về dinh dưỡng, thực phẩm hoặc sức khỏe…"
+      <textarea id="question" ref={inputRef} value={value} rows={1} disabled={disabled} placeholder="Hỏi về dinh dưỡng, thực phẩm hoặc sức khỏe…"
         onChange={event => onChange(event.target.value)}
         aria-describedby="composer-hint" aria-invalid={count > maxLength}
         onKeyDown={event => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();
-            if (!pending && !invalid) onSubmit(event);
+            if (!pending && !disabled && !invalid) onSubmit(event);
           }
         }} />
-      <MotionButton type="submit" className="send-button" disabled={pending || invalid}>Gửi <span aria-hidden="true">↑</span></MotionButton>
+      <MotionButton type="submit" className="send-button" disabled={pending || disabled || invalid}>Gửi <span aria-hidden="true">↑</span></MotionButton>
     </div>
     <div className="composer-footer">
       <ModelPicker models={models} selectedModelId={selectedModelId} onModelChange={onModelChange}
-        modelsLoading={modelsLoading} modelError={modelError} onRetryModels={onRetryModels} pending={pending} />
+        modelsLoading={modelsLoading} modelError={modelError} onRetryModels={onRetryModels} pending={pending || disabled} />
       <span id="composer-hint">Enter để gửi · Shift + Enter để xuống dòng</span>
       {count >= maxLength * .8 && <span className={count > maxLength ? 'over-limit' : ''} aria-live="polite">{count}/{maxLength}</span>}
       {pending && <MotionButton type="button" className="cancel-button" onClick={onCancel}>Dừng chờ</MotionButton>}

@@ -971,6 +971,9 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
 .suggestion-popup .example-group-detail { margin: 0; }
 .suggestion-popup .example-group:not(.documents-group) { border-top: 1px solid var(--line); padding-top: 12px; }
 .suggestion-popup .example-group-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.scope .context-scope-detail { color: var(--muted); }
+.conversation-load-status,.conversation-load-error { width: fit-content; margin: -10px 0 18px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 12px; }
+.conversation-load-error { color: var(--danger-text); }
 .welcome h1 { animation-delay: 35ms; }
 .welcome>p { animation-delay: 65ms; }
 @keyframes welcome-rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }

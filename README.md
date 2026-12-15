@@ -37,7 +37,7 @@ Câu hỏi nối tiếp về bữa ăn, khẩu phần hoặc hoạt động sau 
 
 Tin nhắn hội thoại và nhật ký trò chuyện được lưu trong cùng một giao dịch để tránh lưu dở dang nếu có lỗi. Phần máy chủ cung cấp các API `POST /api/conversations`, `GET /api/conversations`, `GET /api/conversations/{conversation_id}`, `PATCH /api/conversations/{conversation_id}` (đổi tên), `DELETE /api/conversations/{conversation_id}` (xóa vĩnh viễn) và `DELETE /api/conversations` (xóa toàn bộ). Thao tác xóa không thể hoàn tác; xóa toàn bộ vẫn giữ danh mục tài liệu cục bộ. Dữ liệu hội thoại chỉ nằm trên máy đang chạy ứng dụng.
 
-Ứng dụng React không khôi phục hội thoại đang mở từ bộ nhớ cục bộ của trình duyệt khi tải lại hoặc chạy lại `npm run dev`; mỗi lần mở ứng dụng sẽ bắt đầu ở khung chat trống. Các hội thoại đã lưu vẫn có thể mở từ danh sách lịch sử. Chọn **Chat mới** chỉ mở hội thoại trống, không xóa lịch sử SQLite. Chọn **Xóa toàn bộ lịch sử** trong menu lịch sử để xóa các hội thoại đã lưu; ứng dụng sẽ yêu cầu xác nhận trước khi thực hiện.
+Ứng dụng giữ ID hội thoại đang mở trong `sessionStorage` của tab và khôi phục lịch sử SQLite khi tải lại trang hoặc khởi động lại giao diện trong cùng tab. Đóng tab sẽ kết thúc trạng thái đang mở; hội thoại đã lưu vẫn có thể tiếp tục từ danh sách lịch sử. Chọn **Cuộc trò chuyện mới** mở một phiên trống mà không xóa lịch sử SQLite. Chọn **Xóa toàn bộ lịch sử** trong menu lịch sử để xóa các hội thoại đã lưu; ứng dụng sẽ yêu cầu xác nhận trước khi thực hiện.
 
 ## Cài đặt trên Windows
 

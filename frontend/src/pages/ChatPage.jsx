@@ -8,7 +8,7 @@ import ExampleQuestions from '../components/ExampleQuestions';
 import MotionButton from '../components/MotionButton';
 import AppearanceMenu from '../components/AppearanceMenu';
 import { motionTokens, motionTransition } from '../motion/motionTokens';
-import { clearPersistedActiveConversation } from '../state/conversationSession';
+import { persistActiveConversation, readActiveConversation } from '../state/conversationSession';
 
 const configuredLimit = Number(import.meta.env.VITE_CHAT_MAX_MESSAGE_LENGTH || 2000);
 const maxLength = Number.isInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 2000;
@@ -31,7 +31,9 @@ export default function ChatPage() {
   const [theme, setTheme] = useState(() => readPreference(THEME_STORAGE_KEY, themes, 'system'));
   const [background, setBackground] = useState(() => readPreference(BACKGROUND_STORAGE_KEY, backgrounds, 'sage'));
   const [messages, setMessages] = useState([]);
-  const [conversationId, setConversationId] = useState('');
+  const [conversationId, setConversationId] = useState(readActiveConversation);
+  const [conversationLoading, setConversationLoading] = useState(() => Boolean(readActiveConversation()));
+  const [conversationLoadError, setConversationLoadError] = useState('');
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [conversations, setConversations] = useState([]);
@@ -67,21 +69,36 @@ export default function ChatPage() {
   useEffect(() => () => controller.current?.abort(), []);
 
   useEffect(() => {
-    clearPersistedActiveConversation();
-  }, []);
+    persistActiveConversation(conversationId);
+  }, [conversationId]);
 
   useEffect(() => {
-    if (!conversationId) return undefined;
+    if (!conversationId) {
+      setConversationLoading(false);
+      return undefined;
+    }
     const request = new AbortController();
+    let active = true;
+    setConversationLoading(true);
+    setConversationLoadError('');
     fetchConversation(conversationId, { signal: request.signal })
-      .then(conversation => setMessages(conversation.messages))
+      .then(conversation => {
+        if (active) setMessages(conversation.messages);
+      })
       .catch(error => {
-        if (error?.name !== 'AbortError') {
+        if (active && error?.name !== 'AbortError') {
           setConversationId('');
           setMessages([]);
+          setConversationLoadError('Không thể khôi phục cuộc trò chuyện gần nhất. Hãy chọn lại trong lịch sử.');
         }
+      })
+      .finally(() => {
+        if (active) setConversationLoading(false);
       });
-    return () => request.abort();
+    return () => {
+      active = false;
+      request.abort();
+    };
   }, [conversationId]);
 
   useEffect(() => {
@@ -218,6 +235,8 @@ export default function ChatPage() {
     stopActiveRequest();
     setHistoryDrawerOpen(false);
     setConversationId('');
+    setConversationLoading(false);
+    setConversationLoadError('');
     setMessages([]);
     setValue('');
     inputRef.current?.focus();
@@ -228,6 +247,8 @@ export default function ChatPage() {
     setOpenHistoryActions('');
     if (conversation.id === conversationId) return;
     setMessages([]);
+    setConversationLoading(true);
+    setConversationLoadError('');
     setConversationId(conversation.id);
   }
 
@@ -346,7 +367,7 @@ export default function ChatPage() {
   async function submitQuestion(question, sourceDocumentId = null) {
     const text = question.trim();
     // Ref guard prevents duplicate submits before React's next render.
-    if (!text || controller.current || Array.from(text).length > maxLength) return;
+    if (!text || controller.current || conversationLoading || Array.from(text).length > maxLength) return;
     const request = new AbortController();
     controller.current = request;
     setPending(true);
@@ -470,21 +491,27 @@ export default function ChatPage() {
               if (window.matchMedia('(max-width: 820px)').matches) setHistoryDrawerOpen(true);
               setSidebarHidden(false);
             }}><span aria-hidden="true">☰</span> {sidebarHidden ? 'Hiện không gian' : 'Lịch sử'}</button>
-          <div className="scope"><span className="scope-dot" aria-hidden="true" />Dinh dưỡng · Sức khỏe cộng đồng</div>
+          <div className="scope" title="Lịch sử được lưu trong cuộc trò chuyện; mỗi câu hỏi cần kiến thức đều tra cứu lại thư viện PDF đã lập chỉ mục.">
+            <span className="scope-dot" aria-hidden="true" />
+            <span>{conversationLoading ? 'Đang khôi phục phiên' : conversationId ? 'Đang tiếp tục phiên' : 'Phiên mới'}</span>
+            <span className="context-scope-detail">· Tra cứu {suggestions.length ? `${suggestions.length} PDF` : 'thư viện PDF'}</span>
+          </div>
         </div>
         <div className="chat-content-grid">
           <div className="chat-main-column">
             {!messages.length && <section className="welcome">
               <span className="eyebrow">TRA CỨU THÔNG TIN SỨC KHỎE VÀ DINH DƯỠNG</span>
               <h1>Bạn đang quan tâm điều gì?</h1>
-              <p>Hỏi về dinh dưỡng hoặc sức khỏe. Câu trả lời dựa trên tài liệu PDF và kèm nguồn để bạn tham khảo.</p>
+              <p>Ngữ cảnh hội thoại được giữ riêng trong phiên này. Mỗi câu hỏi cần kiến thức sẽ tra cứu toàn bộ thư viện PDF và kèm nguồn để bạn tham khảo.</p>
+              {conversationLoading && <p className="conversation-load-status" role="status">Đang tải lịch sử và ngữ cảnh của cuộc trò chuyện...</p>}
+              {conversationLoadError && <p className="conversation-load-error" role="alert">{conversationLoadError}</p>}
               <ExampleQuestions
                 onSelect={submitQuestion}
                 suggestions={suggestions}
                 suggestionsLoading={suggestionsLoading}
                 suggestionsError={suggestionsError}
                 onRefreshSuggestions={() => setSuggestionsReloadKey(current => current + 1)}
-                disabled={pending}
+                disabled={pending || conversationLoading}
               />
             </section>}
             {(messages.length > 0 || pending) && <section className="conversation" aria-label="Cuộc trao đổi" aria-live="polite" aria-busy={pending}>
@@ -502,7 +529,7 @@ export default function ChatPage() {
             </section>}
           </div>
         </div>
-        <div className="composer-wrap"><ChatComposer value={value} onChange={setValue} onSubmit={submit} pending={pending}
+        <div className="composer-wrap"><ChatComposer value={value} onChange={setValue} onSubmit={submit} pending={pending} disabled={conversationLoading}
           maxLength={maxLength} inputRef={inputRef} onCancel={() => controller.current?.abort()}
           models={models} selectedModelId={selectedModelId}
           onModelChange={modelId => {
