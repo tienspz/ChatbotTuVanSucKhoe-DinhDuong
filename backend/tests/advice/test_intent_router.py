@@ -155,3 +155,12 @@ def test_blank_question_is_out_of_scope() -> None:
 
     assert match.primary == "ngoai_pham_vi"
     assert match.risk == "low"
+
+
+def test_complementary_feeding_question_is_routed_as_health() -> None:
+    match = _router().classify(
+        "Khi nào trẻ sẵn sàng ăn bổ sung và nên bắt đầu như thế nào?"
+    )
+
+    assert match.primary != "ngoai_pham_vi"
+    assert "dinh_duong_chung" in match.groups

@@ -112,6 +112,8 @@ HEALTH_HINTS = (
     "trieu chung",
     "thuoc",
     "mang thai",
+    "an bo sung",
+    "an dam",
     "tre em",
     "giam can",
     "tang can",
