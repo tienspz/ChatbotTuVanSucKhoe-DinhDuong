@@ -1,6 +1,6 @@
 # Kế hoạch chẩn đoán gốc rễ — Chatbot Tư vấn Dinh dưỡng & Sức khỏe
 
-- **Trạng thái:** CÁC PHA 0–4 ĐÃ THỰC THI NGÀY 2026-12-15; kết quả và số đo cuối ở `docs/W14_CLOSURE_REPORT.md`. Đã xử lý 9 ca retrieval trượt và 3 ca citation trượt; đo lại đạt Recall@5 100,00% (51/51) và Citation Accuracy 96,15% (25/26), cùng Faithfulness 100,00% (26/27) và Refusal Accuracy 96,97% (32/33).
+- **Trạng thái:** CÁC PHA 0–4 ĐÃ THỰC THI NGÀY 2026-12-15; kết quả và số đo cuối ở `docs/W14_CLOSURE_REPORT.md`. Đã xử lý 9 ca retrieval trượt và 3 ca citation trượt; đo lại đạt Recall@5 100,00% (51/51) và Citation Accuracy 96,15% (25/26), cùng Faithfulness 1,0 (26/27 ca được chấm, phủ 96,30%) và Refusal Accuracy 96,97% (32/33).
 - **Ngày lập:** 2026-12-15.
 - **Baseline điều tra:** `875e4e7` (2026-12-15 00:21:26 +0700).
 - **Mục tiêu:** xác định tầng nào gây lỗi chất lượng (retrieval, sinh câu trả lời,
@@ -719,7 +719,9 @@ KPI | giá trị | mẫu số (k/n) | CI 95% | commit + config_hash | dataset_sh
 
 ### 7.3 Bảng nghiệm thu đề xuất
 
-| # | Tiêu chí | Cách kiểm | Trạng thái hiện tại |
+> Cột "Trạng thái hiện tại" dưới đây là **trạng thái trước khi thực thi Pha 0–4** (số lịch sử, không phải số hiện hành). Kết quả sau thực thi ngày 2026-12-15: A1 Recall@5 100,00% (51/51), A2 Faithfulness 1,0 (26/27, phủ 96,30%), A3 Citation 96,15% (25/26), A4 Refusal 96,97% (32/33), A6 pytest 910 passed/10 skipped — `docs/W14_CLOSURE_REPORT.md` mục 2–3.
+
+| # | Tiêu chí | Cách kiểm | Trạng thái tại thời điểm lập kế hoạch |
 |---|---|---|---|
 | A1 | Recall@5 ≥ 85% trên gold v2, dataset hash gắn được | Chạy `evaluate_retrieval.py`, ghi hash | **Chưa đạt / chưa đo lại**: 82,35% (F10) trên artifact không có hash |
 | A2 | Faithfulness ≥ 90% với coverage ≥ 90% số ca answerable, judge cố định | Chạy judge 2 lần, báo flip rate | **Chưa đạt**: 51,06% trên 10/27 (F11); judge không ổn định |

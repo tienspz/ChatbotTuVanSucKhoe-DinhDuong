@@ -21,7 +21,7 @@ Thư mục này chứa mã nguồn trợ lý tư vấn, các tệp PDF làm ngu�
 4. `backend/app/rag/vectorstore.py` dùng Sentence Transformers với mô hình `intfloat/multilingual-e5-base` trên CPU để tạo véc-tơ đa ngôn ngữ đã chuẩn hóa. Văn bản tài liệu được thêm tiền tố `passage: `; câu truy vấn được thêm tiền tố `query: `.
 5. ChromaDB lưu véc-tơ, nội dung đoạn và siêu dữ liệu tại `artifacts/vector_store/chroma_db/`, trong bộ sưu tập `health_nutrition_kb`. Chỉ mục được tạo từ PDF trong `data/`. Khi chạy ứng dụng, mô hình E5 tương ứng cũng cần có sẵn để mã hóa câu hỏi trước khi tìm kiếm.
 
-Chỉ mục ChromaDB được đưa kèm nên không cần dựng lại khi cài đặt lần đầu. Mô hình E5 không được đóng gói; Sentence Transformers sẽ tải mô hình khi dùng lần đầu nếu máy chưa có bản lưu cục bộ. Bộ sưu tập `health_nutrition_kb` đã được xác minh có 8.275 vector từ các PDF trong `data/`, với siêu dữ liệu xác nhận mô hình `intfloat/multilingual-e5-base`. Bộ sưu tập cũ không được dùng trong chỉ mục này.
+Chỉ mục ChromaDB được đưa kèm nên không cần dựng lại khi cài đặt lần đầu. Mô hình E5 không được đóng gói; Sentence Transformers sẽ tải mô hình khi dùng lần đầu nếu máy chưa có bản lưu cục bộ. Bộ sưu tập `health_nutrition_kb` đã được xác minh có 8.277 vector từ các PDF trong `data/`, khớp 8.277 chunk trong `artifacts/vector_store/processed/chunks.jsonl`, với siêu dữ liệu xác nhận mô hình `intfloat/multilingual-e5-base`. Bộ sưu tập cũ không được dùng trong chỉ mục này.
 
 ## Luồng xử lý câu hỏi
 
@@ -115,6 +115,18 @@ Pop-Location
 ```
 
 Việc lập chỉ mục lại sẽ thay đổi ChromaDB đã bàn giao và các tệp sinh ra trong `artifacts/vector_store/`; hãy sao lưu trước nếu cần giữ bản chỉ mục hiện tại. Chatbot không dùng CSV hay cơ sở dữ liệu dinh dưỡng có cấu trúc. Lịch sử ứng dụng và trò chuyện trên máy cá nhân không được chuyển giao.
+
+## Trạng thái kiểm chứng gần nhất (2026-12-15)
+
+- Dữ liệu và chỉ mục: 110 PDF trong `data/`, 8.277 chunk (`artifacts/vector_store/processed/chunks.jsonl`), 8.277 vector trong `health_nutrition_kb`; `token_count` lớn nhất 480, không có chunk vượt 512 token; 0 trường metadata bắt buộc bị thiếu (xem `docs/W14_CLOSURE_REPORT.md` mục 2 và `artifacts/audit/week14_data_audit.json` lịch sử 2026-12-12).
+- Các số đo dưới đây chạy trên nhánh Ollama/Qwen (`qwen3:4b-instruct`) ngày 2026-12-15: checkout làm việc dựa trên `875e4e7`, sau đó được commit trong `8c55b46` (13:34 +0700); repo hiện sạch tại `da1a079`.
+  - Truy xuất 70 câu (51 câu trả lời được): Recall@5 100,00% (51/51), MRR 0,783333, nDCG@5 0,844596, Fact Recall@5 0,937908 — `artifacts/eval_results/w15_retrieval_eval_fix3.json`.
+  - Answer 33 câu: routing 1,0; fact coverage 0,925926; citation accuracy 96,15% (25/26); refusal accuracy 96,97% (32/33); 0 hallucination, 0 execution error; 1 false refusal (`ans-005`) — `artifacts/eval_results/w15_answer_qwen_fix6.json`.
+  - Judge Ollama: Faithfulness 1,0 trên 26/27 ca (độ phủ 96,30%); Answer Relevance 0,406991 — `artifacts/eval_results/w15_judge_qwen_fix6.json`.
+  - E2E HTTP 29 câu: 27/29 pass; citation đúng trên ca có trả lời 100%; refusal 96,55%; 0 lỗi HTTP; còn `e2e-005` và `e2e-014` fail — `artifacts/eval_results/w15_e2e_qwen_fix6.json` (script trả exit 1 vì còn 2 ca fail; artifact vẫn ghi đủ 29 ca).
+- Hồi quy: pytest backend 910 passed, 10 skipped, 0 failed (2026-12-15); frontend 32 passed và `npm run build` thành công (đo 2026-12-12, không chạy lại trong phiên chốt 2026-12-15); Playwright 13/13 PASS, `ok=true`, 0 console error — `artifacts/eval_results/w15_playwright_e2e.json` (đo 2026-12-15T03:17:25Z, trước lần sửa fix6 và không chạy lại sau fix6).
+- Điểm còn mở: Gemini chưa được đo lại sau 2026-12-12; số truy xuất đo khi nhánh dịch VI→EN qua Ollama bật và chưa đo lại nhánh tắt dịch; `RERANKER_SCORE_THRESHOLD` trong các artifact ngày 2026-12-15 là `null` (`.env.example` hiện ghi `-3.834312`, chưa có artifact đo lại); còn 3 ca answer chưa hoàn hảo (`ans-005`, `ans-019`, `ans-063`); gold đã sửa 9 ca retrieval và 2 ca answer/e2e theo `eval/GOLD_CHANGELOG.md`.
+- Tài liệu tổng kết Tuần 15 (`docs/INSTALL_AND_RUN.md`, `docs/DEMO_SCRIPT.md`, `docs/EVALUATION_REPORT.md`) chưa được tạo trong repository. Chi tiết số đo và điểm mở xem `docs/W14_CLOSURE_REPORT.md`; biên bản `docs/W14_ACCEPTANCE_AUDIT.md` giữ số đo lịch sử ngày 2026-12-12.
 
 ## Tài liệu dành cho tác nhân lập trình
 

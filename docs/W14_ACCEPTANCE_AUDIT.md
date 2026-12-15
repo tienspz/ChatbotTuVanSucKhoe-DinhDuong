@@ -1,6 +1,6 @@
 # Biên bản nghiệm thu Tuần 14 (TASK-001 → TASK-017)
 
-> **Cập nhật 2026-12-15:** biên bản này giữ nguyên số đo ngày 2026-12-12. Kết quả sửa lỗi và đo lại nằm ở `docs/W14_CLOSURE_REPORT.md`.
+> **Cập nhật 2026-12-15:** biên bản này giữ nguyên số đo ngày 2026-12-12 (lịch sử). Kết quả sửa lỗi và đo lại ngày 2026-12-15 nằm ở `docs/W14_CLOSURE_REPORT.md`. Cỡ dataset tại thời điểm 2026-12-12 là answer 40 câu / e2e 30 câu; cỡ hiện hành 2026-12-15 là answer 33 câu / e2e 29 câu (retrieval 70, dev 30, routing 36 không đổi). Các số `835 passed` pytest, `1/10` E2E Gemini và Recall@5 `0.851852`/`0.870370` dưới đây là số lịch sử, không phải số hiện hành.
 
 - **Ngày đo:** 2026-12-12 (giờ máy, UTC+7), từ 20:13 đến 20:33.
 - **Checkout:** `D:\ChatBotTuVanDinhDuongVaSucKhoe`, nhánh hiện tại, `HEAD = cda3e170972c`.

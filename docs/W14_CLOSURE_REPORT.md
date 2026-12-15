@@ -1,7 +1,7 @@
 # Báo cáo đóng mốc Tuần 14 (TASK-001 → TASK-017)
 
 - **Ngày đo:** 2026-12-15 (giờ máy, UTC+7).
-- **Checkout:** `D:\ChatBotTuVanDinhDuongVaSucKhoe`, `HEAD = 875e4e7` + thay đổi chưa commit của phiên này.
+- **Checkout:** `D:\ChatBotTuVanDinhDuongVaSucKhoe`, khi đo là `HEAD = 875e4e7` + thay đổi chưa commit của phiên này; các thay đổi sau đó được ghi trong commit `8c55b46` (2026-12-15 13:34 +0700). Tại thời điểm rà soát tài liệu, repo sạch ở `da1a079` (không chạy lại số đo).
 - **Phạm vi:** sửa tầng truy xuất, validator số đếm và gold retrieval đã chẩn đoán trong
   `docs/ROOT_CAUSE_DIAGNOSTIC_PLAN.md`; giữ nguyên `data/` PDF, collection
   `health_nutrition_kb` (8.277 vector, `intfloat/multilingual-e5-base`).
@@ -33,6 +33,8 @@
 
 ## 2. Số đo (cùng checkout, cùng collection 8.277 vector E5)
 
+> SHA256 các artifact chính đã được đối chiếu lại với file trên đĩa ngày 2026-12-15: `w15_answer_qwen_fix6.json` `5d6662d9…`, `w15_judge_qwen_fix6.json` `f9aa677e…`, `w15_retrieval_eval_fix3.json` `2bebabc8…`, `w15_e2e_qwen_fix6.json` `2233096e…`, `w15_playwright_e2e.json` `e89c511f…`. Không sửa artifact nào.
+
 ### 2.1 Answer — 33 câu (`eval/answer_questions.json`, sha256 `e6f74528…`)
 
 | Chỉ số | Trước sửa (`w15_baseline_answer_qwen.json`) | Trước phiên này (`w15_answer_qwen_fix4.json`) | Sau sửa (`w15_answer_qwen_fix6.json`) |
@@ -63,7 +65,9 @@ Còn 3 ca không đạt hoàn toàn: `ans-005` (từ chối sai), `ans-019` (fac
 Artifact: `artifacts/eval_results/w15_judge_qwen_fix6.json` (sha256 `f9aa677e67d7cbf8…`).
 Một ca bị loại khỏi Faithfulness là `ans-005` (từ chối/recovery).
 
-### 2.3 Truy xuất — 70 câu, 51 câu trả lời được (`w15_retrieval_eval_fix3.json`, sha256 `9942cf10…`)
+### 2.3 Truy xuất — 70 câu, 51 câu trả lời được (`w15_retrieval_eval_fix3.json`, sha256 `2bebabc8…`)
+
+> Đính chính 2026-12-15: bản trước ghi nhầm `9942cf10…` (đó là sha256 của dataset `eval/retrieval_questions.json`); sha256 thực của artifact là `2bebabc8f8d7e399cba653e3e3c156305909ac8a176f135a3e6523eecb64535b`.
 
 | Chỉ số | Trước sửa (`w15_retrieval_eval.json`) | Sau sửa (`w15_retrieval_eval_fix3.json`) |
 | :--- | ---: | ---: |
@@ -79,7 +83,9 @@ theo loại: `an_toan_thuc_pham` 1,0 (3/3), `dinh_duong_chung` 1,0 (40/40), `vi_
 Artifact: `artifacts/eval_results/w15_retrieval_eval_fix3.json` (sha256 `2bebabc8f8d7e399…`).
 Gold 9 ca đã sửa được ghi trong `eval/GOLD_CHANGELOG.md`; `validate_eval_dataset.py` báo OK.
 
-### 2.4 E2E qua HTTP thật — 29 câu (`w15_e2e_qwen_fix6.json`, sha256 `56f6c7c3…`)
+### 2.4 E2E qua HTTP thật — 29 câu (`w15_e2e_qwen_fix6.json`, sha256 `2233096e…`)
+
+> Đính chính 2026-12-15: bản trước ghi nhầm `56f6c7c3…` (đó là sha256 của dataset `eval/e2e_demo_questions.json`); sha256 thực của artifact là `2233096e9784bc364795709ddd5383a39b8bf68da848adbc6cb58c3dffd49338`, khớp dòng 101.
 
 Backend `127.0.0.1:8001` chạy `RAG_EVALUATION_MODE=true LLM_PROVIDER=ollama`.
 
@@ -107,7 +113,7 @@ Backend `127.0.0.1:8001` chạy `RAG_EVALUATION_MODE=true LLM_PROVIDER=ollama`.
 | Backend pytest | `.venv/Scripts/python.exe -m pytest -q` | **910 passed, 10 skipped, 0 failed** (287,61 s) |
 | Frontend unit | `cd frontend && node --test tests/*.test.js` | **32 passed, 0 failed** (không chạy lại phiên này; không sửa frontend) |
 | Frontend build | `cd frontend && npm run build` | **thành công** (không chạy lại phiên này) |
-| Playwright E2E | `scripts/verification/e2e_chat_ui.py ...` | **13/13 PASS** (không chạy lại phiên này; đã chạy lại E2E HTTP 29 ca) |
+| Playwright E2E | `scripts/verification/e2e_chat_ui.py ...` | **13/13 PASS**, `ok=true`, 0 console error — `artifacts/eval_results/w15_playwright_e2e.json` đo 2026-12-15T03:17:25Z (trước fix6; không chạy lại sau fix6). Đã chạy lại E2E HTTP 29 ca. |
 | Dataset | `scripts/data/validate_eval_dataset.py` | `OK: evaluation datasets are grounded in documents.jsonl and chunks.jsonl` |
 
 ## 3. Đối chiếu cổng nghiệm thu Tuần 14
@@ -115,12 +121,12 @@ Backend `127.0.0.1:8001` chạy `RAG_EVALUATION_MODE=true LLM_PROVIDER=ollama`.
 | Cổng | Ngưỡng | Đo được | Kết luận |
 | :--- | :--- | ---: | :--- |
 | Recall@5 (TASK-008) | ≥ 85% | **100,00% (51/51)** | **ĐẠT** |
-| Faithfulness (TASK-016) | ≥ 90% | **100,00%** (Qwen, 26/27 ca) | **ĐẠT** |
+| Faithfulness (TASK-016) | ≥ 90% | **1,0** (Qwen, 26/27 ca được chấm, phủ 96,30%) | **ĐẠT** |
 | Citation Accuracy (TASK-016) | ≥ 90% | **96,15% (25/26)** | **ĐẠT** |
 | Refusal Accuracy (TASK-016) | ≥ 90% | **96,97% (32/33)** | **ĐẠT** |
 | E2E citation (TASK-017) | ≥ 90% | **100,00%** (trên ca có trả lời) | **ĐẠT** (Qwen, HTTP thật) |
 | E2E refusal (TASK-017) | ≥ 90% | **96,55%** | **ĐẠT** (Qwen, HTTP thật) |
-| pytest / frontend / Playwright | 0 fail | 910 / 32 / 13 | **ĐẠT** |
+| pytest / frontend / Playwright | 0 fail | 910 passed backend (2026-12-15); 32 passed frontend + build OK (2026-12-12, không chạy lại); Playwright 13/13 (đo 2026-12-15T03:17:25Z trước fix6) | **ĐẠT** |
 
 ## 4. Điểm còn mở (có bằng chứng)
 

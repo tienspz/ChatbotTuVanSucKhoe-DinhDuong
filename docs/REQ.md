@@ -1,6 +1,8 @@
 # Tài liệu Yêu cầu Hệ thống (REQ)
 
-Tài liệu này chuẩn hóa các yêu cầu chức năng và phi chức năng cho **Chatbot Tư vấn Sức khỏe & Dinh dưỡng (LLM + Multilingual RAG + LangChain/LangGraph)** dựa trên kế hoạch đề tài và hiện trạng đã kiểm toán trong [AUDIT.md](file:///d:/ChatBotTuVanDinhDuongVaSucKhoe/docs/AUDIT.md).
+Tài liệu này chuẩn hóa các yêu cầu chức năng và phi chức năng cho **Chatbot Tư vấn Sức khỏe & Dinh dưỡng (LLM + Multilingual RAG + LangChain/LangGraph)** dựa trên kế hoạch đề tài và hiện trạng đã kiểm toán trong [AUDIT.md](file:///d:/ChatBotTuVanDinhDuongVaSucKhoe/docs/AUDIT.md) (lưu ý: `AUDIT.md` là ảnh chụp lịch sử 2026-12-10).
+
+> **Trạng thái kiểm chứng hiện hành (2026-12-15):** xem `docs/W14_CLOSURE_REPORT.md` mục 2–4 (checkout làm việc dựa trên `875e4e7`, commit `8c55b46`, repo sạch tại `da1a079`). Số đo Qwen hiện hành: Recall@5 100,00% (51/51), Faithfulness 1,0 (26/27), Citation Accuracy 96,15% (25/26), Refusal Accuracy 96,97% (32/33), E2E HTTP 27/29; pytest backend 910 passed/10 skipped; Gemini chưa đo lại sau 2026-12-12; 3 tài liệu Tuần 15 chưa được tạo. Các yêu cầu gốc bên dưới được giữ nguyên; ghi chú trạng thái đặt sau các REQ liên quan.
 
 **Quy ước mức ưu tiên (MoSCoW):**
 - **Must:** Bắt buộc phải có để đạt mục tiêu chất lượng, an toàn y khoa và nghiệm thu đồ án.
@@ -72,6 +74,7 @@ Tài liệu này chuẩn hóa các yêu cầu chức năng và phi chức năng 
   - **Given** tập ứng viên Top-N từ Hybrid Retrieval cho một câu hỏi có tài liệu và một câu hỏi không có trong corpus (ví dụ câu hỏi về cổ phiếu, mẹo chữa bệnh dân gian không có trong PDF).
   - **When** chạy bước Reranker và kiểm tra ngưỡng `RERANKER_SCORE_THRESHOLD` (đã hiệu chỉnh trên tập dev).
   - **Then** điểm rerank của đoạn đúng vượt lên xếp hạng cao hơn đoạn nhiễu ở tập eval (`Recall@5 ≥ 85%`), và câu hỏi thiếu dữ liệu bị đánh dấu dưới ngưỡng để từ chối an toàn (`Từ chối đúng ≥ 90%`).
+- **Trạng thái kiểm chứng (2026-12-15):** Reranker `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` đã tích hợp; trên nhánh Qwen (`qwen3:4b-instruct`) đạt Recall@5 100,00% (51/51, `artifacts/eval_results/w15_retrieval_eval_fix3.json`) và Refusal Accuracy 96,97% (32/33, `artifacts/eval_results/w15_answer_qwen_fix6.json`). Tuy nhiên `RERANKER_SCORE_THRESHOLD` trong artifact đo ngày 2026-12-15 là `null` (`.env.example` ghi `-3.834312`, chưa có artifact đo lại), nên tiêu chí ngưỡng hiệu chỉnh trên dev chưa được chứng minh đầy đủ bằng artifact hiện hành; Gemini chưa đo lại sau 2026-12-12; truy xuất phụ thuộc nhánh dịch VI→EN đang bật (chưa đo lại nhánh tắt dịch).
 
 ---
 
@@ -196,6 +199,7 @@ Tài liệu này chuẩn hóa các yêu cầu chức năng và phi chức năng 
   - **Given** bộ dataset `eval/` (50–100 câu) và script đánh giá đã cập nhật dùng `app.rag` + pipeline mới.
   - **When** chạy lệnh đánh giá retrieval và end-to-end answer evaluation cho cả cấu hình baseline và cấu hình nâng cao (Qwen & Gemini).
   - **Then** xuất báo cáo JSON/Markdown định lượng đầy đủ các chỉ số và trên tập `eval` đạt tối thiểu: `Recall@5 ≥ 85%`, `Faithfulness ≥ 90%`, `Trích dẫn đúng ≥ 90%`, `Từ chối đúng ≥ 90%`; đồng thời có bảng so sánh thủ công thuật ngữ, số liệu, đơn vị giữa Qwen và Gemini.
+- **Trạng thái kiểm chứng (2026-12-15):** Trên nhánh Ollama/Qwen (`qwen3:4b-instruct`), gold đã sửa 9 ca retrieval + 2 ca answer/e2e (`eval/GOLD_CHANGELOG.md`): Recall@5 100,00% (51/51, `w15_retrieval_eval_fix3.json`), Faithfulness 1,0 (26/27, phủ 96,30%, `w15_judge_qwen_fix6.json`), Citation Accuracy 96,15% (25/26) và Refusal Accuracy 96,97% (32/33, `w15_answer_qwen_fix6.json`), E2E HTTP 27/29 (`w15_e2e_qwen_fix6.json`) — 4 cổng đều đạt trên nhánh Qwen. **Chưa đủ điều kiện nghiệm thu đa provider:** Gemini chưa đo lại sau 2026-12-12; Answer Relevance còn thấp (0,406991); còn `ans-005`, `ans-019`, `ans-063`, `e2e-005`, `e2e-014` chưa hoàn hảo; truy xuất phụ thuộc nhánh dịch VI→EN và chưa đo lại nhánh tắt dịch; bảng so sánh thủ công Qwen vs Gemini chưa được cập nhật cho phiên 2026-12-15.
 
 #### `REQ-021` — Khôi phục tính tương thích bộ test tự động hiện có (`pytest` & `node --test`)
 - **Mô tả:** Toàn bộ suite kiểm thử Python (`pytest`) và Frontend (`node --test`) phải chạy xanh trở lại sau khi bổ sung bộ dataset/demo chuẩn cho kho PDF `data/` và **cập nhật các test/script cũ còn hardcode đường dẫn, số lượng câu hoặc ID tài liệu legacy** (như `45`/`30`/`36` câu, `medlineplus-pdf-*`, `artifacts/structured_data/`, `qwen3-embedding:0.6b`).
@@ -204,6 +208,7 @@ Tài liệu này chuẩn hóa các yêu cầu chức năng và phi chức năng 
   - **Given** codebase sau các bước nâng cấp, bộ dữ liệu `eval/` (50–100 câu) / `demo/` được thiết lập đúng cho corpus PDF `data/`, và các test validation dataset legacy đã được di trú sang schema mới.
   - **When** chạy `.\.venv\Scripts\python.exe -m pytest` và `npm test` trong `frontend/`.
   - **Then** 0 test bị fail ngoài ý muốn và tất cả test mới cho hybrid retrieval, reranker, verification, LangGraph đều đạt pass.
+- **Trạng thái kiểm chứng (2026-12-15):** `pytest -q` backend: **910 passed, 10 skipped, 0 failed** (2026-12-15). Frontend `node --test tests/*.test.js`: **32 passed, 0 failed** và `npm run build` thành công — đo 2026-12-12, **không chạy lại trong phiên chốt 2026-12-15** (không sửa frontend). Playwright E2E: **13/13 PASS**, `ok=true`, 0 console error — `artifacts/eval_results/w15_playwright_e2e.json`, đo 2026-12-15T03:17:25Z trước fix6, không chạy lại sau fix6. Chi tiết: `docs/W14_CLOSURE_REPORT.md` mục 2.5.
 
 #### `REQ-022` — Tài liệu vận hành, API/DB/Chroma và kịch bản demo cuối kỳ *(phạm vi Tuần 15 — `TASK-018`)*
 - **Mô tả:** Hoàn thiện bộ tài liệu kỹ thuật cuối kỳ và hướng dẫn sử dụng bao gồm: hướng dẫn cài đặt từ đầu (Python, Ollama/Qwen, Gemini `.env`, ingest PDF, Backend, Frontend), mô tả kiến trúc & API/SQLite/ChromaDB, tổng hợp kết quả benchmark/giới hạn hệ thống, và kịch bản demo 5 tình huống chuẩn (nạp tài liệu, hỏi đáp tiếng Việt từ PDF tiếng Anh có trích dẫn, câu hỏi thiếu dữ liệu, hội thoại nhiều lượt, tình huống cảnh báo an toàn/cấp cứu). *(Lưu ý: `README.md` và `.env.example` được cập nhật đồng bộ ngay trong các task Tuần 14 khi thêm cấu hình mới; bộ tài liệu tổng kết `INSTALL_AND_RUN.md`, `DEMO_SCRIPT.md`, `EVALUATION_REPORT.md` thực hiện ở `TASK-018` Tuần 15).*
@@ -212,6 +217,7 @@ Tài liệu này chuẩn hóa các yêu cầu chức năng và phi chức năng 
   - **Given** mã nguồn và báo cáo đánh giá đã hoàn thành.
   - **When** một người mới đọc tài liệu hướng dẫn và làm theo kịch bản demo.
   - **Then** có thể khởi chạy được hệ thống trên máy Windows sạch và tái hiện đầy đủ 5 kịch bản demo với kết quả đúng như tài liệu mô tả.
+- **Trạng thái kiểm chứng (2026-12-15):** **Chưa đạt.** `docs/INSTALL_AND_RUN.md`, `docs/DEMO_SCRIPT.md`, `docs/EVALUATION_REPORT.md` chưa được tạo; chưa diễn tập 5 kịch bản demo trên hệ thống thật/máy Windows sạch. Đã có nền tảng: `README.md` (cập nhật 2026-12-15 nhưng chưa bổ sung đầy đủ hướng dẫn Hybrid/Reranker/LangGraph/Eval), `.env.example`, bộ `docs/` 9 file (gồm `W14_CLOSURE_REPORT.md`), `demo/questions/` 6 file 52 câu, `scripts/demo/` (`demo.py`, `demo_preflight.py`, `pdf_rag_demo.py`). `TASK-001`–`TASK-017` đã hoàn thành; `TASK-018` chưa hoàn thành.
 
 ---
 

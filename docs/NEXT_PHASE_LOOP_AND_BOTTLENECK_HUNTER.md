@@ -1,5 +1,8 @@
 # Kế hoạch Đóng mốc Tuần 14 (Rework Loop & Bottleneck Hunter)
 
+> [!IMPORTANT]
+> **Tài liệu kế hoạch/checkpoint lịch sử (2026-12-11 → 2026-12-14).** Các trạng thái "chưa đạt", "chưa có artifact", "chưa nghiệm thu" và số liệu bên dưới phản ánh từng thời điểm lập/checkpoint, **không phải trạng thái hiện hành**. Kết quả sau cùng ngày 2026-12-15 (Qwen `qwen3:4b-instruct`, gold đã sửa 9 ca retrieval + 2 ca answer/e2e theo `eval/GOLD_CHANGELOG.md`, repo sạch tại `da1a079`) nằm ở [W14_CLOSURE_REPORT.md](file:///d:/ChatBotTuVanDinhDuongVaSucKhoe/docs/W14_CLOSURE_REPORT.md): Recall@5 **100,00% (51/51)**, Faithfulness **1,0 (26/27, phủ 96,30%)**, Citation Accuracy **96,15% (25/26)**, Refusal Accuracy **96,97% (32/33)**, E2E HTTP **27/29**, pytest backend **910 passed, 10 skipped**, Playwright `w15_playwright_e2e.json` **13/13** (đo 2026-12-15T03:17:25Z trước fix6). Còn mở: Gemini chưa đo lại sau 2026-12-12; 3 tài liệu Tuần 15 chưa tạo; chưa diễn tập demo; còn 3 ca answer và 2 ca E2E chưa hoàn hảo.
+
 ## Định nghĩa nhãn `evidence_sufficiency`
 
 Trong kết quả `evaluate_answers.py`, `failure_causes` là phân loại sau khi

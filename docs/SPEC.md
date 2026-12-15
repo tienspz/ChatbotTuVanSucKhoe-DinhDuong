@@ -2,11 +2,14 @@
 
 Tài liệu này mô tả **kiến trúc hiện tại**, **kiến trúc đích**, **hợp đồng API**, **lược đồ CSDL SQLite**, **metadata ChromaDB** và **thiết kế chi tiết từng thành phần nâng cấp** cho hệ thống Chatbot Tư vấn Sức khỏe & Dinh dưỡng, giữ nguyên các phần nền tảng đang hoạt động ổn định.
 
+> [!NOTE]
+> **Trạng thái triển khai hiện hành (2026-12-15):** `TASK-001` → `TASK-017` đã hoàn thành; `TASK-018` (3 tài liệu Tuần 15) chưa hoàn thành. Bằng chứng số đo: [W14_CLOSURE_REPORT.md](file:///d:/ChatBotTuVanDinhDuongVaSucKhoe/docs/W14_CLOSURE_REPORT.md) mục 2–4 (checkout khi đo dựa trên `875e4e7`, commit `8c55b46`, repo sạch tại `da1a079`; nhánh Ollama/Qwen `qwen3:4b-instruct`). **§1.1 As-Is là ảnh chụp lịch sử trước nâng cấp**; các thiết kế §1.2–§5 đã được triển khai đến `TASK-017`, với các khác biệt thực tế được ghi rõ tại từng mục: reranker `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, `RERANKER_TOP_N=24`, `RAG_TOP_K=5`, `RERANKER_SCORE_THRESHOLD` trong artifact đo 2026-12-15 là `null` (`.env.example` ghi `-3.834312`, chưa có artifact đo lại); metadata chunk đã đầy đủ trên 8.277 chunk; Gemini chưa đo lại sau 2026-12-12.
+
 ---
 
 ## 1. Kiến trúc Hiện tại vs Kiến trúc Đích
 
-### 1.1. Kiến trúc hiện tại (`As-Is`)
+### 1.1. Kiến trúc tại thời điểm kiểm toán 2026-12-10 (`As-Is`, lịch sử)
 - **Đáp ứng một phần:** `REQ-001`, `REQ-005`, `REQ-009`, `REQ-011`, `REQ-012`, `REQ-014`, `REQ-015`, `REQ-023`, `REQ-025`, `REQ-026`.
 - **Đặc điểm:** Pipeline PDF-only đang chạy thật qua `FastAPI -> ChatApplicationService -> HealthAdvisorService (tuyến tính) -> RagKnowledgeSearchService -> app.rag.search -> ChromaDB (health_nutrition_kb)` và gọi LLM qua `LazyAnswerGenerator` (`ChatOllama` / `ChatGoogleGenerativeAI`). Các module `app/services/pdf_rag/`, `embedding/`, `vector_store/`, `retrieval/service.py`, `structured/` là **legacy/deprecated** và không tham gia luồng chat thực tế (`structured_query_service=None`).
 
@@ -30,7 +33,7 @@ flowchart LR
     FIN --> DB
 ```
 
-### 1.2. Kiến trúc đích (`To-Be`)
+### 1.2. Kiến trúc đích (`To-Be` — đã triển khai đến `TASK-017`)
 - **Đáp ứng:** Toàn bộ `REQ-001` đến `REQ-027`.
 - **Nguyên tắc giữ nguyên:** Giữ FastAPI router/error boundary, `ApplicationDatabase` (mở rộng migration), `PolicyEnforcer`/`advice_policy.yaml`, `intfloat/multilingual-e5-base` trên `health_nutrition_kb`, `LazyAnswerGenerator` (bổ sung `num_ctx`), và React UI.
 - **Phạm vi bàn giao đạt Tuần 14 vs Tuần 15:** Các mục thiết kế kỹ thuật ở §1.2–§5 dưới đây là phạm vi implement để **đạt mốc Tuần 14** (`TASK-001`–`TASK-017`). Tài liệu tổng kết cuối kỳ (`INSTALL_AND_RUN.md`, `DEMO_SCRIPT.md`, `EVALUATION_REPORT.md`) thuộc **Tuần 15** (`TASK-018`).
@@ -92,7 +95,7 @@ flowchart TD
 ```json
 {
   "message": "string (1..2000 ký tự UTF-8 hợp lệ, bắt buộc)",
-  "model_id": "string | null (vd 'ollama:qwen3:4b-instruct' hoặc 'gemini:gemini-3.1-flash-lite')",
+  "model_id": "string | null (vd 'ollama:qwen3:4b-instruct' hoặc 'gemini:gemini-3.5-flash-lite'; model Gemini dùng trong artifact P1–P2 là gemini-3.5-flash-lite)",
   "conversation_id": "UUID | null (nếu null -> tạo mới; nếu có nhưng không tồn tại -> 404)",
   "source_document_id": "string | null (1..200 ký tự, giới hạn truy xuất vào 1 PDF)"
 }
@@ -144,6 +147,7 @@ flowchart TD
 - `GET /api/preferences`: Trả danh sách `user_preferences` đang hoạt động.
 - `PUT /api/preferences/{key}` & `DELETE /api/preferences/{key}`: Cho phép người dùng cập nhật/xóa tùy chọn chế độ ăn khai báo.
 - `GET /api/memories` & `DELETE /api/memories/{id}`: Xem và xóa thủ công các ghi nhớ dài hạn.
+- **Trạng thái 2026-12-15:** các endpoint này đã triển khai; khi `ENABLE_LONG_TERM_MEMORY=false` (mặc định) chúng trả `404` kèm thông báo an toàn. `memories` chưa tự động trích xuất và chưa được đọc trong luồng chat.
 
 ---
 
@@ -158,6 +162,9 @@ flowchart TD
 3. `conversations`: `id (PK)`, `title`, `created_at`, `updated_at`, `summary`, `summary_upto_message_id`.
 4. `conversation_messages`: `id (PK AUTOINCREMENT)`, `conversation_id (FK -> conversations.id ON DELETE CASCADE)`, `role ('user'|'assistant')`, `content`, `created_at`, `response_json`.
 5. `user_preferences`, `memories`: có schema/API quản lý cục bộ; không tự động trích xuất hoặc đưa memories vào prompt. `ENABLE_LONG_TERM_MEMORY` mặc định `false`.
+6. `VIEW messages`: trỏ về `conversation_messages` để tương thích truy vấn đọc.
+
+**Xác minh 2026-12-15 trên `artifacts/app_data/chatbot.sqlite3`:** `PRAGMA user_version=3`, `journal_mode=WAL`, `PRAGMA foreign_keys=ON`, `documents=110`, `chat_logs` tự purge sau 30 ngày (`CHAT_LOG_RETENTION`); xóa một hội thoại xóa `chat_logs` liên quan và cascade `conversation_messages`; xóa toàn bộ xóa `chat_logs` nhưng giữ `documents`; phản hồi của assistant (`response_json`) không được nạp ngược thành phát ngôn của user khi dựng ngữ cảnh.
 
 ### 3.2. Hành vi ngữ cảnh hiện triển khai
 - Mỗi yêu cầu có `conversation_id` nạp cửa sổ tin nhắn gần nhất và `conversations.summary` nếu có. Summary tất định ưu tiên trích nguyên văn các phát biểu hồ sơ ngắn do người dùng gửi, cùng chủ đề và nguồn đã trích dẫn; không lấy thông tin y tế từ lời trợ lý.
@@ -207,20 +214,21 @@ CREATE INDEX IF NOT EXISTS idx_memories_expires_at ON memories(expires_at);
 - **Đường dẫn:** `artifacts/vector_store/chroma_db/`
 - **Collection:** `health_nutrition_kb` (`hnsw:space = "cosine"`, collection metadata `{"embedding_model": "intfloat/multilingual-e5-base"}`).
 - **Vector input:** `passage: <chunk_text>` (đã kiểm soát `<= 512` E5 tokens), chuẩn hóa L2 (`normalize_embeddings=True`).
+- **Trạng thái dữ liệu 2026-12-15:** 110 PDF → **8.277 chunk / 8.277 vector** (`health_nutrition_kb`, `intfloat/multilingual-e5-base`, khớp `artifacts/vector_store/processed/chunks.jsonl`); ngôn ngữ `en` 5.536 / `vi` 2.204 / `mixed` 537; `token_count` min 7, median 251, p95 399, **max 480**, `>512 = 0` (ép bằng `MAX_PASSAGE_TOKENS=480`, trần cứng 512); `has_table` 10 chunk; `provenance_type` `official_document` 7.647 / `scientific_review` 630; **không thiếu metadata bắt buộc**. Bảng sau phản ánh `chunks.jsonl` hiện tại và ghi nhận thiết kế đích đã triển khai (`TASK-005`/`TASK-006`).
 
-| Trường metadata | Hiện tại (`chunks.jsonl`) | Thiết kế đích | Ghi chú tương thích |
+| Trường metadata | Hiện tại (`chunks.jsonl`, 2026-12-15) | Thiết kế đích (`TASK-005`/`TASK-006`) | Ghi chú tương thích |
 | :--- | :---: | :---: | :--- |
 | `chunk_id` | Có | Giữ | `<doc_id>::p<page_start>-<page_end>::c<chunk_index>` |
-| `doc_id` / `document_id` | Chỉ có `doc_id` | Lưu `doc_id` (và chuẩn hóa filter ở `PolicyEnforcer` sang `doc_id`/`doctype`) | Tránh xung đột bộ lọc `where` |
+| `doc_id` / `document_id` | Có `doc_id` (không có `document_id`) | Lưu `doc_id` (và chuẩn hóa filter ở `PolicyEnforcer` sang `doc_id`/`doctype`) | Đã đồng bộ khóa filter `doc_id`/`doctype` |
 | `title` | Có | Giữ | Tên tài liệu chính thức |
-| `author` / `publisher` / `issuer` | `author` = `publisher` = PDF `Author` | Bổ sung `issuer` (tổ chức phát hành chuẩn hóa từ `Author`/mapping cơ quan) | Hiển thị trên Citation & UI |
-| `year` | **Chưa có** | Bổ sung `year` (int/str trích từ prefix tên file `EFSA_2017_...`, `WHO_2024_...` hoặc PDF metadata; `""` nếu không rõ) | Đáp ứng `REQ-004` |
-| `page_start`, `page_end` | Có | Giữ và truyền cả hai sang `EvidenceItem` / `SourceCitation` | Khắc phục lỗi mất `page_end` |
+| `author` / `publisher` / `issuer` | Có `author`, `publisher`, `issuer` | Bổ sung `issuer` (tổ chức phát hành chuẩn hóa từ `Author`/mapping cơ quan) | Đã triển khai; hiển thị trên Citation & UI |
+| `year` | **Có** (`year` đã có trong chunk; thiếu = 0) | Bổ sung `year` (int/str trích từ prefix tên file `EFSA_2017_...`, `WHO_2024_...` hoặc PDF metadata; `""` nếu không rõ) | Đã triển khai (`REQ-004`) |
+| `page_start`, `page_end` | Có | Giữ và truyền cả hai sang `EvidenceItem` / `SourceCitation` | Đã truyền `page_end` ra API/UI |
 | `topic`, `doctype` | Có | Giữ (sửa `PolicyEnforcer._where_from_sources` ánh xạ `doc_type:*` sang các giá trị `doctype` thật hoặc bỏ prefix lệch) | Khớp 6 nhóm `01_clinical_guidelines`..`06_regulations_food_safety` |
-| `language` | Có (`en`/`vi` cấp doc) | Gán **cấp đoạn/chunk** (`en`, `vi`, hoặc `mixed`) nếu PDF có cả hai ngôn ngữ | Giữ nguyên văn bản gốc |
+| `language` | Có `language` + `segment_language` cấp đoạn/chunk (`en`/`vi`/`mixed`) | Gán **cấp đoạn/chunk** (`en`, `vi`, hoặc `mixed`) nếu PDF có cả hai ngôn ngữ | Đã triển khai; giữ nguyên văn bản gốc |
 | `source_url`, `retrieved_date`, `license` | Có | Giữ | Đầy đủ truy xuất nguồn gốc |
-| `provenance_type` | Gán cứng `"pdf_source"` | Phân loại: `"official_document"` (Bộ Y tế, WHO, FAO, EFSA, USDA/HHS, NHS, CDC, NIH ODS, NLM MedlinePlus) hoặc `"derived_from_official_web"` / `"scientific_review"` (tạp chí BMJ, PLoS, Nutrients...) | Khớp nhãn tin cậy `SourceList.jsx` |
-| `token_count`, `has_table` | **Chưa có** | Bổ sung `token_count` (int `<= 512`), `has_table` (bool) | Phục vụ audit & kiểm soát bảng/token |
+| `provenance_type` | Có: `official_document` 7.647 / `scientific_review` 630 | Phân loại: `"official_document"` (Bộ Y tế, WHO, FAO, EFSA, USDA/HHS, NHS, CDC, NIH ODS, NLM MedlinePlus) hoặc `"derived_from_official_web"` / `"scientific_review"` (tạp chí BMJ, PLoS, Nutrients...) | Đã triển khai; khớp nhãn tin cậy `SourceList.jsx` |
+| `token_count`, `has_table` | Có: `token_count` max 480 (`>512 = 0`); `has_table` 10 chunk | Bổ sung `token_count` (int `<= 512`), `has_table` (bool) | Đã triển khai; phục vụ audit & kiểm soát bảng/token |
 
 ---
 
@@ -263,6 +271,7 @@ CREATE INDEX IF NOT EXISTS idx_memories_expires_at ON memories(expires_at);
 ### 5.4. Reranker Đa ngôn ngữ & Ngưỡng Từ chối
 - **Đáp ứng:** `REQ-007`, `REQ-014`.
 - **Module:** `backend/app/rag/reranker.py` (mới), `backend/app/services/advisor/sufficiency.py`.
+- **Cấu hình triển khai thực tế (2026-12-15):** model `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (không phải `BAAI/bge-reranker-v2-m3` nêu như ứng viên trong thiết kế dưới đây), `RAG_ENABLE_RERANKER=true`, `RAG_RERANKER_TOP_N=24`, `RAG_TOP_K=5`, `RAG_RRF_K=60`. Trong các artifact đo ngày 2026-12-15, `RERANKER_SCORE_THRESHOLD=null` (cổng ngưỡng tắt); `.env.example` ghi `RERANKER_SCORE_THRESHOLD=-3.834312` nhưng chưa có artifact đo lại với ngưỡng này. Kết quả đo Qwen: Recall@5 100,00% (51/51) — `artifacts/eval_results/w15_retrieval_eval_fix3.json`.
 - **Thiết kế:**
   1. **Lựa chọn & Xác minh Reranker:** Tích hợp Cross-Encoder đa ngôn ngữ (ứng viên mặc định: `BAAI/bge-reranker-v2-m3` qua `sentence_transformers.CrossEncoder` trên CPU, có cấu hình `RAG_RERANKER_MODEL` và cờ `RAG_ENABLE_RERANKER`). **Bắt buộc** kiểm tra model card và chạy benchmark thử nghiệm trên tập `dev` Việt–Anh trước khi chốt cấu hình mặc định (ghi nhận độ trễ CPU và mức cải thiện MRR/Recall@5).
   2. **Scoring & Threshold:** Reranker chấm điểm cặp `(query_original, chunk_text)` cho Top-N ứng viên sau RRF (có thể truyền cặp `(query_vi, text)` vì `bge-reranker-v2-m3` hỗ trợ đa ngôn ngữ Việt–Anh), sắp xếp giảm dần và chọn Top-K (`RAG_TOP_K = 5`).

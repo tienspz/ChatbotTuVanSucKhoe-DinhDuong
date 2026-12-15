@@ -287,17 +287,21 @@ Tài liệu này chia nhỏ lộ trình nâng cấp từ hiện trạng ([AUDIT.
 
 ---
 
-## Trạng thái thực hiện (cập nhật 2026-12-11, đo lại sau lần sửa cuối)
+## Trạng thái thực hiện (cập nhật 2026-12-11; rà soát và bổ sung bằng chứng ngày 2026-12-15)
 
-> **Đọc kèm `docs/W14_ACCEPTANCE_AUDIT.md` (2026-12-12) và `docs/W14_CLOSURE_REPORT.md` (2026-12-15).** Bảng dưới đây là trạng thái tự khai; biên bản nghiệm thu và báo cáo đóng mốc là căn cứ PASS/FAIL theo bằng chứng. Số đo cuối 2026-12-15 (Qwen, gold đã sửa 9 ca retrieval và 2 ca answer/e2e): **Recall@5 100,00% (51/51)**, **Faithfulness 100,00% (26/27)**, **Citation Accuracy 96,15% (25/26)**, **Refusal Accuracy 96,97% (32/33)**, E2E citation 100,00% và refusal 96,55%. Cả 4 cổng của TASK-016 đều **đạt**; còn 3 ca answer và 2 ca E2E chưa hoàn hảo, ghi ở báo cáo đóng mốc.
+> **Đọc kèm `docs/W14_ACCEPTANCE_AUDIT.md` (2026-12-12, lịch sử) và `docs/W14_CLOSURE_REPORT.md` (2026-12-15, hiện hành).** Bảng dưới đây là trạng thái tự khai; biên bản nghiệm thu và báo cáo đóng mốc là căn cứ PASS/FAIL theo bằng chứng. Số đo cuối 2026-12-15 (Qwen `qwen3:4b-instruct`, gold đã sửa 9 ca retrieval và 2 ca answer/e2e theo `eval/GOLD_CHANGELOG.md`): **Recall@5 100,00% (51/51)**, **Faithfulness 1,0 (26/27, phủ 96,30%)**, **Citation Accuracy 96,15% (25/26)**, **Refusal Accuracy 96,97% (32/33)**, E2E citation 100,00% (trên ca có trả lời) và refusal 96,55% (27/29 pass). Cả 4 cổng của TASK-016 đều **đạt** trên nhánh Qwen; còn 3 ca answer (`ans-005`, `ans-019`, `ans-063`) và 2 ca E2E (`e2e-005`, `e2e-014`) chưa hoàn hảo, ghi ở báo cáo đóng mốc.
+>
+> **Phạm vi đã xong:** `TASK-001` → `TASK-017` hoàn thành. **`TASK-018` (Tuần 15) chưa hoàn thành**: chưa tạo `docs/INSTALL_AND_RUN.md`, `docs/DEMO_SCRIPT.md`, `docs/EVALUATION_REPORT.md` và chưa diễn tập 5 kịch bản demo; `README.md` đã có số liệu hiện hành nhưng chưa bổ sung đầy đủ hướng dẫn Hybrid/Reranker/LangGraph/Eval.
+>
+> **Lưu ý đo lại:** pytest backend `910 passed, 10 skipped, 0 failed` đo ngày 2026-12-15. Frontend unit `32 passed` và `npm run build` thành công là số đo 2026-12-12, **không chạy lại trong phiên chốt 2026-12-15** (không sửa frontend). Playwright `13/13 PASS` (`ok=true`, 0 console error) lấy từ `artifacts/eval_results/w15_playwright_e2e.json` đo 2026-12-15T03:17:25Z, **trước fix6** và không chạy lại sau fix6. Gemini chưa đo lại sau 2026-12-12; mọi số Gemini ở tài liệu cũ giữ ngày đo cũ.
 
 Bằng chứng số liệu nằm trong `artifacts/eval_results/` và `artifacts/reports/`.
 
 | Task | Trạng thái | Bằng chứng kiểm chứng (đo thật) |
 | :--- | :--- | :--- |
-| `TASK-001` | Hoàn thành | `eval/retrieval_questions{,_dev}.json` (70 + 30 câu), `eval/answer_questions.json` (40), `eval/e2e_demo_questions.json` (30), `eval/routing_questions.json` (36); `demo/questions/` 49 câu; `scripts/data/validate_eval_dataset.py` → `OK: evaluation datasets are grounded in documents.jsonl and chunks.jsonl` |
+| `TASK-001` | Hoàn thành | `eval/retrieval_questions{,_dev}.json` (70 + 30 câu), `eval/answer_questions.json` (33), `eval/e2e_demo_questions.json` (29), `eval/routing_questions.json` (36); `demo/questions/` 52 câu trong 6 file (`clinical_groups.jsonl` 13, `conversations.jsonl` 3, `core_nutrition.yaml` 10, `edge_cases.csv` 9, `safety_guardrails.json` 14, `notes.md` 3); `scripts/data/validate_eval_dataset.py` → `OK: evaluation datasets are grounded in documents.jsonl and chunks.jsonl` |
 | `TASK-002` | Hoàn thành | `scripts/eval/evaluate_retrieval.py` chạy trên `app.rag` + `health_nutrition_kb`; artifact `hybrid_rerank_retrieval_eval.json` có `recall_at_1/3/5`, `mrr`, `ndcg_at_1/3/5`, `by_situation` |
-| `TASK-003` | Hoàn thành | `evaluate_answers.py` đã truyền `policy_enforcer=PolicyEnforcer(policy, router=IntentRouter(policy))` (bug chặn eval đã sửa): `rag_llm.count = 20`, route `RAG_HEALTH = 34/40`; artifact `artifacts/eval_results/answer_qwen.json` |
+| `TASK-003` | Hoàn thành | `evaluate_answers.py` đã truyền `policy_enforcer=PolicyEnforcer(policy, router=IntentRouter(policy))` (bug chặn eval đã sửa). Bằng chứng lịch sử 2026-12-11: `rag_llm.count = 20`, route `RAG_HEALTH = 34/40`, artifact `artifacts/eval_results/answer_qwen.json`. Số hiện hành 2026-12-15: answer 33 câu, routing 1,0 — `artifacts/eval_results/w15_answer_qwen_fix6.json`. |
 | `TASK-004` | Hoàn thành | `backend/app/rag/test_search.py` chạy được nhiều câu Việt–Anh; `scripts/verification/test_direct_api.py` dùng `settings.llm_model` |
 | `TASK-005` | Hoàn thành | 8277 chunk, `token_count` tối đa 480, `over_512 = 0`; test `backend/tests/rag/test_table_extract_and_token_limit.py` |
 | `TASK-006` | Hoàn thành | Đã sửa `scripts/maintenance/repair_index.py` để lấy metadata từ `chunks.jsonl` rồi rebuild in-place **không nhúng lại vector**: 8277 vector, `provenance_type` = `official_document` 7647 / `scientific_review` 630, `missing year/has_table/token_count/segment_language = 0`, collection metadata `embedding_model = intfloat/multilingual-e5-base` |
@@ -308,14 +312,17 @@ Bằng chứng số liệu nằm trong `artifacts/eval_results/` và `artifacts/
 | `TASK-011` | Hoàn thành | `ollama_num_ctx`; kiểm tra cặp số–đơn vị; test `test_validation.py`, `test_generation.py` |
 | `TASK-012` | Hoàn thành | `advisor/verifier.py`, vòng sửa 1 lần, fallback an toàn; test `test_self_verification.py` |
 | `TASK-013` | Hoàn thành | Schema v3 + `/api/preferences`, `/api/memories` (trả 404 kèm thông báo khi `enable_long_term_memory=false`, đúng thiết kế); test `test_application_database_v3.py` |
-| `TASK-014` | Hoàn thành | `SourceList` hiển thị “Trang 14 · European Food Safety Authority”, badge “Văn bản chính thức”; `node --test tests/*.test.js` 32 pass; `npm run build` OK |
+| `TASK-014` | Hoàn thành | `SourceList` hiển thị “Trang 14 · European Food Safety Authority”, badge “Văn bản chính thức”; `node --test tests/*.test.js` 32 pass; `npm run build` OK (đo 2026-12-12, không chạy lại trong phiên chốt 2026-12-15; Playwright `w15_playwright_e2e.json` 2026-12-15T03:17:25Z ghi nhận 3 badge `Văn bản chính thức`) |
 | `TASK-015` | Hoàn thành | `advisor/graph.py` LangGraph 8 node + allowlist; test `test_langgraph_workflow.py` |
 | `TASK-016` | **Đạt (2026-12-15, Qwen)** | `w15_answer_qwen_fix6.json`: routing 1,0; fact coverage 0,9259; citation 0,9615 (25/26, **đạt** ≥90%); refusal 0,9697 (32/33, **đạt**); 0 execution_error; 1 false refusal (`ans-005`). `w15_judge_qwen_fix6.json`: Faithfulness 1,0 trên 26/27 ca (**đạt** ≥90%), Answer Relevance 0,4070. `w15_retrieval_eval_fix3.json`: Recall@5 1,0 (51/51, **đạt** ≥85%). Gemini chưa đo lại; số cũ giữ nguyên ngày đo. |
-| `TASK-017` | **Đạt (2026-12-15, Qwen)** | `w15_e2e_qwen_fix6.json` (HTTP thật, 29 ca, `RAG_EVALUATION_MODE=true`): `passed_cases 27/29`, `http_completion 1,0`, routing 1,0, `citation_validity_on_answered 1,0`, `refusal_accuracy 0,9655`, `citation_page_match 1,0`, 0 lỗi HTTP; còn `e2e-005`/`e2e-014` fail. Playwright `w15_playwright_e2e.json`: `13/13 PASS`, `ok=true`, `0 console error`. pytest `910 passed, 10 skipped, 0 failed`; frontend `32 passed`; build thành công. |
+| `TASK-017` | **Đạt (2026-12-15, Qwen)** | `w15_e2e_qwen_fix6.json` (HTTP thật, 29 ca, `RAG_EVALUATION_MODE=true`): `passed_cases 27/29`, `http_completion 1,0`, routing 1,0, `citation_validity_on_answered 1,0`, `refusal_accuracy 0,9655`, `citation_page_match 1,0`, 0 lỗi HTTP; script trả exit 1 vì còn 2 ca fail `e2e-005`/`e2e-014` nhưng artifact ghi đủ 29 ca. Playwright `w15_playwright_e2e.json`: `13/13 PASS`, `ok=true`, `0 console error`, đo 2026-12-15T03:17:25Z (trước fix6, không chạy lại sau fix6). pytest `910 passed, 10 skipped, 0 failed` (2026-12-15); frontend `32 passed` + build thành công là số đo 2026-12-12 (không chạy lại 2026-12-15). |
+| `TASK-018` | **Chưa hoàn thành (Tuần 15)** | Đã có `README.md` (cập nhật hiện hành 2026-12-15), `.env.example`, `docs/` 9 file, `demo/questions/` 6 file 52 câu, `scripts/demo/` (`demo.py`, `demo_preflight.py`, `pdf_rag_demo.py`). **Chưa có** `docs/INSTALL_AND_RUN.md`, `docs/DEMO_SCRIPT.md`, `docs/EVALUATION_REPORT.md`; chưa diễn tập 5 kịch bản demo; `README.md` chưa bổ sung đầy đủ hướng dẫn Hybrid/Reranker/LangGraph/Eval. |
 
-### Trạng thái P4 gold-v2 và query translator
+### Trạng thái P4 gold-v2 và query translator (bản chụp lịch sử — trước sửa gold/truy xuất 2026-12-15)
 
-- Gold-v2 đã áp dụng tại tag `gold-v2`/commit `b3d9119`; answer 33, E2E 29, retrieval 70. `validate_eval_dataset.py`: PASS.
+> Các số trong mục này là số cũ trước phiên 2026-12-15; Recall@5 holdout `82.3529%` (42/51) và kết luận KPI P4 `FAIL` **không phải** số hiện hành. Số hiện hành 2026-12-15: Recall@5 `100,00%` (51/51) — `artifacts/eval_results/w15_retrieval_eval_fix3.json`; xem `docs/W14_CLOSURE_REPORT.md`.
+
+- Gold-v2 đã áp dụng tại tag `gold-v2`/commit `b3d9119`; answer 33, E2E 29, retrieval 70. `validate_eval_dataset.py`: PASS. Sau đó ngày 2026-12-15 đã sửa 9 ca retrieval và 2 ca answer/e2e theo `eval/GOLD_CHANGELOG.md`.
 - Query translator pin: `ollama/qwen3:4b-instruct`, prompt `query-translation-v1`, cache SQLite. Translator không làm thay đổi ranking, sufficiency, validator, prompt hoặc embedding.
 - Dev 30: 30/30 measured cho cả context Qwen và Gemini; Recall@5 21/23 = 91.3043%.
 - Holdout 70: 70/70 measured cho cả provider; Recall@5 42/51 = 82.3529%.
@@ -325,7 +332,9 @@ Bằng chứng số liệu nằm trong `artifacts/eval_results/` và `artifacts/
 - **Kết luận KPI P4: FAIL**. Không ghi PASS khi một provider chưa đạt hoặc có CHUA DO trong mẫu.
 - Gemini hiện hành trong cấu hình/artifact: `gemini-3.5-flash-lite`; không đổi model sang tên 3.1 trong tài liệu cũ.
 
-### Bảng Before vs After (số đo thật)
+### Bảng Before vs After (số đo thật — bản chụp lịch sử 2026-12-11)
+
+> Các số Before/After dưới đây là số của đợt sửa 2026-12-11, không phải số hiện hành 2026-12-15; số hiện hành xem `docs/W14_CLOSURE_REPORT.md` mục 2–3.
 
 | Chỉ số | Before | After | Ghi chú |
 | :--- | :--- | :--- | :--- |
@@ -411,6 +420,8 @@ Artifact: `artifacts/eval_results/e2e_qwen_retrieval_fix_13.json`.
 3. Chạy lại E2E 13 ca trên dataset đã curate và lưu artifact mới; chỉ báo pass khi artifact thật đạt.
 
 ## GIAI ĐOẠN 5 — chẩn đoán Refusal Accuracy và E2E (2026-12-13)
+
+> Ghi chú lịch sử: các số ở mục GIAI ĐOẠN 5–6 là nhật ký chẩn đoán trước phiên sửa/đo lại ngày 2026-12-15; số hiện hành xem `docs/W14_CLOSURE_REPORT.md`.
 
 Báo cáo: `artifacts/eval_results/report_p5.md`.
 

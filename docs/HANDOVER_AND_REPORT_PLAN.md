@@ -1,5 +1,11 @@
 # Kế hoạch Hoàn thiện Bàn giao & Viết Báo cáo (GQM)
 
+> [!IMPORTANT]
+> **Tài liệu kế hoạch/checkpoint lịch sử (lập ngày 2026-12-12).** Các bảng số ở §1–§6g là ảnh chụp tại thời điểm lập và các checkpoint giữa chừng, **không phải trạng thái hiện hành**. Trạng thái hiện hành đã đo ngày 2026-12-15 (nhánh Ollama/Qwen, gold đã sửa 9 ca retrieval + 2 ca answer/e2e) nằm ở [W14_CLOSURE_REPORT.md](file:///d:/ChatBotTuVanDinhDuongVaSucKhoe/docs/W14_CLOSURE_REPORT.md):
+> - Recall@5 **100,00% (51/51)**; Faithfulness **1,0 (26/27 ca, phủ 96,30%)**; Citation Accuracy **96,15% (25/26)**; Refusal Accuracy **96,97% (32/33)**; E2E HTTP **27/29** (citation 100%, refusal 96,55%); Answer Relevance **0,406991**; pytest backend **910 passed, 10 skipped**; frontend **32 passed** + build OK (không chạy lại trong phiên chốt 2026-12-15); Playwright **13/13** (`artifacts/eval_results/w15_playwright_e2e.json`, đo 2026-12-15T03:17:25Z trước fix6); repo sạch tại `da1a079`.
+> - Còn mở: Gemini chưa đo lại sau 2026-12-12; truy xuất phụ thuộc nhánh dịch VI→EN đang bật (chưa đo lại nhánh tắt dịch); 3 ca answer (`ans-005`, `ans-019`, `ans-063`) và 2 ca E2E (`e2e-005`, `e2e-014`) chưa hoàn hảo; 3 tài liệu Tuần 15 (`INSTALL_AND_RUN.md`, `DEMO_SCRIPT.md`, `EVALUATION_REPORT.md`) chưa được tạo; chưa diễn tập 5 kịch bản demo.
+> - Một số kết luận trong kế hoạch đã lỗi thời so với hiện tại: W1–W2d đã triển khai (một phần rồi gỡ/bổ sung ở các phiên sau, xem `eval/GOLD_CHANGELOG.md` và báo cáo đóng mốc), bộ E2E hiện 29 câu và answer 33 câu (không phải 40/30 như đề xuất W0.2), còn W3–W4 (TASK-018) chưa hoàn tất.
+
 **Ngày lập:** 2026-12-12
 **Mục tiêu:** đưa dự án từ trạng thái “gần xong Tuần 14” sang trạng thái **bàn giao được** (cài đặt – chạy – demo – số liệu kiểm chứng được) và **viết được báo cáo cuối kỳ** không phải chỉnh sửa lại số.
 **Cơ sở dữ liệu:** `docs/AUDIT.md`, `docs/SPEC.md`, `docs/TASKS.md`, `docs/NEXT_PHASE_LOOP_AND_BOTTLENECK_HUNTER.md`, `planRoute.md` và các artifact trong `artifacts/eval_results/`.
@@ -8,7 +14,7 @@
 
 ---
 
-## 1. Trạng thái đo được (chốt ngày 2026-12-12)
+## 1. Trạng thái đo được (chốt ngày 2026-12-12 — số lịch sử, xem banner đầu file cho số hiện hành 2026-12-15)
 
 | Hạng mục | Số đo thật | Nguồn | Kết luận |
 | :--- | :--- | :--- | :--- |
