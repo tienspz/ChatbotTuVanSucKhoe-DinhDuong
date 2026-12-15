@@ -51,7 +51,7 @@ export default function ExampleQuestions({
           <button type="button" className="suggestion-popup-close" aria-label="Đóng câu hỏi gợi ý" onClick={() => setPopupOpen(false)}>×</button>
         </div>
     <section className={`example-group documents-group${showAllSuggestions ? ' is-expanded' : ''}`}>
-      <p className="example-group-detail">Chọn câu hỏi để tra cứu thông tin trong tài liệu liên quan.</p>
+      <p className="example-group-detail">Level 2: người dùng đặt câu hỏi trên giao diện Web và nhận câu trả lời có căn cứ.</p>
       <div className="suggestions-controls">
         <button className="suggestions-refresh" type="button" onClick={onRefreshSuggestions}
           disabled={suggestionsLoading || disabled}>
@@ -95,8 +95,8 @@ export default function ExampleQuestions({
         <p className="examples-data-note">Không tìm thấy tài liệu khớp với từ khóa.</p>}
     </section>
     <section className="example-group">
-      <h2>Câu hỏi mẫu</h2>
-      <p className="example-group-detail">Ví dụ nhanh về truy xuất tài liệu đã lập chỉ mục.</p>
+      <h2>Level 1: HARD CODE</h2>
+      <p className="example-group-detail">Đặt câu hỏi mẫu ngay trong code.</p>
       <div className="example-group-cards">
         {[featuredPdfQuestion].map(item => {
           const order = index++;
