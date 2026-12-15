@@ -119,15 +119,23 @@ Việc lập chỉ mục lại sẽ thay đổi ChromaDB đã bàn giao và các
 ## Trạng thái kiểm chứng gần nhất (2026-12-15)
 
 - Dữ liệu và chỉ mục: 110 PDF trong `data/`, 8.277 chunk (`artifacts/vector_store/processed/chunks.jsonl`), 8.277 vector trong `health_nutrition_kb`; `token_count` lớn nhất 480, không có chunk vượt 512 token; 0 trường metadata bắt buộc bị thiếu (xem `docs/W14_CLOSURE_REPORT.md` mục 2 và `artifacts/audit/week14_data_audit.json` lịch sử 2026-12-12).
-- Các số đo dưới đây chạy trên nhánh Ollama/Qwen (`qwen3:4b-instruct`) ngày 2026-12-15: checkout làm việc dựa trên `875e4e7`, sau đó được commit trong `8c55b46` (13:34 +0700); repo hiện sạch tại `da1a079`.
+- Các số đo dưới đây chạy trên nhánh Ollama/Qwen (`qwen3:4b-instruct`) ngày 2026-12-15: checkout làm việc dựa trên `875e4e7`, sau đó được commit trong `8c55b46` (13:34 +0700); trạng thái sạch được ghi nhận tại `da1a079`.
   - Truy xuất 70 câu (51 câu trả lời được): Recall@5 100,00% (51/51), MRR 0,783333, nDCG@5 0,844596, Fact Recall@5 0,937908 — `artifacts/eval_results/w15_retrieval_eval_fix3.json`.
   - Answer 33 câu: routing 1,0; fact coverage 0,925926; citation accuracy 96,15% (25/26); refusal accuracy 96,97% (32/33); 0 hallucination, 0 execution error; 1 false refusal (`ans-005`) — `artifacts/eval_results/w15_answer_qwen_fix6.json`.
   - Judge Ollama: Faithfulness 1,0 trên 26/27 ca (độ phủ 96,30%); Answer Relevance 0,406991 — `artifacts/eval_results/w15_judge_qwen_fix6.json`.
   - E2E HTTP 29 câu: 27/29 pass; citation đúng trên ca có trả lời 100%; refusal 96,55%; 0 lỗi HTTP; còn `e2e-005` và `e2e-014` fail — `artifacts/eval_results/w15_e2e_qwen_fix6.json` (script trả exit 1 vì còn 2 ca fail; artifact vẫn ghi đủ 29 ca).
 - Hồi quy: pytest backend 910 passed, 10 skipped, 0 failed (2026-12-15); frontend 32 passed và `npm run build` thành công (đo 2026-12-12, không chạy lại trong phiên chốt 2026-12-15); Playwright 13/13 PASS, `ok=true`, 0 console error — `artifacts/eval_results/w15_playwright_e2e.json` (đo 2026-12-15T03:17:25Z, trước lần sửa fix6 và không chạy lại sau fix6).
 - Điểm còn mở: Gemini chưa được đo lại sau 2026-12-12; số truy xuất đo khi nhánh dịch VI→EN qua Ollama bật và chưa đo lại nhánh tắt dịch; `RERANKER_SCORE_THRESHOLD` trong các artifact ngày 2026-12-15 là `null` (`.env.example` hiện ghi `-3.834312`, chưa có artifact đo lại); còn 3 ca answer chưa hoàn hảo (`ans-005`, `ans-019`, `ans-063`); gold đã sửa 9 ca retrieval và 2 ca answer/e2e theo `eval/GOLD_CHANGELOG.md`.
-- Tài liệu tổng kết Tuần 15 (`docs/INSTALL_AND_RUN.md`, `docs/DEMO_SCRIPT.md`, `docs/EVALUATION_REPORT.md`) chưa được tạo trong repository. Chi tiết số đo và điểm mở xem `docs/W14_CLOSURE_REPORT.md`; biên bản `docs/W14_ACCEPTANCE_AUDIT.md` giữ số đo lịch sử ngày 2026-12-12.
+- Tài liệu và demo Tuần 15: xem [hướng dẫn cài đặt](docs/INSTALL_AND_RUN.md), [kịch bản demo](docs/DEMO_SCRIPT.md) và [báo cáo đánh giá](docs/EVALUATION_REPORT.md). Năm luồng được diễn tập qua API thật trên localhost ngày 2026-12-15; kịch bản chỉ mục dùng preflight, không ghi lại Chroma. Chi tiết số đo và điểm mở xem `docs/W14_CLOSURE_REPORT.md`; biên bản `docs/W14_ACCEPTANCE_AUDIT.md` giữ số đo lịch sử ngày 2026-12-12.
 
 ## Tài liệu dành cho tác nhân lập trình
 
 Trước khi sửa mã RAG, định tuyến yêu cầu hoặc quy trình tác nhân, hãy đọc `AGENTS.md`, thư mục `.agents/skills/` và các tài liệu kế hoạch, thiết kế trong `docs/`, gồm `docs/AUDIT.md`, `docs/REQ.md`, `docs/SPEC.md` và `docs/TASKS.md`.
+
+## Hybrid Retrieval, Agent Workflow và đánh giá
+
+Pipeline RAG đang dùng nằm trong `backend/app/rag/`. Câu hỏi được tìm bằng dense retrieval trên embedding E5 và BM25, sau đó trộn thứ hạng bằng Reciprocal Rank Fusion (RRF, `k=60`) và xếp hạng lại bằng `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`. Với câu hỏi tiếng Việt và tài liệu tiếng Anh, hệ thống dịch câu hỏi qua Ollama trước khi tìm; embedding của kho vẫn là `intfloat/multilingual-e5-base`. Không trộn vector từ model khác vào collection `health_nutrition_kb`.
+
+`backend/app/services/advisor/graph.py` điều phối luồng LangGraph: phân loại/rà soát an toàn, viết lại câu hỏi nối tiếp, truy xuất, tạo câu trả lời và kiểm chứng. Tool truy xuất được giới hạn theo allowlist; các câu ngoài phạm vi, yêu cầu kê thuốc hoặc tình huống khẩn cấp được chuyển theo chính sách thay vì đi thẳng tới sinh câu trả lời.
+
+Các bộ dữ liệu đánh giá nằm trong `eval/`; lệnh tái lập và cách đọc chỉ số được ghi tại [docs/EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md). Hướng dẫn cài đặt, chạy ứng dụng và diễn tập demo: [docs/INSTALL_AND_RUN.md](docs/INSTALL_AND_RUN.md), [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Artifact là bằng chứng cho một lần chạy cụ thể; khi đối chiếu, luôn xem model, ngày đo, số ca và cấu hình đi kèm.
