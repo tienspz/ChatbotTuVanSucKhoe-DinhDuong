@@ -967,7 +967,7 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
 .suggestion-popup { display: grid; gap: 15px; width: min(660px,100%); max-height: min(80vh,760px); overflow: auto; padding: 22px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--surface); box-shadow: 0 22px 70px rgba(12,30,23,.26); outline: none; animation: welcome-rise 180ms both; }
 .suggestion-popup-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .suggestion-popup-heading h2 { margin: 3px 0 0; font-size: 21px; }
-.suggestion-popup-close { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border: 0; border-radius: 10px; color: var(--muted); background: var(--surface-soft); font-size: 24px; }
+.examples .suggestion-popup-close { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 10px; color: var(--muted); background: var(--surface-soft); font-size: 20px; line-height: 1; }
 .suggestion-popup .example-group-detail { margin: 0; }
 .suggestion-popup .example-group:not(.documents-group) { border-top: 1px solid var(--line); padding-top: 12px; }
 .suggestion-popup .example-group-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
