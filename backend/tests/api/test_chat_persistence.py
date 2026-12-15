@@ -10,10 +10,21 @@ from app.core.config import Settings
 from app.main import create_app
 from app.schemas.chat import ChatResponse
 from app.api.routes.chat import _natural_pdf_question
-from app.services.advisor.service import POLICY_RAG_GROUPS
-from app.services.advice import IntentRouter, load_policy
+from app.services.advisor.service import HealthAdvisorService, POLICY_RAG_GROUPS
+from app.services.advice import IntentRouter, PolicyEnforcer, load_policy
 from app.services.application_database import ApplicationDatabase
+from app.services.chat import ChatApplicationService
 from app.services.routing.models import QueryRoute
+
+
+class UnexpectedRetrieval:
+    def search(self, query, **kwargs):
+        raise AssertionError("conversation profile request must not use RAG")
+
+
+class UnexpectedGeneration:
+    def generate(self, *, question, evidence_context):
+        raise AssertionError("conversation profile request must not call an LLM")
 
 
 class FakeChatService:
@@ -25,6 +36,15 @@ class FakeChatService:
             model="qwen3:4b-instruct",
             response_time_ms=5,
         )
+
+
+class HistoryCapturingChatService(FakeChatService):
+    def __init__(self):
+        self.history = ()
+
+    def answer(self, message, *, history=(), model_id=None):
+        self.history = tuple(history)
+        return super().answer(message, history=history, model_id=model_id)
 
 
 @pytest.mark.asyncio
@@ -168,6 +188,110 @@ async def test_chat_api_rejects_conversation_history(tmp_path):
         )
 
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_chat_api_includes_stored_summary_in_conversation_context(tmp_path):
+    database_path = tmp_path / "chat.sqlite3"
+    database = ApplicationDatabase(database_path)
+    conversation = database.create_conversation()
+    database.update_conversation_summary(
+        conversation.id,
+        "Thông tin người dùng đã cung cấp: Mai dị ứng đậu phộng.",
+        upto_message_id=None,
+    )
+    service = HistoryCapturingChatService()
+    app = create_app(
+        Settings(
+            _env_file=None,
+            app_env="development",
+            warmup_on_startup=False,
+            application_database_path=database_path,
+        )
+    )
+    app.dependency_overrides[get_chat_service] = lambda: service
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        response = await client.post(
+            "/api/chat",
+            json={
+                "message": "Mai dị ứng với gì?",
+                "conversation_id": str(conversation.id),
+            },
+        )
+
+    assert response.status_code == 200
+    assert any(
+        "Mai dị ứng đậu phộng" in item["content"] for item in service.history
+    )
+
+
+@pytest.mark.asyncio
+async def test_profile_memory_request_and_followup_use_saved_conversation_context(
+    tmp_path,
+):
+    settings = Settings(
+        _env_file=None,
+        app_env="development",
+        warmup_on_startup=False,
+        application_database_path=tmp_path / "chat.sqlite3",
+    )
+    policy = load_policy(settings.advice_policy_path)
+    service = ChatApplicationService(settings)
+    service.advisor = HealthAdvisorService(
+        structured_query_service=None,
+        retrieval_service=UnexpectedRetrieval(),
+        answer_generator=UnexpectedGeneration(),
+        policy_enforcer=PolicyEnforcer(policy, router=IntentRouter(policy)),
+    )
+    app = create_app(settings)
+    app.dependency_overrides[get_chat_service] = lambda: service
+    profile_message = (
+        "Hồ sơ của Lan: 42 tuổi, dị ứng cua, ăn chay, đi bộ vào thứ Hai "
+        "và thứ Năm. Hãy ghi nhớ trong cuộc trò chuyện này."
+    )
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        profile_response = await client.post(
+            "/api/chat", json={"message": profile_message}
+        )
+        conversation_id = profile_response.json()["conversation_id"]
+        recalls = []
+        for question in (
+            "Lan dị ứng với gì?",
+            "Lan ăn theo chế độ nào?",
+            "Lan thường đi bộ vào những ngày nào?",
+            "Lan bao nhiêu tuổi?",
+            "Tóm tắt hồ sơ của Lan.",
+        ):
+            recalls.append(
+                await client.post(
+                    "/api/chat",
+                    json={
+                        "message": question,
+                        "conversation_id": conversation_id,
+                    },
+                )
+            )
+
+    assert profile_response.status_code == 200
+    assert profile_response.json()["answer"] == (
+        "Mình sẽ dùng những thông tin bạn vừa chia sẻ làm ngữ cảnh "
+        "trong cuộc trò chuyện này."
+    )
+    assert profile_response.json()["route"] == "CONVERSATION_CONTEXT"
+    assert profile_response.json()["generation_called"] is False
+    expected_facts = ("cua", "ăn chay", "thứ Hai", "42", "thứ Năm")
+    for response, expected_fact in zip(recalls, expected_facts):
+        assert response.status_code == 200
+        assert response.json()["route"] == "CONVERSATION_CONTEXT"
+        assert response.json()["generation_called"] is False
+        assert expected_fact in response.json()["answer"]
+        assert response.json()["conversation_id"] == conversation_id
 
 
 @pytest.mark.asyncio

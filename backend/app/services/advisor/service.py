@@ -5,6 +5,7 @@ from typing import Any, Sequence
 
 from app.services.advisor.answer_repair import (
     extract_canonical_answer,
+    normalize_grouped_citations,
     repair_answer_citations,
 )
 from app.services.advisor.evidence import (
@@ -15,6 +16,10 @@ from app.services.advisor.evidence import (
     from_vector_results,
 )
 from app.services.advisor.context_budget import budget_evidence
+from app.services.advisor.conversation_memory import (
+    acknowledge_context_request,
+    recall_user_provided_fact,
+)
 from app.services.advisor.errors import (
     AdvisorError,
     AdvisorRetrievalUnavailableError,
@@ -329,9 +334,11 @@ class HealthAdvisorService:
                         "trong câu. Chỉ xuất câu trả lời cuối cùng."
                     )
                 try:
-                    answer = self._generator.generate(
-                        question=prompt_question,
-                        evidence_context=attempt_context,
+                    answer = normalize_grouped_citations(
+                        self._generator.generate(
+                            question=prompt_question,
+                            evidence_context=attempt_context,
+                        )
                     )
                     validate_rag_answer(answer, evidence)
                     break
@@ -387,6 +394,32 @@ class HealthAdvisorService:
         source_document_id: str | None = None,
     ) -> AdvisorAnswer:
         """Run the LangGraph workflow for the PDF-only runtime, else the linear path."""
+        recalled_answer = acknowledge_context_request(question) or (
+            recall_user_provided_fact(question, history)
+        )
+        if recalled_answer is not None:
+            safety = self._safety.evaluate(question)
+            if not safety.allowed:
+                return self._fallback(
+                    route=QueryRoute.UNKNOWN,
+                    route_reason=f"safety:{safety.reason}",
+                    sufficiency_reason=safety.reason,
+                    include_debug=include_debug,
+                    message=safety.message or SAFETY_REFUSAL_MESSAGE,
+                )
+            return AdvisorAnswer(
+                answer=recalled_answer,
+                route=QueryRoute.CONVERSATION_CONTEXT,
+                evidence_count=0,
+                debug=(
+                    AdvisorDebugMetadata(
+                        route_reason="explicit_user_context_recall",
+                        sufficiency_reason="user_provided_fact",
+                    )
+                    if include_debug
+                    else None
+                ),
+            )
         if self._structured is not None:
             return self._answer_linear(
                 question,
@@ -560,8 +593,10 @@ class HealthAdvisorService:
             )
             if canonical is not None:
                 return canonical
-        return self._generator.generate(
-            question=prompt_question, evidence_context=evidence_context
+        return normalize_grouped_citations(
+            self._generator.generate(
+                question=prompt_question, evidence_context=evidence_context
+            )
         )
 
     def _verify(self, answer: str, evidence: tuple[EvidenceItem, ...], question: str):

@@ -285,6 +285,18 @@ def chat(
                 payload.conversation_id,
                 limit=settings.conversation_history_limit,
             )
+            summary = database.get_conversation_summary(payload.conversation_id)
+            if summary:
+                history = (
+                    {
+                        "role": "user",
+                        "content": (
+                            "[Tóm tắt các thông tin người dùng đã nêu trong "
+                            "những lượt cũ hơn]\n" + summary
+                        ),
+                    },
+                    *history,
+                )
         except ConversationNotFoundError:
             raise HTTPException(404, "Không tìm thấy cuộc trò chuyện.") from None
         except ApplicationDatabaseError as exc:

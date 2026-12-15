@@ -4,9 +4,11 @@ import pytest
 
 from app.services.advisor.answer_repair import (
     extract_canonical_answer,
+    normalize_grouped_citations,
     repair_answer_citations,
     strip_leading_refusal,
 )
+from app.services.advisor.validation import validate_rag_answer
 from app.services.advisor.messages import INSUFFICIENT_EVIDENCE_MESSAGE
 from app.services.advisor.models import EvidenceItem, EvidenceType
 
@@ -25,6 +27,30 @@ def test_leading_refusal_is_removed_when_content_follows() -> None:
 
 def test_lone_refusal_is_kept() -> None:
     assert strip_leading_refusal(INSUFFICIENT_EVIDENCE_MESSAGE) == INSUFFICIENT_EVIDENCE_MESSAGE
+
+
+def test_grouped_citations_are_normalized_before_validation() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Fruit and vegetables should be eaten every day.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="source-a",
+            title="Source A",
+        ),
+        EvidenceItem(
+            content="A balanced diet includes whole grains.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="source-b",
+            title="Source B",
+        ),
+    )
+
+    answer = normalize_grouped_citations(
+        "Eat fruit [Nguồn 1, Nguồn 2]."
+    )
+
+    assert answer == "Eat fruit [Nguồn 1] [Nguồn 2]."
+    validate_rag_answer(answer, evidence)
 
 
 def test_refusal_without_citation_after_it_is_kept() -> None:

@@ -84,6 +84,17 @@ test('malformed success response is rejected', async () => {
   await assert.rejects(sendMessage('Q', { fetchImpl: respond({ ...result, sources: null }) }), ChatApiError);
   await assert.rejects(sendMessage('Q', { fetchImpl: respond({ ...result, route: 'RAG_UNKNOWN' }) }), ChatApiError);
 });
+test('conversation-context recall route is accepted', async () => {
+  const answer = await sendMessage('Mai dị ứng với gì?', {
+    fetchImpl: respond({
+      ...result,
+      answer: 'Theo thông tin bạn đã cung cấp, Mai dị ứng đậu phộng.',
+      route: 'CONVERSATION_CONTEXT',
+      sources: [],
+    }),
+  });
+  assert.equal(answer.route, 'CONVERSATION_CONTEXT');
+});
 test('abort stays distinct from provider errors', async () => {
   const controller = new AbortController(); controller.abort();
   await assert.rejects(sendMessage('Q', { signal: controller.signal, fetchImpl: async (_, { signal }) => signal.throwIfAborted() }), error => error.name === 'AbortError');

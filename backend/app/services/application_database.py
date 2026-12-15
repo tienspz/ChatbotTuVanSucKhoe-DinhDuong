@@ -460,6 +460,10 @@ class ApplicationDatabase:
                 (str(conversation_id),),
             ).fetchone()
             return str(row["summary"]) if row and row["summary"] else None
+        except sqlite3.Error as exc:
+            raise ApplicationDatabaseError(
+                "Could not read conversation summary."
+            ) from exc
         finally:
             connection.close()
 

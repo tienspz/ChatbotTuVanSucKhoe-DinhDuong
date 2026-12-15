@@ -20,6 +20,10 @@ from app.services.advisor.models import EvidenceItem
 from app.services.advisor.messages import REFUSAL_MESSAGES
 
 _SOURCE_MARKER = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
+_GROUPED_SOURCE_MARKER = re.compile(
+    r"\[Nguồn\s+(?P<references>\d+(?:\s*[,;]\s*(?:Nguồn\s+)?\d+)+)\]",
+    re.IGNORECASE,
+)
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
 _DENIAL_OPENING = re.compile(
     r"^(?:không|chưa)\b[^.!?]{0,140}?\b(?:đủ|đầy đủ)\b", re.IGNORECASE
@@ -85,6 +89,16 @@ _CANONICAL_RULES = (
         "Carbohydrate nên chiếm khoảng 45–75% tổng năng lượng mỗi ngày",
     ),
 )
+
+
+def normalize_grouped_citations(answer: str) -> str:
+    """Split grouped source labels so each reference can be validated on its own."""
+
+    def split_group(match: re.Match[str]) -> str:
+        references = re.findall(r"\d+", match.group("references"))
+        return " ".join(f"[Nguồn {reference}]" for reference in references)
+
+    return _GROUPED_SOURCE_MARKER.sub(split_group, answer)
 
 
 def extract_canonical_answer(

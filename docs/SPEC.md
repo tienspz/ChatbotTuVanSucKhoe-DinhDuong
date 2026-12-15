@@ -102,7 +102,7 @@ flowchart TD
 ```json
 {
   "answer": "string (câu trả lời tiếng Việt kèm [Nguồn N] và disclaimer)",
-  "route": "RAG_HEALTH | STRUCTURED_NUTRITION | STRUCTURED_BMI | UNKNOWN",
+  "route": "RAG_HEALTH | STRUCTURED_NUTRITION | STRUCTURED_BMI | CONVERSATION_CONTEXT | UNKNOWN",
   "sources": [
     {
       "document_id": "string | null",
@@ -152,13 +152,19 @@ flowchart TD
 **Đáp ứng:** `REQ-009`, `REQ-010`, `REQ-026`.  
 **Vị trí chuẩn:** `artifacts/app_data/chatbot.sqlite3` (phân giải theo `_PROJECT_ROOT`, WAL mode, `PRAGMA foreign_keys = ON`).
 
-### 3.1. Hiện trạng Schema (`PRAGMA user_version = 2`)
+### 3.1. Hiện trạng Schema (`PRAGMA user_version = 3`)
 1. `documents`: `document_id (PK)`, `title`, `relative_path`, `source_url`, `document_type`, `publisher`, `language`, `topic`, `status`, `page_count`, `is_active`, `indexed_at`.
 2. `chat_logs`: `request_id (PK)`, `created_at`, `question`, `answer`, `route`, `provider`, `model`, `response_time_ms`, `sources_json`, `policy_group`, `risk_level`, `disclaimer`, `tool_used`, `conversation_id` (tự purge > 30 ngày).
-3. `conversations`: `id (PK)`, `title`, `created_at`, `updated_at`.
+3. `conversations`: `id (PK)`, `title`, `created_at`, `updated_at`, `summary`, `summary_upto_message_id`.
 4. `conversation_messages`: `id (PK AUTOINCREMENT)`, `conversation_id (FK -> conversations.id ON DELETE CASCADE)`, `role ('user'|'assistant')`, `content`, `created_at`, `response_json`.
+5. `user_preferences`, `memories`: có schema/API quản lý cục bộ; không tự động trích xuất hoặc đưa memories vào prompt. `ENABLE_LONG_TERM_MEMORY` mặc định `false`.
 
-### 3.2. Thiết kế Schema Đích (`PRAGMA user_version = 3`)
+### 3.2. Hành vi ngữ cảnh hiện triển khai
+- Mỗi yêu cầu có `conversation_id` nạp cửa sổ tin nhắn gần nhất và `conversations.summary` nếu có. Summary tất định ưu tiên trích nguyên văn các phát biểu hồ sơ ngắn do người dùng gửi, cùng chủ đề và nguồn đã trích dẫn; không lấy thông tin y tế từ lời trợ lý.
+- Yêu cầu ghi nhớ hồ sơ được xác nhận là chỉ dùng trong cuộc trò chuyện hiện tại. Một bộ xử lý xác định trả lời một số câu hỏi nhắc lại dữ kiện đã nêu (dị ứng, ăn chay, tuổi, lịch tập gym, lịch đi bộ) với route `CONVERSATION_CONTEXT`; nhánh này vẫn chạy kiểm tra an toàn nhưng không gọi RAG/LLM và không tạo citation tài liệu.
+- Các bộ nhớ dài hạn chưa có ranh giới tài khoản/người dùng và không được đọc trong luồng chat. Không bật cho triển khai nhiều người dùng nếu chưa bổ sung xác thực, phân quyền và cách ly dữ liệu.
+
+### 3.3. Thiết kế Schema Đích (`PRAGMA user_version = 3`)
 Giữ nguyên 4 bảng hiện tại (không đổi tên `conversation_messages` thành `messages` để bảo toàn dữ liệu cũ và các test hiện hành; nếu cần chuẩn hóa tên trong tài liệu/truy vấn đọc, cung cấp SQL `VIEW messages` trỏ về `conversation_messages` hoặc ánh xạ ở lớp repository) và bổ sung:
 
 ```sql
@@ -276,6 +282,7 @@ CREATE INDEX IF NOT EXISTS idx_memories_expires_at ON memories(expires_at);
   3. **Kiểm chứng 2 lớp (Deterministic Unit-Aware + Self-Verification):**
      - **Lớp 1 (Tất định mở rộng):** Nâng cấp `concrete_values.py` & `validation.py` để bắt cả cặp **số + đơn vị đo** (`mg`, `mcg`/`µg`, `g`, `kg`, `IU`, `kcal`, `ml`, `l`, `mmol/l`, `mg/dl`, `%`, `mmhg`), phát hiện trường hợp đổi/lệch đơn vị (vd chunk ghi `400 mcg` nhưng câu trả lời ghi `400 mg`) và kiểm tra nguồn gắn `[Nguồn N]` có thực sự chứa cặp giá trị–đơn vị đó không.
      - **Lớp 2 (LLM Self-Verification node):** Đối với câu trả lời RAG qua được Lớp 1 (đặc biệt nhóm rủi ro `medium`/`high` hoặc có số liệu/liều lượng/nhiều nguồn), chạy một bước kiểm chứng có cấu trúc (`SelfVerificationResult`: `supported`, `unsupported_claims`, `unit_mismatches`, `contradiction_missed`, `safety_violation`, `fix_instruction`) đối chiếu từng khẳng định trong `draft_answer` với `evidence_context`. Nếu `supported == False`, quay lại node tạo sinh với `fix_instruction` (tối đa `MAX_VERIFICATION_RETRIES = 1`); nếu vẫn fail → trả fallback an toàn `GENERATION_RECOVERY_MESSAGE` (`sources = []`).
+     - Trước kiểm chứng, chuẩn hóa nhãn gộp như `[Nguồn 1, Nguồn 2]` thành các nhãn riêng; mọi số nguồn sau chuẩn hóa vẫn phải qua kiểm tra phạm vi và đối chiếu giá trị với đúng nguồn.
 
 ### 5.6. An toàn Y khoa & Chống Prompt Injection
 - **Đáp ứng:** `REQ-015`, `REQ-016`.

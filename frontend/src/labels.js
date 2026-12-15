@@ -1,6 +1,7 @@
 export const routeLabels = {
   STRUCTURED_NUTRITION: 'Dinh dưỡng thực phẩm', STRUCTURED_BMI: 'Phân loại BMI',
-  RAG_HEALTH: 'Kiến thức sức khỏe', UNKNOWN: 'Không đủ dữ liệu',
+  RAG_HEALTH: 'Kiến thức sức khỏe', CONVERSATION_CONTEXT: 'Thông tin hội thoại',
+  UNKNOWN: 'Không đủ dữ liệu',
 };
 
 export const groupLabels = {

@@ -29,13 +29,15 @@ Yêu cầu `POST /api/chat` đi vào ứng dụng qua `backend/app/api/`. Các d
 
 ## Lịch sử hội thoại
 
-Lần gọi `POST /api/chat` thành công đầu tiên tạo một hội thoại trong SQLite cục bộ và trả về `conversation_id`. Gửi mã này trong các yêu cầu tiếp theo để tiếp tục hội thoại; ứng dụng chỉ dùng số tin nhắn gần nhất theo cấu hình `CONVERSATION_HISTORY_LIMIT` làm ngữ cảnh. Câu hỏi nối tiếp ngắn về thực phẩm chỉ kế thừa ngữ cảnh gần nhất khi tin nhắn mới nhất nêu đúng một thực phẩm đã biết; ứng dụng không tự đoán khi câu hỏi còn mơ hồ.
+Lần gọi `POST /api/chat` thành công đầu tiên tạo một hội thoại trong SQLite cục bộ và trả về `conversation_id`. Gửi mã này trong các yêu cầu tiếp theo để tiếp tục hội thoại; ứng dụng nạp số tin nhắn gần nhất theo cấu hình `CONVERSATION_HISTORY_LIMIT` cùng tóm tắt các lượt cũ hơn. Tóm tắt có thể giữ nguyên trích đoạn hồ sơ do người dùng nêu rõ (ví dụ chế độ ăn hoặc dị ứng), không biến câu trả lời của trợ lý thành dữ kiện người dùng.
 
-Các câu hỏi nối tiếp rõ ràng về bữa ăn, khẩu phần, món ăn kèm hoặc hoạt động sau ăn có thể giữ lại tình trạng sức khỏe mà người dùng đã nêu trong chuỗi câu hỏi liên tục. Câu hỏi nối tiếp về chế độ ăn cá nhân cũng có thể giữ các lựa chọn đã nêu, chẳng hạn ăn chay, tránh sữa bò hoặc giảm đồ uống có đường. Câu hỏi không liên quan sẽ ngắt chuỗi ngữ cảnh; nội dung trả lời trước đó của trợ lý không được xem là bằng chứng do người dùng cung cấp. Mỗi lượt vẫn phải qua chính sách an toàn, truy xuất PDF, đánh giá mức độ đầy đủ của bằng chứng và kiểm tra trích dẫn.
+Yêu cầu ghi nhớ hồ sơ sẽ được xác nhận là ngữ cảnh của cuộc trò chuyện hiện tại. Một số câu hỏi hẹp để nhắc lại dữ kiện người dùng đã nêu (dị ứng, chế độ ăn chay, tuổi, lịch tập gym hoặc lịch đi bộ) được trả lời từ lịch sử/tóm tắt hội thoại, không gọi RAG và không gắn citation tài liệu. Bot không suy rộng dị ứng sang thực phẩm khác, cũng không suy ra người ăn chay có hoặc không dùng trứng/sữa. Các câu hỏi cần kiến thức hoặc lời khuyên sức khỏe vẫn phải qua chính sách an toàn, truy xuất PDF, kiểm tra độ đầy đủ của bằng chứng và trích dẫn. Bộ nhớ dài hạn trong bảng `memories` chưa tự động thu thập hay nạp vào hội thoại; tùy chọn này mặc định tắt.
+
+Câu hỏi nối tiếp về bữa ăn, khẩu phần hoặc hoạt động sau ăn có thể giữ lại ngữ cảnh liên quan đã nêu. Câu hỏi không liên quan không nên kế thừa tình trạng sức khỏe cũ. Nội dung trả lời trước đó của trợ lý không được xem là bằng chứng do người dùng cung cấp.
 
 Tin nhắn hội thoại và nhật ký trò chuyện được lưu trong cùng một giao dịch để tránh lưu dở dang nếu có lỗi. Phần máy chủ cung cấp các API `POST /api/conversations`, `GET /api/conversations`, `GET /api/conversations/{conversation_id}`, `PATCH /api/conversations/{conversation_id}` (đổi tên), `DELETE /api/conversations/{conversation_id}` (xóa vĩnh viễn) và `DELETE /api/conversations` (xóa toàn bộ). Thao tác xóa không thể hoàn tác; xóa toàn bộ vẫn giữ danh mục tài liệu cục bộ. Dữ liệu hội thoại chỉ nằm trên máy đang chạy ứng dụng.
 
-Ứng dụng React chỉ lưu mã hội thoại đang mở trong bộ nhớ cục bộ của trình duyệt. Chọn **Chat mới** sẽ mở hội thoại trống nhưng không xóa các hội thoại cũ trong SQLite. Chọn **Xóa toàn bộ lịch sử** trong menu lịch sử để xóa các hội thoại đã lưu; ứng dụng sẽ yêu cầu xác nhận trước khi thực hiện.
+Ứng dụng React không khôi phục hội thoại đang mở từ bộ nhớ cục bộ của trình duyệt khi tải lại hoặc chạy lại `npm run dev`; mỗi lần mở ứng dụng sẽ bắt đầu ở khung chat trống. Các hội thoại đã lưu vẫn có thể mở từ danh sách lịch sử. Chọn **Chat mới** chỉ mở hội thoại trống, không xóa lịch sử SQLite. Chọn **Xóa toàn bộ lịch sử** trong menu lịch sử để xóa các hội thoại đã lưu; ứng dụng sẽ yêu cầu xác nhận trước khi thực hiện.
 
 ## Cài đặt trên Windows
 

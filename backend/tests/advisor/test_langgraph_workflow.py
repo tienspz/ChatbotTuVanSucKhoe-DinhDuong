@@ -101,6 +101,33 @@ def test_happy_path_runs_retrieval_and_generation():
     assert answer.sources and answer.sources[0].document_id == "doc-1"
 
 
+def test_grouped_model_citations_are_normalized_before_verification():
+    second_source = VectorSearchResult(
+        chunk_id="chunk-2",
+        text="Chất xơ hỗ trợ tiêu hóa và kiểm soát đường huyết.",
+        distance=0.1,
+        relevance_score=0.9,
+        metadata={
+            "document_id": "doc-2",
+            "title": "Tài liệu dinh dưỡng",
+            "page_number": 5,
+            "provenance_type": "official_document",
+        },
+    )
+    retrieval = _Retrieval((*_evidence(), second_source))
+    generator = _Generator(
+        answers=("Chất xơ hỗ trợ tiêu hóa [Nguồn 1, Nguồn 2].",)
+    )
+
+    answer = _advisor(retrieval=retrieval, generator=generator).answer(
+        "Chất xơ có tác dụng gì với đường huyết?"
+    )
+
+    assert generator.calls == 1
+    assert "[Nguồn 1] [Nguồn 2]" in answer.answer
+    assert [source.document_id for source in answer.sources] == ["doc-1", "doc-2"]
+
+
 def test_safety_block_short_circuits_before_retrieval():
     retrieval = _Retrieval(_evidence())
 

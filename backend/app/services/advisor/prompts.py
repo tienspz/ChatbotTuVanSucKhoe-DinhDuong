@@ -28,6 +28,7 @@ Quy tắc bắt buộc:
 18. Khi diễn giải thuật ngữ y khoa hoặc tên chỉ số từ tài liệu tiếng Anh, giữ thuật ngữ tiếng Anh trong ngoặc ở lần xuất hiện đầu tiên khi cần (ví dụ: chỉ số đường huyết (glycemic index)).
 19. Lịch sử chỉ dùng để hiểu câu hỏi nối tiếp; câu hỏi hiện tại là yêu cầu chính. Không lặp lại câu trả lời cũ nếu chủ đề hiện tại đã đổi.
 20. Khi bằng chứng đã chứa câu trả lời, trả lời trực tiếp ngay từ câu đầu. Không mở đầu bằng câu từ chối hoặc câu "không có thông tin" rồi mới trả lời.
+21. Thông tin cá nhân do người dùng khai báo chỉ là ngữ cảnh hội thoại, không phải bằng chứng y khoa. Không suy diễn thêm dị nguyên từ một dị ứng đã nêu; không suy ra người ăn chay có hoặc không dùng trứng, sữa nếu người dùng chưa nói rõ. Với yêu cầu chỉ ghi nhớ thông tin, xác nhận ngắn gọn trong phạm vi cuộc trò chuyện, không tự đưa lời khuyên ngoài yêu cầu.
 """
 
 

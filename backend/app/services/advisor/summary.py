@@ -19,6 +19,13 @@ TOPIC_PATTERN = re.compile(
     r"loãng xương|gan nhiễm mỡ)",
     re.IGNORECASE,
 )
+USER_PROFILE_PATTERN = re.compile(
+    r"(?:\b\d{1,3}\s*tuổi\b|\bdị ứng\b|\băn chay\b|\btập gym\b|\bđi bộ\b|"
+    r"\bchế độ ăn\b|\ballergic\b|\bvegetarian\b)",
+    re.IGNORECASE,
+)
+MAX_PROFILE_EXCERPT_CHARS = 400
+MAX_PROFILE_SUMMARY_CHARS = 760
 
 
 def _sources_from_response(response_json: str | None) -> list[str]:
@@ -48,6 +55,7 @@ def summarize_messages(messages: Iterable[Any]) -> str:
     """Build a compact, citation-preserving summary of older turns."""
     topics: list[str] = []
     citations: list[str] = []
+    profile_excerpts: list[str] = []
     for message in messages:
         role = getattr(message, "role", None) or (
             message.get("role") if isinstance(message, dict) else None
@@ -59,6 +67,14 @@ def summarize_messages(messages: Iterable[Any]) -> str:
             message.get("response_json") if isinstance(message, dict) else None
         )
         if role == "user" and content:
+            user_text = " ".join(str(content).split())
+            if (
+                USER_PROFILE_PATTERN.search(user_text)
+                and "?" not in user_text
+                and len(user_text) <= MAX_PROFILE_EXCERPT_CHARS
+                and user_text not in profile_excerpts
+            ):
+                profile_excerpts.append(user_text)
             for match in TOPIC_PATTERN.findall(str(content)):
                 normalized = match.casefold()
                 if normalized not in topics:
@@ -67,6 +83,21 @@ def summarize_messages(messages: Iterable[Any]) -> str:
             if citation not in citations:
                 citations.append(citation)
     parts: list[str] = []
+    if profile_excerpts:
+        selected_excerpts: list[str] = []
+        for excerpt in reversed(profile_excerpts):
+            candidate = (
+                " | ".join((excerpt, *selected_excerpts))
+                if selected_excerpts
+                else excerpt
+            )
+            if len(candidate) <= MAX_PROFILE_SUMMARY_CHARS:
+                selected_excerpts.append(excerpt)
+        profile_text = " | ".join(reversed(selected_excerpts))
+        parts.append(
+            "Thông tin người dùng đã cung cấp (trích từ tin nhắn): "
+            + profile_text
+        )
     if topics:
         parts.append("Chủ đề đã hỏi: " + ", ".join(topics) + ".")
     if citations:

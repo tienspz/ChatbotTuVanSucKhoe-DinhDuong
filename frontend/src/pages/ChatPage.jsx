@@ -8,11 +8,11 @@ import ExampleQuestions from '../components/ExampleQuestions';
 import MotionButton from '../components/MotionButton';
 import AppearanceMenu from '../components/AppearanceMenu';
 import { motionTokens, motionTransition } from '../motion/motionTokens';
+import { clearPersistedActiveConversation } from '../state/conversationSession';
 
 const configuredLimit = Number(import.meta.env.VITE_CHAT_MAX_MESSAGE_LENGTH || 2000);
 const maxLength = Number.isInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 2000;
 const MODEL_STORAGE_KEY = 'hn-chat-model';
-const CONVERSATION_STORAGE_KEY = 'hn-active-conversation';
 const THEME_STORAGE_KEY = 'hn-chat-theme';
 const BACKGROUND_STORAGE_KEY = 'hn-chat-background';
 const themes = ['system', 'light', 'dark'];
@@ -31,9 +31,7 @@ export default function ChatPage() {
   const [theme, setTheme] = useState(() => readPreference(THEME_STORAGE_KEY, themes, 'system'));
   const [background, setBackground] = useState(() => readPreference(BACKGROUND_STORAGE_KEY, backgrounds, 'sage'));
   const [messages, setMessages] = useState([]);
-  const [conversationId, setConversationId] = useState(() => {
-    try { return localStorage.getItem(CONVERSATION_STORAGE_KEY) || ''; } catch { return ''; }
-  });
+  const [conversationId, setConversationId] = useState('');
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [conversations, setConversations] = useState([]);
@@ -69,6 +67,10 @@ export default function ChatPage() {
   useEffect(() => () => controller.current?.abort(), []);
 
   useEffect(() => {
+    clearPersistedActiveConversation();
+  }, []);
+
+  useEffect(() => {
     if (!conversationId) return undefined;
     const request = new AbortController();
     fetchConversation(conversationId, { signal: request.signal })
@@ -77,7 +79,6 @@ export default function ChatPage() {
         if (error?.name !== 'AbortError') {
           setConversationId('');
           setMessages([]);
-          try { localStorage.removeItem(CONVERSATION_STORAGE_KEY); } catch {}
         }
       });
     return () => request.abort();
@@ -219,7 +220,6 @@ export default function ChatPage() {
     setConversationId('');
     setMessages([]);
     setValue('');
-    try { localStorage.removeItem(CONVERSATION_STORAGE_KEY); } catch {}
     inputRef.current?.focus();
   }
 
@@ -229,7 +229,6 @@ export default function ChatPage() {
     if (conversation.id === conversationId) return;
     setMessages([]);
     setConversationId(conversation.id);
-    try { localStorage.setItem(CONVERSATION_STORAGE_KEY, conversation.id); } catch {}
   }
 
   function openRenameDialog(conversation) {
@@ -325,7 +324,6 @@ export default function ChatPage() {
       setConversationId('');
       setMessages([]);
       setOpenHistoryActions('');
-      try { localStorage.removeItem(CONVERSATION_STORAGE_KEY); } catch {}
       setConversationDialog(null);
     } catch (error) {
       setDialogError(error instanceof ChatApiError
@@ -367,7 +365,6 @@ export default function ChatPage() {
       if (controller.current !== request) return;
       if (result.conversationId && result.conversationId !== conversationId) {
         setConversationId(result.conversationId);
-        try { localStorage.setItem(CONVERSATION_STORAGE_KEY, result.conversationId); } catch {}
       }
       if (result.conversationId) {
         const now = new Date().toISOString();
