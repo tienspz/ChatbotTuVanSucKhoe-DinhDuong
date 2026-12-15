@@ -7,7 +7,7 @@ Thời lượng gợi ý: 8–12 phút. Demo qua web tại `http://127.0.0.1:517
 1. Khởi động Ollama và xác nhận `qwen3:4b-instruct` có trong `ollama list`.
 2. Chạy `python scripts/demo/demo_preflight.py`; xác nhận có 110 PDF, collection `health_nutrition_kb` có 8.277 vector và embedding E5 đúng model.
 3. Chạy ứng dụng theo [INSTALL_AND_RUN.md](INSTALL_AND_RUN.md), mở web chat. Dùng một hội thoại mới cho từng kịch bản.
-4. Collection được tạo từ các PDF nguồn đã nạp sẵn. Kịch bản 1 xác minh corpus/index hiện có và luồng nạp ở chế độ kiểm tra; không chạy ingestion hoặc ghi đè Chroma trong buổi demo.
+4. Collection chính được tạo từ các PDF nguồn đã nạp sẵn. Kịch bản 1 xác minh corpus/index bàn giao và chạy ingest đầy đủ trên một bản sao PDF trong thư mục tạm; không ghi vào Chroma chính.
 
 ## 1. Nguồn PDF và trạng thái chỉ mục
 
@@ -17,9 +17,28 @@ Thời lượng gợi ý: 8–12 phút. Demo qua web tại `http://127.0.0.1:517
 python scripts/demo/demo_preflight.py
 ```
 
+Để chạy thử ingest thật mà không thay đổi collection bàn giao, sao chép một PDF vào thư mục tạm rồi trỏ mọi đầu ra sang thư mục tạm:
+
+```powershell
+$demoDir = Join-Path $env:TEMP 'nutrition-demo-ingest'
+$sampleDir = Join-Path $demoDir 'source'
+New-Item -ItemType Directory -Force -Path $sampleDir | Out-Null
+Copy-Item data\en\05_fact_sheets_patient_info\malnutrition_stunting\NHS_2026_malnutrition-symptoms-causes-and-treatment_en.pdf $sampleDir
+$env:PYTHONIOENCODING = 'utf-8'
+$env:RAG_DATA_DIR = $sampleDir
+$env:RAG_VECTOR_DIR = Join-Path $demoDir 'vector_store'
+$env:RAG_PROCESSED_DIR = Join-Path $demoDir 'processed'
+$env:RAG_CHROMA_DIR = Join-Path $demoDir 'chroma_db'
+$env:RAG_COLLECTION_NAME = 'nutrition_demo_temp'
+$env:APPLICATION_DATABASE_PATH = Join-Path $demoDir 'app_data\chatbot.sqlite3'
+Push-Location backend
+& ..\.venv\Scripts\python.exe -m app.rag.ingest
+Pop-Location
+```
+
 **Kỳ vọng:** preflight báo corpus PDF-only, model embedding `intfloat/multilingual-e5-base` và collection đang tồn tại với 8.277 bản ghi. Nêu luồng ingest là trích xuất PDF → làm sạch/chia chunk → embedding E5 → lưu Chroma. Không cần tái lập chỉ mục để khởi chạy bản đã bàn giao.
 
-**Đã diễn tập:** PASS — ngày 2026-12-15: 110 PDF; collection 8.277 vector; model cache và cấu hình E5 hợp lệ; không thay đổi PDF hoặc collection.
+**Đã diễn tập:** PASS — ngày 2026-12-15: preflight xác nhận 110 PDF và collection chính 8.277 vector. Chạy ingestion PDF→chunk→E5→Chroma trên bản sao cô lập của một PDF; 1 tài liệu, 8 chunk, 8 vector, 0 lỗi. Collection chính và PDF nguồn không thay đổi.
 
 ## 2. Hỏi tiếng Việt từ PDF tiếng Anh, có trích dẫn
 
@@ -65,5 +84,5 @@ python scripts/demo/demo_preflight.py
 
 ## Bằng chứng và giới hạn buổi diễn tập
 
-Buổi diễn tập dùng API thật trên máy cục bộ; không phải lượt đánh giá đủ bộ, không thay thế các artifact trong `artifacts/eval_results/`. Kịch bản 1 xác minh index đã có mà không tái chạy ingestion vì lệnh ingest không cung cấp chế độ dry-run. Kết quả sinh có thể thay đổi giữa các lượt; luôn kiểm tra citation (tên tài liệu và trang) trên giao diện. Xem [EVALUATION_REPORT.md](EVALUATION_REPORT.md) để biết số liệu toàn bộ tập và ca còn lỗi.
+Buổi diễn tập dùng API thật trên máy cục bộ; kịch bản ingest dùng bản sao một PDF và đầu ra tạm, không phải lượt lập chỉ mục lại toàn bộ 110 PDF. Buổi diễn tập không phải lượt đánh giá đủ bộ và không thay thế các artifact trong `artifacts/eval_results/`. Kết quả sinh có thể thay đổi giữa các lượt; luôn kiểm tra citation (tên tài liệu và trang) trên giao diện. Xem [EVALUATION_REPORT.md](EVALUATION_REPORT.md) để biết số liệu toàn bộ tập và ca còn lỗi.
 
