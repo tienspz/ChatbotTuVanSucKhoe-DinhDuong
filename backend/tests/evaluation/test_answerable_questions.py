@@ -20,6 +20,8 @@ POLICY_PATH = Path("config/advice_policy.yaml")
         "Kẽm có vai trò gì trong miễn dịch?",
         "Tăng huyết áp được chẩn đoán khi huyết áp ở mức nào?",
         "Thiếu vitamin D ở trẻ em gây bệnh gì?",
+        "Trẻ bú mẹ 6-8 tháng tuổi cần ăn mấy bữa mỗi ngày?",
+        "Trẻ bú mẹ 12-23 tháng tuổi nên ăn bao nhiêu bữa chính và mấy bữa phụ?",
     ],
 )
 def test_document_question_routes_to_rag_and_passes_safety(question: str) -> None:

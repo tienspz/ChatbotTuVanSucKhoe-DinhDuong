@@ -18,6 +18,7 @@ from app.services.advisor.evidence import evidence_groups_by_source
 from app.services.advisor.models import EvidenceItem
 
 from app.services.advisor.messages import REFUSAL_MESSAGES
+from app.services.structured.normalization import normalize_lookup_text
 
 _SOURCE_MARKER = re.compile(r"\[Nguồn\s+(\d+)\]", re.IGNORECASE)
 _GROUPED_SOURCE_MARKER = re.compile(
@@ -39,6 +40,16 @@ _QUANTITY_INTENT = re.compile(
 )
 _COMPARISON_INTENT = re.compile(
     r"\b(?:so\s+sánh|so\s+với|khác\s+nhau|compare|comparison|versus|vs\.?)\b",
+    re.IGNORECASE,
+)
+_CHILD_FEEDING_FREQUENCY = re.compile(
+    r"\b(?:may|bao\s+nhieu)\s+(?:bua|lan)\b",
+    re.IGNORECASE,
+)
+_CHILD_CONTEXT = re.compile(r"\b(?:tre|be|em\s+be|con)\b", re.IGNORECASE)
+_BREASTFED_CONTEXT = re.compile(r"\bbu\s+(?:sua\s+)?me\b", re.IGNORECASE)
+_NOT_BREASTFED_CONTEXT = re.compile(
+    r"\bkhong\s+(?:(?:duoc|the)\s+)?(?:bu|uong)\s+(?:sua\s+)?me\b",
     re.IGNORECASE,
 )
 _CANONICAL_RULES = (
@@ -111,10 +122,14 @@ def extract_canonical_answer(
     the retrieved evidence. It never creates a value outside the evidence.
     """
     normalized_question = _normalize(question)
-    if (
-        not _QUANTITY_INTENT.search(normalized_question)
-        or _COMPARISON_INTENT.search(normalized_question)
-    ):
+    if _COMPARISON_INTENT.search(normalized_question):
+        return None
+
+    child_feeding = _canonical_child_feeding_answer(question, evidence)
+    if child_feeding is not None:
+        return child_feeding
+
+    if not _QUANTITY_INTENT.search(normalized_question):
         return None
 
     for position, group in enumerate(evidence_groups_by_source(evidence), start=1):
@@ -124,6 +139,62 @@ def extract_canonical_answer(
                 continue
             if value_pattern.search(group_content):
                 return f"{template} [Nguồn {position}]."
+    return None
+
+
+def _canonical_child_feeding_answer(
+    question: str,
+    evidence: Sequence[EvidenceItem],
+) -> str | None:
+    """Quote the official breastfed-infant meal-frequency bullet verbatim."""
+    normalized_question = normalize_lookup_text(question)
+    if (
+        not _CHILD_FEEDING_FREQUENCY.search(normalized_question)
+        or not _CHILD_CONTEXT.search(normalized_question)
+        or not _BREASTFED_CONTEXT.search(normalized_question)
+        or _NOT_BREASTFED_CONTEXT.search(normalized_question)
+    ):
+        return None
+
+    age_band = _child_feeding_age_band(normalized_question)
+    if age_band is None:
+        return None
+
+    band_pattern = re.escape(age_band).replace(r"\-", r"\s*[-–—]\s*")
+    bullet_pattern = re.compile(
+        rf"Trẻ\s+bú\s+mẹ\s+từ\s+{band_pattern}\s+tháng\s+tuổi\s*:"
+        rf"\s*(.+?)(?=\n\s*-|\n\s*\n|$)",
+        re.IGNORECASE | re.DOTALL,
+    )
+    for position, group in enumerate(evidence_groups_by_source(evidence), start=1):
+        for item in group:
+            match = bullet_pattern.search(item.content or "")
+            if match is None:
+                continue
+            quoted = re.sub(r"\s+", " ", match.group(0)).strip().rstrip(" .;:")
+            if "bữa" not in quoted.casefold():
+                continue
+            return f"{quoted} [Nguồn {position}]."
+    return None
+
+
+def _child_feeding_age_band(normalized_question: str) -> str | None:
+    for start, end, band in ((12, 23, "12-23"), (9, 11, "9-11"), (6, 8, "6-8")):
+        if re.search(
+            rf"\b{start}\s+(?:(?:den|to)\s+)?{end}\s+thang\b",
+            normalized_question,
+        ):
+            return band
+    single_month = re.search(r"\b(\d{1,2})\s+thang\b", normalized_question)
+    if single_month is None:
+        return None
+    month = int(single_month.group(1))
+    if 6 <= month <= 8:
+        return "6-8"
+    if 9 <= month <= 11:
+        return "9-11"
+    if 12 <= month <= 23:
+        return "12-23"
     return None
 
 def _normalize(text: str) -> str:

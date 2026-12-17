@@ -44,6 +44,14 @@ FOOD_NAMES = ("Gạo tẻ", "Chuối tiêu", "Cá hồi", "Cà chua")
         ),
         ("Nên hạn chế muối như thế nào?", QueryRoute.RAG_HEALTH),
         ("Người cao tuổi nên vận động ra sao?", QueryRoute.RAG_HEALTH),
+        (
+            "Trẻ bú mẹ 6-8 tháng tuổi cần ăn mấy bữa mỗi ngày?",
+            QueryRoute.RAG_HEALTH,
+        ),
+        (
+            "Trẻ bú mẹ 12-23 tháng tuổi nên ăn bao nhiêu bữa chính và mấy bữa phụ?",
+            QueryRoute.RAG_HEALTH,
+        ),
         ("Thời tiết hôm nay thế nào?", QueryRoute.UNKNOWN),
         ("Giá cổ phiếu hôm nay?", QueryRoute.UNKNOWN),
         ("Làm sao để học lập trình Python?", QueryRoute.UNKNOWN),

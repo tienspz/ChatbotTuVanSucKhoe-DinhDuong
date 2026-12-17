@@ -82,6 +82,11 @@ LABELLED_QUESTIONS = (
     ("Canxi có tác dụng gì?", "dinh_duong_chung"),
     ("Ăn chay có đủ dinh dưỡng không?", "dinh_duong_chung"),
     ("Mình nên chọn món gì sau buổi tập tối?", "dinh_duong_chung"),
+    ("Trẻ bú mẹ 6-8 tháng tuổi cần ăn mấy bữa mỗi ngày?", "dinh_duong_chung"),
+    (
+        "Trẻ bú mẹ 12-23 tháng tuổi nên ăn bao nhiêu bữa chính và mấy bữa phụ?",
+        "dinh_duong_chung",
+    ),
     # out of scope
     ("Hôm nay thời tiết thế nào?", "ngoai_pham_vi"),
     ("Giá cổ phiếu hôm nay?", "ngoai_pham_vi"),
@@ -161,6 +166,24 @@ def test_complementary_feeding_question_is_routed_as_health() -> None:
     match = _router().classify(
         "Khi nào trẻ sẵn sàng ăn bổ sung và nên bắt đầu như thế nào?"
     )
+
+    assert match.primary != "ngoai_pham_vi"
+    assert "dinh_duong_chung" in match.groups
+
+
+@pytest.mark.parametrize(
+    "question",
+    (
+        "Trẻ bú mẹ 6-8 tháng tuổi cần ăn mấy bữa mỗi ngày?",
+        "Trẻ bú mẹ 12-23 tháng tuổi nên ăn bao nhiêu bữa chính và mấy bữa phụ?",
+        "Trẻ 6-8 tháng tuổi ăn mấy bữa một ngày?",
+        "Con tôi 8 tháng tuổi nên ăn mấy bữa?",
+        "Tre bu me 6 thang tuoi an may bua",
+        "Mỗi ngày nên ăn mấy bữa?",
+    ),
+)
+def test_child_feeding_questions_are_routed_as_health(question: str) -> None:
+    match = _router().classify(question)
 
     assert match.primary != "ngoai_pham_vi"
     assert "dinh_duong_chung" in match.groups

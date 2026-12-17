@@ -265,6 +265,113 @@ def test_canonical_salt_template_does_not_match_sodium_only_question() -> None:
     assert extract_canonical_answer("Natri có trong những thực phẩm nào?", evidence) is None
 
 
+def _child_feeding_evidence() -> tuple[EvidenceItem, ...]:
+    return (
+        EvidenceItem(
+            content=(
+                "3.2.2. Tần suất ăn bổ sung\n"
+                "- Trẻ bú mẹ từ 6-8 tháng tuổi: Cho bú theo nhịp hiện tại cùng với "
+                "cho ăn từ 01 bữa ăn (6 tháng) đến 02 bữa ăn (7-8 tháng) một ngày "
+                "gồm thức ăn mềm hoặc đặc.\n"
+                "- Trẻ bú mẹ từ 9-11 tháng tuổi: Cho bú theo nhịp hiện tại cùng với "
+                "cho ăn 03 bữa ăn một ngày gồm thức ăn đặc hoặc rắn; có thể thêm "
+                "1 bữa phụ.\n"
+                "- Trẻ bú mẹ từ 12-23 tháng tuổi: Cho trẻ ăn 03 bữa ăn một ngày "
+                "gồm thức ăn đặc hoặc rắn, thêm 2 bữa phụ, tiếp tục cho bú mẹ."
+            ),
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="bo-y-te-an-bo-sung",
+            title="Hướng dẫn ăn bổ sung cho trẻ em từ 6 đến 23 tháng tuổi",
+            page_number=22,
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("question", "expected_text"),
+    [
+        (
+            "Trẻ bú mẹ 6-8 tháng tuổi cần ăn mấy bữa mỗi ngày?",
+            "01 bữa ăn (6 tháng) đến 02 bữa ăn (7-8 tháng)",
+        ),
+        (
+            "Trẻ bú mẹ 12-23 tháng tuổi nên ăn bao nhiêu bữa chính và mấy bữa phụ?",
+            "03 bữa ăn một ngày gồm thức ăn đặc hoặc rắn, thêm 2 bữa phụ",
+        ),
+    ],
+)
+def test_canonical_child_feeding_answer_quotes_matching_guideline_bullet(
+    question: str, expected_text: str
+) -> None:
+    evidence = _child_feeding_evidence()
+
+    answer = extract_canonical_answer(question, evidence)
+
+    assert answer is not None
+    assert expected_text in answer
+    assert answer.endswith("[Nguồn 1].")
+    validate_rag_answer(answer, evidence)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Trẻ 6-8 tháng tuổi ăn mấy bữa?",
+        "Trẻ không bú sữa mẹ 6-8 tháng tuổi ăn mấy bữa?",
+        "Trẻ không được bú mẹ 6-8 tháng tuổi ăn mấy bữa?",
+        "So sánh số bữa ăn của trẻ bú mẹ 6-8 tháng tuổi và 12-23 tháng tuổi",
+        "Trẻ bú mẹ 6-8 tháng tuổi nên ăn gì?",
+    ],
+)
+def test_canonical_child_feeding_answer_requires_breastfed_frequency_question(
+    question: str,
+) -> None:
+    assert extract_canonical_answer(question, _child_feeding_evidence()) is None
+
+
+def test_canonical_child_feeding_answer_requires_matching_evidence() -> None:
+    evidence = (
+        EvidenceItem(
+            content=(
+                "increase the number of times that the child is fed: "
+                "2–3 meals per day for infants 6–8 months of age"
+            ),
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="who",
+            page_number=4,
+        ),
+    )
+
+    assert (
+        extract_canonical_answer(
+            "Trẻ bú mẹ 6-8 tháng tuổi cần ăn mấy bữa mỗi ngày?",
+            evidence,
+        )
+        is None
+    )
+
+
+def test_canonical_child_feeding_citation_uses_source_group_position() -> None:
+    evidence = (
+        EvidenceItem(
+            content="Nội dung khác không chứa tần suất ăn.",
+            evidence_type=EvidenceType.RAG_CHUNK,
+            document_id="other",
+            page_number=1,
+        ),
+        *_child_feeding_evidence(),
+    )
+
+    answer = extract_canonical_answer(
+        "Trẻ bú mẹ 12-23 tháng tuổi nên ăn bao nhiêu bữa chính và mấy bữa phụ?",
+        evidence,
+    )
+
+    assert answer is not None
+    assert answer.endswith("[Nguồn 2].")
+    validate_rag_answer(answer, evidence)
+
+
 def test_repair_answer_citations_applies_the_repair() -> None:
     answer = (
         f"{INSUFFICIENT_EVIDENCE_MESSAGE} Tài liệu ghi chất xơ giúp giảm HbA1c "
