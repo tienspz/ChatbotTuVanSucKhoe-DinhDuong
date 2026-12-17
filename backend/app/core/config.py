@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     gemini_max_retries: int = Field(default=2, ge=0, le=2)
     gemini_retry_base_seconds: float = Field(default=1.0, gt=0, le=10, allow_inf_nan=False)
     gemini_retry_max_delay_seconds: float = Field(default=10.0, gt=0, le=30, allow_inf_nan=False)
+    # Gemini 4 reasoning tokens count against max_output_tokens. Keep extra
+    # room so thinking cannot consume the final-answer budget.
+    gemini_thinking_headroom_tokens: int = Field(default=2048, ge=0, le=8192)
     embedding_provider: Literal["ollama"] = "ollama"
     embedding_model: str = "qwen3-embedding:0.6b"
 

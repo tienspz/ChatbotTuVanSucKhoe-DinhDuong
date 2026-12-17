@@ -14,6 +14,7 @@ def test_default_settings_match_mvp_scope() -> None:
     assert settings.llm_model == "qwen3:4b-instruct"
     assert settings.llm_temperature == 0
     assert settings.llm_max_output_tokens == 768
+    assert settings.gemini_thinking_headroom_tokens == 2048
     assert settings.embedding_provider == "ollama"
     assert settings.embedding_model == "qwen3-embedding:0.6b"
     assert settings.vector_db == "chroma"
@@ -36,6 +37,9 @@ def test_application_database_path_is_independent_of_working_directory(
     tmp_path, monkeypatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
+    # tests/conftest.py redirects the default path during test runs; clear it
+    # to exercise the production default resolution.
+    monkeypatch.delenv("APPLICATION_DATABASE_PATH", raising=False)
 
     settings = Settings(_env_file=None)
     relative_override = Settings(

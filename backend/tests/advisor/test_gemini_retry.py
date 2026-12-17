@@ -1,6 +1,7 @@
 """Retry transport failures only; all tests are offline with fake waits."""
 
 import httpx
+import httpx2
 import pytest
 from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
@@ -36,12 +37,31 @@ def test_status_classification(code, category, retryable):
 @pytest.mark.parametrize("error,category,retryable", [
     (httpx.ReadTimeout("secret"), "timeout", True),
     (httpx.ConnectError("secret"), "network", True),
+    (httpx2.ReadTimeout("secret"), "timeout", True),
+    (httpx2.ConnectError("secret"), "network", True),
     (ConnectionError("secret"), "network", True),
     (RuntimeError("secret"), "unknown_sdk_error", False),
 ])
 def test_transport_classification(error, category, retryable):
     result = classify_provider_error(error)
     assert (result.category, result.retryable) == (category, retryable)
+
+
+def test_httpx2_read_timeout_is_retried_and_recovers():
+    waits = []
+    runner = GeminiRetryRunner(max_retries=2, sleep=waits.append)
+    calls = {"count": 0}
+
+    def call():
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise httpx2.ReadTimeout("secret")
+        return "ok"
+
+    assert runner.invoke(call) == "ok"
+    assert waits == [1]
+    assert runner.last_metrics["provider_calls"] == 2
+    assert runner.last_metrics["retry_success"]
 
 
 def test_wrapped_rate_error_preserves_retry_after_from_cause():

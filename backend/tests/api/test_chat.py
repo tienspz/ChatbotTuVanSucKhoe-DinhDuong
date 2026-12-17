@@ -235,7 +235,9 @@ async def test_controlled_errors_never_expose_internals(error, status, caplog):
 
 
 @pytest.mark.asyncio
-async def test_chat_does_not_answer_food_or_bmi_from_structured_data(monkeypatch):
+async def test_chat_does_not_answer_food_or_bmi_from_structured_data(
+    monkeypatch, tmp_path
+):
     retrieval_queries = []
 
     def forbidden(*args, **kwargs):
@@ -247,7 +249,16 @@ async def test_chat_does_not_answer_food_or_bmi_from_structured_data(monkeypatch
 
     monkeypatch.setattr(LazyAnswerGenerator, "generate", forbidden)
     monkeypatch.setattr(LazyRetrievalService, "search", empty_pdf_search)
-    application = create_app(Settings(_env_file=None, llm_provider="gemini", gemini_api_key=None))
+    database_path = tmp_path / "chat.sqlite3"
+    application = create_app(
+        Settings(
+            _env_file=None,
+            app_env="test",
+            llm_provider="gemini",
+            gemini_api_key=None,
+            application_database_path=database_path,
+        )
+    )
     async with AsyncClient(transport=ASGITransport(app=application), base_url="http://test") as client:
         for question in [
             "100 g gạo tẻ có bao nhiêu kcal?",
@@ -262,6 +273,7 @@ async def test_chat_does_not_answer_food_or_bmi_from_structured_data(monkeypatch
             }
             assert response.json()["provider"] is None
     assert retrieval_queries
+    assert not database_path.exists()
 
 
 @pytest.mark.asyncio

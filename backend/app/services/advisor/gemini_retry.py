@@ -9,6 +9,10 @@ from email.utils import parsedate_to_datetime
 from typing import Any, Callable
 
 import httpx
+try:
+    import httpx2
+except ImportError:  # pragma: no cover - google-genai 3.x requires httpx2
+    httpx2 = None  # type: ignore[assignment]
 from google.genai.errors import APIError
 from langchain_google_genai.chat_models import (
     GoogleAuthenticationError, GoogleInvalidRequestError,
@@ -22,6 +26,27 @@ from app.services.advisor.errors import (
 )
 
 logger = logging.getLogger(__name__)
+
+# google-genai 3.x transports requests with httpx2 by default. Its timeout and
+# transport classes are separate from httpx's, so inspect both namespaces.
+_TIMEOUT_ERRORS: tuple[type[BaseException], ...] = tuple(
+    cls
+    for cls in (
+        TimeoutError,
+        getattr(httpx, "TimeoutException", None),
+        getattr(httpx2, "TimeoutException", None),
+    )
+    if isinstance(cls, type)
+)
+_TRANSPORT_ERRORS: tuple[type[BaseException], ...] = tuple(
+    cls
+    for cls in (
+        ConnectionError,
+        getattr(httpx, "TransportError", None),
+        getattr(httpx2, "TransportError", None),
+    )
+    if isinstance(cls, type)
+)
 
 
 @dataclass(frozen=True)
@@ -115,9 +140,9 @@ def classify_provider_error(error: Exception) -> ProviderFailure:
         return ProviderFailure(category, None, False)
     if isinstance(error, GoogleRateLimitError):
         return ProviderFailure("rate_limit", 429, True)
-    if isinstance(error, (TimeoutError, httpx.TimeoutException)):
+    if isinstance(error, _TIMEOUT_ERRORS):
         return ProviderFailure("timeout", None, True)
-    if isinstance(error, (httpx.TransportError, ConnectionError)):
+    if isinstance(error, _TRANSPORT_ERRORS):
         return ProviderFailure("network", None, True)
     return ProviderFailure("unknown_sdk_error", None, False)
 

@@ -118,7 +118,7 @@ def test_factory_keeps_ollama_and_selects_gemini_without_network():
     assert isinstance(generator, LangChainGeminiAnswerGenerator)
     assert generator._model.model == settings.gemini_model
     assert generator._model.vertexai is False
-    assert generator._model.max_output_tokens == 768
+    assert generator._model.max_output_tokens == 768 + 2048
     assert generator._model.timeout == 60
     assert generator._model.max_retries == 1
     assert generator._model.include_thoughts is False
@@ -126,6 +126,33 @@ def test_factory_keeps_ollama_and_selects_gemini_without_network():
     assert generator._model.temperature is None
     assert "test-key" not in repr(settings)
     assert "gemini_api_key" not in settings.model_dump()
+
+
+def test_gemini_thinking_headroom_only_applies_to_gemini_4_models():
+    settings = Settings(
+        _env_file=None,
+        llm_provider="gemini",
+        gemini_api_key=SecretStr("test-key"),
+        gemini_model="gemini-4-hydrogen",
+        llm_max_output_tokens=512,
+        gemini_thinking_headroom_tokens=1024,
+    )
+    generator = build_answer_generator(settings)
+    assert generator._model.max_output_tokens == 1536
+    assert generator._model.reasoning_effort == "low"
+
+    older = Settings(
+        _env_file=None,
+        llm_provider="gemini",
+        gemini_api_key=SecretStr("test-key"),
+        gemini_model="gemini-3.5-flash-lite",
+        llm_max_output_tokens=512,
+        gemini_thinking_headroom_tokens=1024,
+    )
+    older_generator = build_answer_generator(older)
+    assert older_generator._model.max_output_tokens == 512
+    assert older_generator._model.reasoning_effort is None
+    assert older_generator._model.temperature == 0.0
 
 
 def test_missing_api_key_fails_before_network():

@@ -47,19 +47,24 @@ def call_gemini_direct(
     timeout_seconds: float = 30.0,
     temperature: float = 0.0,
     max_tokens: int = 512,
+    thinking_level: str | None = None,
 ) -> str:
     """Gọi trực tiếp Google Generative AI thông qua ChatGoogleGenerativeAI."""
     from langchain_core.messages import HumanMessage, SystemMessage
     from langchain_google_genai import ChatGoogleGenerativeAI
 
-    llm = ChatGoogleGenerativeAI(
-        model=model_name,
-        api_key=api_key,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        timeout=timeout_seconds,
-        max_retries=1,
-    )
+    options: dict[str, object] = {
+        "model": model_name,
+        "api_key": api_key,
+        "max_tokens": max_tokens,
+        "timeout": timeout_seconds,
+        "max_retries": 1,
+    }
+    if thinking_level is not None:
+        options["thinking_level"] = thinking_level
+    else:
+        options["temperature"] = temperature
+    llm = ChatGoogleGenerativeAI(**options)
     messages = [
         SystemMessage(content=HARDCODED_SYSTEM_PROMPT),
         HumanMessage(content=question),
@@ -155,11 +160,16 @@ def run_direct_api_test(
         print("Đang gửi yêu cầu đến Gemini API...")
         started = time.perf_counter()
         try:
+            is_gemini_4 = active_model.startswith("gemini-4-")
             answer = call_gemini_direct(
                 question,
                 api_key=api_key,
                 model_name=active_model,
                 timeout_seconds=settings.gemini_timeout_seconds,
+                max_tokens=settings.llm_max_output_tokens + (
+                    settings.gemini_thinking_headroom_tokens if is_gemini_4 else 0
+                ),
+                thinking_level="low" if is_gemini_4 else None,
             )
             elapsed_ms = (time.perf_counter() - started) * 1000
             print("\n✅ KẾT QUẢ PHẢN HỒI THÀNH CÔNG:")
